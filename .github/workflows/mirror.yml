@@ -12,6 +12,7 @@ on:
       - 'static/decluttering/**'
       - 'static/decluttering-host/**'
       - '.github/workflows/mirror.yml'
+      - 'scripts/split_songs_data.py'
   schedule:
     - cron: '17 * * * *'   # 每小時；GitHub cron 有幾分鐘漂移屬正常
   workflow_dispatch:
@@ -72,7 +73,11 @@ jobs:
             # 站內導覽連結改指靜態頁；帶其他參數的連結（?p=me&m=…）保留原 GAS 網址
             sed -i -E "s|https://script\\.google\\.com/macros/s/[A-Za-z0-9_-]+/exec\\?p=$v([\"'])|$v.html\\1|g" *.html
           done
-          cp home.html index.html
+      - name: Share identical song lists and styles with separate cache keys
+        run: |
+          set -e
+          python3 scripts/split_songs_data.py out
+          cp out/home.html out/index.html
       - name: Include versioned static pages
         run: |
           set -e

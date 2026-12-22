@@ -18,15 +18,16 @@ function Show-MirrorAlert([string]$Message) {
         if ([string]$notifier.get_Setting() -ne 'Enabled') { throw 'Windows notifications disabled' }
         $escaped = [Security.SecurityElement]::Escape($Message)
         $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>英文歌社團網站同步異常</text><text>$escaped</text></binding></visual></toast>")
+        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>英文歌社團網站同步異常</text><text>$escaped</text></binding></visual><audio silent='true'/></toast>")
         $toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
+        $toast.SuppressPopup = $true
         $toast.Tag = 'mirror-error'
         $toast.Group = 'EnglishSongClub'
         $toast.ExpirationTime = [DateTimeOffset]::Now.AddDays(7)
         $notifier.Show($toast) # Remains in Notification Center when the banner disappears.
     } catch {
-        $shell = New-Object -ComObject WScript.Shell
-        $shell.Popup("英文歌社團網站同步異常，請查看 GitHub Actions。`n$Message", 30, 'English Song Club mirror', 48) | Out-Null
+        # The failure is already in status.json/errors.log. Never interrupt gameplay.
+        Add-Content -LiteralPath "$runtime/errors.log" -Value "$now notification unavailable; retained local failure record"
     }
 }
 try {

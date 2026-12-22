@@ -1,10 +1,16 @@
 ﻿$ErrorActionPreference = 'Stop'
 $appId = 'EnglishSongClub.PagesWatchdog'
+[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null
+$setting = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).get_Setting()
+if ([string]$setting -in @('DisabledForUser', 'DisabledByGroupPolicy')) {
+    Write-Output 'Windows notifications disabled; watchdog failures will stay in the local log.'
+    return
+}
 $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'English Song Club Pages Watchdog.lnk'
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)
-$shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$shortcut.Arguments = "-NoProfile -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'watch-mirror.ps1')`""
+$shortcut.TargetPath = "$env:SystemRoot\System32\wscript.exe"
+$shortcut.Arguments = "//B //NoLogo `"$(Join-Path $PSScriptRoot 'watch-mirror-hidden.vbs')`""
 $shortcut.WindowStyle = 7
 $shortcut.Description = 'English Song Club website health check'
 $shortcut.Save()
@@ -46,11 +52,10 @@ public static class MirrorNotificationIdentity {
 $notificationKey = "HKCU:\Software\Classes\AppUserModelId\$appId"
 New-Item -Path $notificationKey -Force | Out-Null
 New-ItemProperty -LiteralPath $notificationKey -Name DisplayName -Value 'English Song Club website sync' -PropertyType ExpandString -Force | Out-Null
-[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] | Out-Null
 $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId)
 $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-$xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Notification channel check</text></binding></visual></toast>")
+$xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Notification channel check</text></binding></visual><audio silent='true'/></toast>")
 $toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
 $toast.Tag = 'setup-test'
 $toast.Group = 'EnglishSongClub'
