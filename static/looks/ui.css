@@ -880,6 +880,291 @@ button[aria-pressed=true]:focus-visible{outline-offset:2px}
  .siteInner:has(.reviewPane) .siteNav{gap:1px}
 }
 
+/* Theme colours stay inside the club preview. */
+.theme .siteInner:has(.reviewPane){
+ --tint:#1c2925;--paper:#263731;--low:#182821;--sub:#30483d;--edge:#435b4e;
+ --accent:#a3ddac;--desk:#28684d;--accentEdge:#46906a;--text:#d1d8ca;--noteInk:#d7ddd2;
+ --milk:#f1e8ce;--paint:#efe4bf;--gold:#f3bf66;--flame:#ffad85;--ink:#28261e;
+ --track:#0e5342;--leaf:#297451;--hero:#416032;
+ background:var(--tint);box-shadow:inset 0 0 0 1px #405649
+}
+.forest .siteInner:has(.reviewPane){
+ --tint:#252a20;--paper:#33392b;--low:#22271d;--sub:#404a32;--edge:#525d3e;
+ --accent:#e5cb7d;--desk:#4c672e;--accentEdge:#759745;--text:#dbdac7;--noteInk:#dddccb;
+ --milk:#f6e6be;--paint:#f6ddab;--gold:#efbb56;--flame:#ffae82;--ink:#302418;
+ --track:#484129;--leaf:#616c32;--hero:#324925;
+ box-shadow:inset 0 0 0 1px #565735
+}
+.siteInner:has(.reviewPane) .logotype{color:var(--milk)}
+.siteInner:has(.reviewPane) .siteNav{background:var(--low);border-color:var(--edge)}
+.siteInner:has(.reviewPane) .siteNav button{color:var(--text)}
+.siteInner:has(.reviewPane) .siteNav button[aria-pressed=true]{background:var(--desk);box-shadow:none;color:var(--milk)}
+.siteInner:has(.reviewPane) .webBody{min-width:0}
+.reviewPane{display:block;min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.reviewPane :is(h3,h4,p){max-width:100%}
+.reviewPane button,.trialDialog button,#juryDock button{line-height:1.32;text-wrap:balance}
+.reviewPane [aria-current=step]{cursor:default}
+.reviewPane a:not([data-work]),.chosenSong a{color:var(--accent);text-decoration-color:var(--accentEdge);text-underline-offset:4px}
+.concert{position:relative;display:flex;isolation:isolate;align-items:center;justify-content:space-between;overflow:hidden;border-radius:25px 25px 9px 9px;padding:19px 24px;min-height:112px;
+ background:linear-gradient(111deg,#144739 7%,#0e614c 54%,#778c37);
+ box-shadow:inset 0 0 0 1px #c8eeba32}
+.concert::before,.concert::after{position:absolute;content:"";z-index:-1}
+.garden .concert::before{width:215px;height:215px;right:18px;top:-33px;transform:rotate(-22deg);border-radius:100%;
+ background:radial-gradient(circle,#f6c466 0 15%,#1a352a 15.5% 23%,#335344 23.5% 24%,#183d30 24.5% 35%,#42664d 35.5% 36%,#183d30 36.5% 43%,#446a51 43.5% 44%,#153b31 44.5% 61%,#4a775c 61.5% 62%,#183f30 62.5%)}
+.garden .concert::after{height:100%;width:80%;left:-16%;top:92%;border-radius:55% 44% 0 0;transform:rotate(6deg);background:#91b94b;box-shadow:0 -4px 0 #f9c65e}
+.forest .concert{background:linear-gradient(112deg,#273f2c 18%,#435b31 60%,#915633);border-radius:14px 14px 7px 7px;box-shadow:inset 0 0 0 1px #ffd27936}
+.forest .concert::before{width:74%;height:170%;top:65%;right:-12%;background:#769743;border-radius:60% 40% 0 0;transform:rotate(-7deg);box-shadow:-92px 16px 0 0 #4e783c}
+.forest .concert::after{width:174px;height:155px;border-radius:50%;top:-6px;right:33px;background:linear-gradient(#eca047,#ffce64 55%,#e79643);z-index:-2}
+.headline{flex:1;position:relative;z-index:1}
+.headline .season{font-family:var(--en);font-size:1.08rem;letter-spacing:.075em;color:#ffcf7e;font-weight:700;line-height:1.25}
+.reviewPane .concert h3{font:800 1.92rem/1.28 var(--displayface);color:#f6e9c3;letter-spacing:.04em;margin-top:4px;text-wrap:balance}
+.concertArt{position:absolute;inset:0 0 0 auto;width:233px;pointer-events:none}
+.concertArt img{position:absolute;width:auto;max-width:none}
+.onAir img:first-child{height:95%;bottom:3%;right:22%;transform:rotate(-5deg)}
+.onAir img:last-child{height:64%;right:1%;bottom:2%;transform:rotate(10deg)}
+.band img:nth-child(1){height:74%;bottom:-6%;left:-1%;transform:rotate(-6deg)}
+.band img:nth-child(2){height:99%;bottom:-3%;left:22%;z-index:1}
+.band img:nth-child(3){height:72%;right:-1%;bottom:0;transform:rotate(2deg)}
+.trialCaption,.topicLead,.revisionBar,.trialHelp,.juryIntro{font-size:.88rem;color:#bbc7b8;margin-block:9px 13px}
+.trialCaption,.topicLead,.trialHelp,.revisionBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px}
+.trialCaption b{color:var(--flame);margin-right:3px}
+.trialState{color:var(--accent);white-space:nowrap}
+.juryNav,.quickJury{display:grid;gap:6px;grid-template-columns:.91fr 1.1fr 1.28fr}
+.juryNav{background:var(--low);border-radius:14px;padding:4px;gap:3px}
+.juryNav button{min-height:43px;display:flex;gap:7px;color:var(--text);font-size:.96rem;letter-spacing:.01em;font-weight:720;border-radius:10px;padding:6px 3px}
+.juryNav b{display:grid;place-items:center;flex:none;color:var(--accent);border:1px solid var(--edge);font:italic 700 .94rem/1 var(--en);width:23px;height:23px;border-radius:50%}
+.juryNav button[aria-current=step]{color:var(--ink);background:var(--gold)}
+.juryNav [aria-current=step] b{background:var(--ink);color:var(--gold);border:none}
+.quickJury{margin-top:12px;grid-template-columns:1fr 1fr 1.42fr;gap:9px}
+.quickJury button{min-height:62px;line-height:1.36;border-radius:13px;background:var(--sub);color:var(--milk);border:1px solid var(--edge);padding:7px 8px;min-width:0;gap:7px}
+.quickJury span,.quickJury b{overflow-wrap:anywhere;min-width:0}
+.quickJury span{font-size:.85rem;font-weight:650;color:var(--accent)}
+.quickJury b{font-size:.97rem;color:var(--milk)}
+.quickJury .isFilled{background:var(--desk);border-color:var(--accentEdge)}
+.quickJury .isFilled span{color:var(--milk)}
+.quickJury .noteKey{background:#573846;border-color:#754f58}
+.forest .quickJury .noteKey{background:#59422b;border-color:#85623e}
+.noteKey img{width:33px;flex:none;transform:rotate(-6deg)}
+.noteKey span{color:#ffc49b;text-align:left}
+.noteKey b{display:block}
+.topicLead{margin:15px 0 0;color:var(--milk);font:italic 500 1.11rem/1.4 var(--en)}
+.topicLead a{font:500 .85rem/1.55 var(--s)}
+.reviewPane .reviewTools{gap:8px 12px;margin:12px 0 18px}
+.reviewPane .reviewTools>div,.reviewPane .verdict>.marks{background:var(--low);border-color:var(--edge)}
+.reviewPane .reviewTools button,.reviewPane .verdict button,.reviewPane .compactNotes{color:var(--text)}
+.reviewPane .reviewTools .compactNotes{background:var(--paper);border-color:var(--edge)}
+.reviewPane .reviewTools .compactNotes[aria-pressed=true]{background:var(--desk)}
+.reviewPane .readStatus{color:#c0c7b7;line-height:1.6}
+.reviewPane .trackRow,.forest .reviewPane .trackRow{background:var(--paper);border:1px solid var(--edge)}
+.reviewPane .trackRow.pickedTrack{outline-color:var(--gold)}
+.reviewPane .trackRow h4{color:var(--milk)}
+.reviewPane .trackRow p span{color:#bec3b6}
+.reviewPane .numberCover,.forest .reviewPane .numberCover{background:var(--track);border:1px solid var(--accentEdge);color:var(--gold);box-shadow:inset 0 0 0 3px var(--track),inset 0 0 0 4px var(--accentEdge)}
+.forest .reviewPane .numberCover{color:#ffcb70;box-shadow:0 2px 0 #181e14;border-color:#907847}
+.reviewPane .workLinks a{border-color:var(--accentEdge);background:var(--desk);color:var(--milk)}
+.reviewPane .workLinks .copyWork,.reviewPane .readWhole{color:var(--accent);background:var(--low);border-color:var(--edge)}
+.reviewPane .reflection strong{color:var(--accent)}
+.reviewPane .verdict{gap:8px;justify-content:space-between}
+.reviewPane .verdict>div.slotChoices{background:none;border:0;padding:0;gap:6px;flex-wrap:wrap}
+.reviewPane .verdict .nominate{border-color:#85734c;color:var(--gold);min-height:43px;padding-inline:11px;gap:4px}
+.reviewPane .verdict .nominate[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.reviewPane .verdict button[data-do^="judge:fail"][aria-pressed=true]{background:#733a41;color:#ffe1d3}
+.reviewPane .failText{grid-column:1/-1;color:var(--flame);white-space:pre-wrap}
+.reviewPane .nominate img{width:20px;filter:none}
+.reviewPane .slotChoices button{white-space:nowrap}
+@container clubsite (min-width:1000px){
+ .reviewPane .trackRow:has(.failText){grid-template-rows:auto 1fr auto auto}
+}
+
+.juryIntro,.revisionBar{font-size:.95rem;color:var(--text);line-height:1.65}
+.juryIntro{margin:15px 0 2px}
+.revisionBar{background:var(--sub);padding:8px 12px;border-radius:10px;color:var(--milk)}
+.juryCard,.bulkNote,.shortResult,.finalMedal{min-width:0;border:1px solid var(--edge);border-radius:17px;background:var(--paper);padding:19px;margin-top:15px}
+.slotPair{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+.partTitle,.chosenSong,.slotActions,.juryActions,.resultNav,.finalMedal,.shortResult,.repeatNotice{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.partTitle{margin-bottom:10px}
+.partTitle img{width:32px;flex:none}
+.reviewPane .partTitle h4,.reviewPane .finalMedal h4,.reviewPane .summaryBlock h4{color:var(--milk);font-size:1.12rem;line-height:1.5}
+.partTitle strong{color:var(--gold);font-weight:750;font-size:1.13rem}
+.partTitle button{margin-left:auto}
+.chosenSong,.shortResult,.repeatNotice{justify-content:space-between}
+.chosenSong b{font-weight:650;color:var(--accent)}
+.chosenSong a{min-height:40px;display:grid;align-items:center}
+.awardNote>p,.juryCard p,.bulkNote p,.finalMedal p{font-size:.96rem;line-height:1.68}
+.juryCard .judgeEntry{display:block;margin:9px 0}
+.judgeEntry small{margin-left:10px;font-size:.85rem;color:var(--text);font-weight:500}
+.reviewPane textarea,#workview textarea{display:block;width:100%;max-width:100%;font:400 1rem/1.7 var(--s);margin-top:7px;padding:11px 13px;resize:vertical;border-radius:11px;scroll-margin-top:185px}
+.reviewPane .judgeEntry textarea,.reviewPane textarea{background:var(--low);color:#e2e4da;border:1px solid var(--edge)}
+.reviewPane textarea::placeholder,.reviewPane .judgeEntry textarea::placeholder{color:#aab5a7}
+.reviewPane .juryHint{font-weight:420;font-size:.91rem;line-height:1.65;color:#bdc4b7;margin:9px 0 0}
+.reviewPane .minorKey{min-height:40px;font-size:.9rem;font-weight:650;padding:5px 8px;border-radius:9px;background:var(--low);color:var(--accent);border:1px solid var(--edge)}
+.reviewPane .juryBtn{font-size:.95rem;padding:9px 14px;min-height:43px;border:1px solid var(--accentEdge);border-radius:11px;background:var(--sub);color:var(--milk);font-weight:710}
+.reviewPane .juryBtn.lead,.reviewPane .resultNav [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.reviewPane .juryBtn.touched{background:var(--desk);margin-top:12px}
+.reviewPane .juryBtn.warn{color:var(--flame)}
+.juryActions{justify-content:flex-end;gap:9px;margin-top:17px}
+.juryActions .lead{min-width:124px}
+.slotActions{margin-top:10px;gap:6px}
+.slotActions button.juryBtn{font-size:.88rem;padding:6px 10px;min-height:40px}
+.reviewPane .speechCard{background:linear-gradient(116deg,#513440 0,var(--paper) 82%);border-color:#82535c}
+.forest .reviewPane .speechCard{background:linear-gradient(116deg,#54432b 0,var(--paper) 82%);border-color:#77633b}
+.speechCard .partTitle img{width:37px}
+.reviewPane :is(.speechCard,.recapSpeech) .partTitle h4{color:#ffcca3}
+.reviewPane details summary{cursor:pointer;font-weight:650;color:var(--accent);padding-block:8px;min-height:40px}
+.reviewPane summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.checkList details{margin-top:10px;border-top:1px solid var(--edge)}
+.checkList ul{padding:0;margin:10px 0 0;list-style:none}
+.checkList li{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:9px 0;white-space:pre-wrap}
+.checkList li b{color:var(--milk)}
+.checkList li span{flex:1;min-width:72px}
+.checkList>ul li{color:var(--flame)}
+.bulkNote{padding:6px 18px}
+.bulkNote[open]{padding-bottom:16px}
+.bulkNote button{margin-top:10px}
+.reviewPane .readBack,.trialDialog .readBack{white-space:pre-wrap;overflow-wrap:anywhere;margin-block:8px 0;font-size:1rem;line-height:1.75}
+.reviewPane .readBack:not(:empty){border-top:1px solid var(--edge);padding-top:11px;color:var(--noteInk)}
+.repeatNotice{margin-top:13px;color:var(--flame)}
+.finalSlot>b{font-size:1.38rem;color:var(--gold);line-height:1.6}
+.finalSlot>p:not(.readBack){color:var(--accent)}
+.finalMedal{background:var(--sub)}
+.finalMedal img{width:56px}
+.finalMedal>div{flex:1;min-width:136px}
+.resultNav{margin-block:14px}
+.resultNav button,.shortResult b{flex:1}
+.shortResult b{color:var(--gold)}
+.juryBanner{width:100%;display:block;border-radius:15px;margin:10px auto;max-width:560px}
+.weekIntro{text-align:center;font-family:var(--en);color:var(--milk);font-size:1.08rem}
+.trialHelp{border-top:1px solid var(--edge);padding-top:13px;margin:16px 0 0}
+.trialHelp small{font-size:.85rem}
+.trialHelp div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trialHelp .minorKey{background:none;border:none}
+#workview.trialDialog{padding:0;border-radius:18px;max-width:94vw;background:#21342b;color:#dcdccc;overflow:auto;max-height:81svh;scrollbar-width:thin}
+#workview.forestPrompt{background:#343826}
+#workview.trialDialog .workHeading{z-index:1;background:#1d2a23;color:#f6d791;padding:12px 18px}
+#workview.trialDialog .workPage{padding:14px 18px 20px;line-height:1.65;overflow-wrap:anywhere}
+.trialDialog .workPage p{margin:0 0 10px}
+#workview .workPage textarea{color:#ddd;background:#1c231c;border:1px solid #71755a}
+#workview .workPage .inputError{color:#ffb190}
+#workview .juryOptions{display:grid;gap:8px;margin-top:10px}
+#workview .juryOption{width:100%;padding:11px 14px;color:#e9e4ce;border:1px solid #576f57;background:#334c3d;box-shadow:none;min-height:46px}
+#workview.forestPrompt .juryOption{background:#444f31;border-color:#6c774a}
+#workview.trialDialog .confirmChoice{background:#eabe70;color:#28211b;font-weight:740}
+#workview .juryOption.candidate{display:flex;justify-content:space-between;gap:5px 14px;flex-wrap:wrap;text-align:left;min-width:0}
+#workview .juryOption small{font-size:.88rem;text-align:right;font-weight:450}
+#workview .juryOption b{color:#f0d18b}
+#juryDock:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 14px);background:#1b3028;border-radius:16px;border:1px solid #527d65;padding:5px 6px;gap:5px;box-shadow:0 6px 12px #0004}
+#juryDock small{font-size:.86rem;color:#d8c69d;margin-inline:8px;white-space:nowrap}
+#juryDock button{background:#304537;color:#d9e6d6;min-height:42px;font-weight:700;font-size:.93rem;padding:7px 12px;border-radius:11px}
+#juryDock button:last-child{background:#efc36b;color:#23241c}
+#juryDock.isWood{background:#303322;border-color:#8b814c}
+#juryDock.isWood button:not(:last-child){background:#485637}
+body:has(.judgeEntry textarea:focus) #juryDock:not([hidden]){display:none}
+body:has(#juryDock:not([hidden])) #noticeBar{bottom:82px}
+@media(max-width:420px){
+ #juryDock button{font-size:.86rem;padding-inline:7px}
+ #juryDock small{margin-inline:2px;font-size:.76rem}
+}
+@media(max-width:355px),(max-height:529px){#juryDock small{display:none}}
+@media(hover:hover){
+ .reviewPane button:hover:not(:disabled),.reviewPane a[data-work]:hover,#workview .juryOption:hover,#juryDock button:hover{filter:brightness(1.13)}
+}
+@container clubsite (min-width:680px){
+ .slotPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .slotPair>div:only-child{grid-column:1/-1}
+ .juryActions button.juryBtn{min-height:48px;padding-inline:20px}
+ .miniSlot span{font-size:.96rem}
+ .quickJury .miniSlot b{font-size:1.1rem}
+ .quickJury .noteKey span,.noteKey b{display:inline;font-size:.96rem}
+ .noteKey b{margin-left:9px}
+}
+@container clubsite (min-width:980px){
+ .reviewPane:not([data-stage=listen]){max-width:940px;margin-inline:auto}
+ .concert{min-height:128px;padding-inline:32px}
+ .concertArt{width:270px;right:31px}
+ .garden .concert::before{right:58px}
+ .forest .concert::after{right:82px}
+ .reviewPane .concert h3{font-size:2.18rem}
+ .reviewPane .readStatus{margin-left:auto}
+}
+@container clubsite (max-width:620px){
+ .concert{min-height:98px;padding:14px 17px}
+ .concertArt{width:190px}
+ .band img:nth-child(2){height:93%}
+ .band img:nth-child(1),.band img:nth-child(3){height:69%}
+ .garden .concert::before{width:175px;height:175px;right:10px;top:-18px}
+ .forest .concert::after{width:126px;height:132px;right:32px}
+ .headline .season{font-size:.95rem}
+ .reviewPane .concert h3{font-size:1.52rem}
+ .juryCard{padding:16px}
+ .juryNav button{font-size:.89rem;gap:5px}
+ .quickJury{gap:6px}
+ .quickJury button{gap:4px;padding:6px;flex-direction:column}
+ .quickJury .noteKey{flex-direction:row}
+ .reviewPane .reviewTools{gap:7px}
+ .reviewPane .reviewTools button{padding-inline:8px;font-size:.86rem}
+ .readStatus{font-size:.85rem}
+ .juryActions button.juryBtn{flex:1;padding:8px 7px;min-width:0;font-size:.91rem}
+ .reviewPane .verdict .nominate{padding-inline:9px}
+}
+@container clubsite (max-width:450px){
+ .concert{min-height:86px;padding:13px 15px}
+ .concertArt{width:145px;height:80px;bottom:0;top:auto}
+ .forest .concert::after{width:107px;height:110px;right:19px;top:0}
+ .garden .concert::before{width:151px;height:151px;right:-4px;top:-18px}
+ .headline .season{font-size:.89rem}
+ .reviewPane .concert h3{font-size:1.38rem}
+ .trialCaption{font-size:.8rem;margin:7px 0 10px;gap:3px 6px}
+ .noteKey img{width:26px}
+ .quickJury span{font-size:.8rem}
+ .quickJury b{font-size:.88rem}
+ .topicLead{font-size:1rem;margin-top:12px}
+ .juryNav b{width:18px;height:18px;font-size:.8rem}
+ .juryNav{padding:3px}
+ .juryNav button{font-size:.86rem;gap:3px;padding-inline:1px}
+ .reviewPane .reviewTools button{padding-inline:6px}
+ .reviewPane .readStatus{font-size:.82rem}
+ .reviewPane .verdict{gap:6px}
+ .reviewPane .verdict .nominate{font-size:.86rem;padding-inline:6px}
+ .reviewPane .nominate img{width:17px}
+ .reviewPane .partTitle h4{font-size:1rem}
+ .partTitle{gap:6px}
+ .partTitle img{width:26px}
+ .slotActions button.juryBtn{padding-inline:7px;font-size:.83rem}
+}
+@container clubsite (max-width:370px){
+ .juryNav b,.noteKey img{display:none}
+ .juryNav button,.reviewPane .reviewTools button{font-size:.8rem}
+ .reviewPane .reviewTools button{padding-inline:4px}
+ .concertArt{width:121px;height:66px}
+ .forest .concert::after{right:5px;top:14px}
+ .garden .concert::before{width:126px;height:126px;top:-10px}
+ .quickJury{margin-top:8px}
+ .quickJury button{min-height:55px}
+ .quickJury .noteKey span{text-align:center}
+ .juryCard{padding:12px}
+}
+
+.reviewPane .juryNav button[aria-current=step]{color:#292214}
+.reviewPane .trialCaption{font-size:.87rem}
+.trialDialog button:focus-visible{outline:2px solid #e9bd70;outline-offset:1px}
+#workview .workHeading button:focus:not(:focus-visible){outline:0}
+@container clubsite (min-width:346px) and (max-width:370px){
+ .juryNav b{display:grid}
+ .noteKey img{display:inline-block;width:22px}
+ .juryNav button{font-size:.83rem}
+ .quickJury button{min-height:59px}
+}
+@container clubsite (max-width:345px){
+ .reviewPane .trialCaption{font-size:.79rem}
+}
+@container clubsite (max-width:410px){
+ .juryActions .juryBtn{font-size:.88rem}
+ .juryActions .juryBtn.lead{flex:1.28}
+}
+@container clubsite (min-width:590px){
+ .reviewPane .trialCaption{font-size:.91rem}
+}
+
 /* Hold the selected layout constant when its outer window is resized. */
 .siteCanvas .siteRecent .wrapbtn{gap:8px}
 .siteCanvas .siteRecent .action{line-height:1.35}
