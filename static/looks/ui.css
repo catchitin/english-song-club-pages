@@ -1559,3 +1559,146 @@ body:has(#juryDock:not([hidden])) #noticeBar{bottom:82px}
  .deviceOpt{font-size:clamp(14px,4vw,16px)}
  .fitToggle{padding-inline:6px;font-size:.86rem}
 }
+
+/* Short LINE cards borrow the gramophone label and the club's wooden noticeboard.
+   Keep longer writing in a separate reading area. */
+.garden.chatCard, .garden.theme:has(.stage.artshow){
+ --stock:#ffcb83;--slip:#ffdfab;--print:#531631;--stamp:#8a2544;--trim:#de8842;
+ --seal:#902046;--tone:#ffaf62;--rule:#edb16f;--tag:#f79571;--hot:#9d1e41
+}
+.forest.chatCard, .forest.theme:has(.stage.artshow){
+ --stock:#ffcb6e;--slip:#ffe09b;--print:#522516;--stamp:#783012;--trim:#d98636;
+ --seal:#8f310e;--tone:#ffb452;--rule:#e8aa50;--tag:#ff9860;--hot:#8e2615
+}
+.chatCard .relaySheet,.lineChat .chatCard .stage.quickCard,.theme .stage.artshow .cardIntro{
+ --cc:var(--stock);--cd:var(--slip);--cp:var(--tone);--cb:var(--trim);
+ --cx:var(--print);--ct:var(--print);--ca:var(--stamp);--cs:var(--seal);--ck:#fff0cd;--cm:var(--hot);--cherry:var(--hot)
+}
+.chatCard .relaySheet,.lineChat .chatCard .stage.quickCard,.theme .stage.artshow{
+ box-shadow:inset 0 0 0 1px var(--stock);border:1px solid var(--trim)
+}
+.lineChat .chatCard .stage.quickCard .relayHead strong,.chatCard .relayHead :is(small,strong){color:var(--print)}
+.chatCard .relayHead{border-bottom:1px solid var(--trim);box-shadow:none}
+.garden.chatCard .relayHead::after{width:90%;height:39px;border-radius:48% 99% 0 0;background:var(--seal);bottom:-33px}
+.forest.chatCard .relayHead::after{background:#93bc44;box-shadow:-22px 8px 0 #467a35}
+.chatCard .relaySheet .relayField b,.chatCard .relaySheet .relayField[data-do^="line:reason"] b{color:var(--stamp)}
+.chatCard .relaySheet .relayField em{background:var(--cp);color:var(--print)}
+.chatCard .relaySheet .relayField.isEmpty em{background:var(--seal);color:#ffeed0}
+.chatCard .relaySheet .relayField.rejected em{background:var(--hot);color:#fff1d4}
+.chatCard .relaySheet .relayField[data-do="line:note"] b,.chatCard .relaySheet .relayPair.verdictLine span{color:var(--hot)}
+.relaySheet .relayFields,.relayCard .stepMeter span,.relayCard .answerGroup{background:var(--slip)}
+.relayCard .relayField+.relayField,.relaySheet .relayPair+.relayPair,.relayCard .answerGroup .why{border-color:var(--rule)}
+.relayCard .stepMeter span{box-shadow:0 2px 0 var(--trim);border-radius:14px}
+.relayCard .stepMeter .checked{background:var(--seal);color:#fff0cd}
+.forest .relaySheet .stepMeter span{border-radius:5px 10px 6px 9px}
+.relaySheet .stepMeter span:first-child{transform:rotate(-1deg)}
+.relaySheet .stepMeter span:last-child{transform:rotate(1deg)}
+.relayCard .relayActs .relayBtn,.lineChat .chatCard .stage.quickCard .reply .wrapbtn .action,.theme .stage.artshow .cardIntro .wrapbtn .action{
+ border:0;box-shadow:0 2px 0 color-mix(in srgb,var(--print) 70%,transparent);font-weight:800
+}
+.relayCard .relayActs .relayBtn.mainAct,.lineChat .chatCard .stage.quickCard .reply .wrapbtn .action:first-child,.theme .stage.artshow .cardIntro .wrapbtn .action:first-child{background:var(--seal);color:#fff1d1}
+.relayCard .relayActs .relayBtn.workLink,.lineChat .chatCard .stage.quickCard .reply .wrapbtn .action:nth-child(2),.theme .stage.artshow .cardIntro .wrapbtn .action:nth-child(2){background:var(--tag);color:var(--print)}
+.relayCard .relaySheet .relayBtn:focus-visible{outline-color:currentColor;outline-offset:-4px}
+.garden .relayActs .relayBtn,.lineChat .chatCard.garden .stage.quickCard .reply .wrapbtn .action{border-radius:19px 19px 10px 10px}
+.forest .relaySheet,.lineChat .chatCard.forest .stage.quickCard{border:2px solid #a64420;border-radius:12px 15px 8px 9px}
+.forest .relayActs .relayBtn,.lineChat .chatCard.forest .stage.quickCard .reply .wrapbtn .action{border-radius:6px 11px 6px 9px}
+.forest .relaySheet .relayFields{border:1px solid #ce752a;border-radius:6px 11px 6px 8px}
+.relayCard .candidateCell .reviewExcerpt,.relayCard .relayBody:has(>.workSong) .relayCopy,.relayCard .receiptCell .answerGroup{
+ background:var(--read);color:#f6e2c8;border-radius:11px;padding:10px 12px
+}
+.garden.chatCard{--read:#4e1b35}
+.forest.chatCard{--read:#322632}
+.relayCard .receiptCell .answerGroup{--cx:#f6e2c8;--ca:#ffddb1;--cs:#ffd056;--ct:#ffbf72;--rule:#a16d55}
+.relayCard .relaySheet .relayBody:has(>.workSong) .workSong{margin-bottom:5px}
+.relayCard .candidateCell .relayBody{padding:10px 11px}
+.relayCard .relaySheet .relayBody .workSong{color:var(--print);line-height:1.3}
+.relayCard .relaySheet .reviewExcerpt{font-size:.93rem}
+.relayCard .slideSlot:nth-child(3n+2) .candidateCell,.relayCard .relaySheet.pick{--stock:#ffbd96;--tone:#ff945d;--slip:#ffd5ad}
+.relayCard .slideSlot:nth-child(3n) .candidateCell,.relayCard .relaySheet.submit{--stock:#f8cb70;--tone:#f9ac42;--slip:#f8df9a}
+.relayCard .relaySheet:is(.specialTask,.reflection){--stock:#ffc49a;--slip:#ffdbaf;--trim:#ef9260;--rule:#ec925c;--tone:#ffa667}
+.relayCard .relaySheet .relayFields .relayField{font-family:var(--s)}
+.relayCard .relayHead small{font-family:var(--en);letter-spacing:.04em;font-style:normal}
+
+/* The artwork and song title carry the colour. Long comments stay on a calm background. */
+.garden.theme .siteInner:has(.reviewPane){
+ --edge:#984868;--sub:#732341;--paper:#431d32;--low:#331128;--text:#ffe0d5;--noteInk:#f0dccf;--cup:#8e234d;
+ --ribbon:#99234d;--record:#5d1135;--label:#ffc27e;--letters:#591636;--signature:#922247;
+ background:linear-gradient(160deg,#932451 0,#73153f 295px,#42132d 625px,#301525 970px)
+}
+.forest.theme .siteInner:has(.reviewPane){
+ --edge:#9b5b46;--sub:#7f2e24;--paper:#352733;--low:#281826;--text:#ffe9c8;--noteInk:#f0e4d3;--cup:#98381e;
+ --ribbon:#a93619;--record:#612a1a;--label:#ffcf6e;--letters:#50200d;--signature:#882e14;
+ background:linear-gradient(160deg,#c3491b 0,#97321a 290px,#56212a 540px,#2d2229 875px)
+}
+.theme .siteInner:has(.reviewPane) .siteNav{background:var(--record);border-color:#ffb15e94}
+.theme .siteInner:has(.reviewPane) .siteNav button:not([aria-pressed=true]){color:#ffebc0}
+.siteInner:has(.reviewPane) .logotype{color:#ffecbd}
+.reviewPane .trialCaption .relayDoor{background:var(--bright);color:var(--record);box-shadow:0 2px 0 var(--record)}
+.reviewPane .juryNav{background:var(--record)}
+.reviewPane .juryNav button{color:#ffe7c4}
+.reviewPane .juryNav button[aria-current=step]{background:var(--beat);color:var(--ink)}
+.reviewPane .juryNav b{color:#ffce75}
+.reviewPane .trialCaption,.reviewPane .readStatus{color:#ffecdc}
+.reviewPane .trackRow{--trackBg:var(--label)}
+.reviewPane .trackRow:nth-child(3n+2){--trackBg:#ffad94}
+.reviewPane .trackRow:nth-child(3n){--trackBg:#ffdb80}
+.reviewPane .trackRow .trackTitle{
+ background:var(--trackBg);color:var(--letters);border-radius:13px 13px 5px 5px;
+ margin:-9px -7px 0;padding:11px 12px;align-self:stretch
+}
+.forest .reviewPane .trackRow .trackTitle{border-radius:7px 12px 7px 4px}
+.reviewPane .trackRow .trackTitle h4,.reviewPane .trackRow .trackTitle p,.reviewPane .trackRow .trackTitle p span{color:var(--letters)}
+.reviewPane .trackRow .trackTitle p b{color:var(--signature)}
+.reviewPane .trackRow .trackTitle .numberCover,.reviewPane .trackRow:nth-child(n) .trackTitle .numberCover{
+ background:var(--record);color:var(--trackBg);box-shadow:inset 0 0 0 3px var(--record),inset 0 0 0 4px var(--trackBg)
+}
+.forest .reviewPane .trackRow:nth-child(n) .trackTitle .numberCover{border-radius:7px 11px 6px 8px;transform:rotate(-4deg)}
+.reviewPane .trackRow .workLinks a{background:var(--beat);border-color:var(--beat)}
+.theme .reviewPane .trackRow{border-color:var(--ribbon);box-shadow:0 3px 0 #251622}
+.reviewPane .juryCard:is(.awardNote,.finalSlot,.speechCard,.recapSpeech) .partTitle{padding:9px 10px;background:var(--label);border-radius:12px 12px 6px 6px;color:var(--letters)}
+.reviewPane .juryCard:is(.awardNote,.finalSlot,.speechCard,.recapSpeech) .partTitle :is(h4,strong){color:var(--letters)}
+.reviewPane .juryCard:is(.awardNote,.finalSlot,.speechCard,.recapSpeech) .partTitle .minorKey{color:var(--letters);background:transparent}
+.reviewPane .juryCard:is(.awardNote,.finalSlot):nth-child(even) .partTitle{background:#ffab8e}
+.reviewPane .juryCard:is(.speechCard,.recapSpeech) .partTitle{background:var(--sweet)}
+@container clubsite (max-width:350px){
+ .reviewPane .trackRow .trackTitle{margin:-6px -5px 0;padding:9px 8px}
+ .reviewPane .juryCard:is(.awardNote,.finalSlot,.speechCard,.recapSpeech) .partTitle{padding:6px}
+}
+
+/* Let the garden use the curving record label and the forest its pinned notes. */
+.garden.chatCard .relaySheet.overview,.garden.chatCard .relaySheet.progressCard{--stock:#ffbc91;--slip:#ffe1b4;--trim:#ed8951}
+.forest.chatCard .relaySheet.overview,.forest.chatCard .relaySheet.progressCard{--stock:#ffd174;--slip:#ffe6ad;--trim:#e89437}
+.forest.chatCard .relaySheet.specialTask{--stock:#ffcf7d;--trim:#e8843d;--rule:#e19253}
+.forest.chatCard .relaySheet.specialTask .relayHead{--near:#ffa16c;--far:#ff7752}
+.forest.chatCard .stepMeter span:not(.checked){background:#ffefa7}
+.forest.chatCard .stepMeter span:nth-child(2):not(.checked){background:#a9dea4}
+.forest.chatCard .stepMeter span:nth-child(3):not(.checked){background:#ffab91}
+.forest.chatCard .stepMeter span{position:relative;box-shadow:0 2px 0 #ac5022}
+.forest.chatCard .stepMeter span::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#a2391b;box-shadow:inset 1px 1px #ff9e74,0 1px 0 #88351f}
+.forest.chatCard .progressCard .relayField.isEmpty em{background:#9fdca5;color:var(--print)}
+.forest.chatCard .progressCard .relayField[data-do="line:note"] em,.forest.chatCard .relayActs .relayBtn.workLink{background:#ff9071}
+.forest.chatCard .progressCard .relayField[data-do="line:verdicts"] em{background:#ffcc5a}
+.garden.chatCard .stepMeter .checked{background:#922049}
+.garden.chatCard .stepMeter span{border-radius:25px 25px 8px 8px;box-shadow:0 2px 0 #b35638}
+.garden.chatCard .stepMeter span:nth-child(2):not(.checked){background:#ffdb74}
+.garden.chatCard .progressCard .relayField[data-do^="line:reason"] b{color:#8b310a}
+.garden.chatCard .progressCard .relayField[data-do="line:note"] b{color:#aa2141}
+.garden.chatCard .relaySheet.specialTask .relayHead{--near:#ff9b8f;--far:#fc745a}
+.garden.chatCard .relaySheet.specialTask .relayHead:after{background:#ae2047}
+.garden.chatCard .stepMeter span,.forest.chatCard .stepMeter span{font-weight:730}
+
+.garden.zone-2 .stage.artshow .cardIntro{--stock:#ffbb9c;--slip:#ffdaa6;--tone:#ff986d;--tag:#ffd069}
+.forest.zone-2 .stage.artshow .cardIntro{--stock:#ffcf74;--slip:#ffe1a6;--tone:#ffb25a;--tag:#a6ddae}
+.garden.zone-0 .stage.artshow .cardIntro{--stock:#ffd48a;--tag:#a2dbab;--seal:#862045}
+.forest.zone-1 .stage.artshow .cardIntro{--stock:#ffbf80;--tag:#ff9d82}
+.theme .stage.artshow .cardIntro>.action.full:first-of-type{background:var(--seal);color:#fff1d1;border:0}
+.theme .stage.artshow .cardIntro .pair .action:nth-child(1){background:var(--slip)}
+.theme .stage.artshow .cardIntro .pair .action:nth-child(2){background:var(--tag)}
+.theme .stage.artshow .cardIntro .pair .action:nth-child(3){background:var(--tag)}
+.theme .stage.artshow .cardIntro .pair .action:nth-child(4){background:var(--slip)}
+.theme .stage.artshow .cardIntro .pair .action{border-color:var(--trim);color:var(--print)}
+.garden .stage.artshow .cardIntro .pair .action,.garden .stage.artshow .cardIntro .wrapbtn .action{border-radius:19px 19px 9px 9px}
+.forest .stage.artshow .cardIntro .pair .action,.forest .stage.artshow .cardIntro .wrapbtn .action{border-radius:7px 13px 7px 10px}
+.reviewPane .trackTitle .songDetails h4{text-wrap:balance}
+
+.lineChat .chatCard .stage.quickCard .reply .wrapbtn .action span{color:inherit;background:transparent;border:0;margin:0;padding:0;width:auto}
