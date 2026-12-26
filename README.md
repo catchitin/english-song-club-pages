@@ -10,6 +10,14 @@ English Song Cover Club 公開歌單／欣賞頁的**靜態鏡像**。
 
 `static/` 放刻意版本化的獨立頁面，部署時原樣併入 `out/`。舊 `lab/reminders/` 自 2026-09-20 停用，只保留歷史檔案，不更新或作為驗收來源。
 
+## 四款網站造型
+
+右上角可切換花園電台、森林合唱團、原版亮色、原版暗色。第一次使用新版預設花園。選擇存於同一瀏覽器的 `engsong_club_look_v1`，不和社員帳號或票選資料連動。舊評審連結保留週次，網址裡的 `theme=light` 不會蓋過新版選擇。瀏覽器封鎖儲存時仍可切換當頁。
+
+正式 Pages 每次同步在複製靜態資產後執行 `python scripts/install_club_themes.py out`，只為主站和個人專輯加上有版本的 `site/themes.css` 與 `site/themes.js`。兩套插畫沿用 `static/looks/img/`，選單、作品、評審週次和名單仍由原本頁面產生。不要編輯產出的 `out/`。缺少插畫或主要頁面結構變更時停止發布。
+
+執行 `python -m unittest discover -s tests` 檢查同步流程。有 Playwright 的環境可再用 `node tests/club_themes.browser.cjs out` 在本機檢查四種寬度、切換、查歌與評審狀態。可用 `PLAYWRIGHT_MODULE` 和 `CHROMIUM_PATH` 指定已安裝的模組和瀏覽器。
+
 ## 歌曲資料與樣式快取
 
 從公開歌單頁取出歌曲清單與樣式，分別建立同目錄的 `songs-data.js` 和 `style.css`。網址的 `?v=` 取自各檔內容。僅替換完全相同的區塊，各頁自己的資料、空清單、專屬樣式和程式維持原樣。抓取或解析失敗時停止發布，保留上一版。先處理本次鏡像，再複製獨立靜態頁。

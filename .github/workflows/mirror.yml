@@ -13,6 +13,8 @@ on:
       - 'static/decluttering-host/**'
       - '.github/workflows/mirror.yml'
       - 'scripts/split_songs_data.py'
+      - 'scripts/install_club_themes.py'
+      - 'site/**'
   schedule:
     - cron: '17 * * * *'   # 每小時；GitHub cron 有幾分鐘漂移屬正常
   workflow_dispatch:
@@ -82,6 +84,8 @@ jobs:
         run: |
           set -e
           cp -R static/. out/
+      - name: Attach four themes to the public club pages
+        run: python3 scripts/install_club_themes.py out
       - name: Record public sync evidence
         # The public marker lets the independent watchdog detect stale CDN content.
         run: |
