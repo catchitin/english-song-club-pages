@@ -1,0 +1,205 @@
+'use strict';
+const {themes,pages,news,hit,titles,icons}=window.SONGCLUB;
+const $=s=>document.getElementById(s);
+const S={view:0,theme:0,page:0,button:0,context:'',news:3,profile:0,site:0,search:'',picked:false};
+const screens=['圖文選單','公告小卡','頭像封面','社團網站'];
+const hints=['試按選單，上方會出現對應的小卡。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
+
+const iconPaths=[
+ 'M4 4H20V20H4ZM4 10H20M12 10V20',
+ 'M4 12V6H20V18H10L5 21V18H4ZM8 10H16M8 14H12',
+ 'M4 5H20V19H4ZM4 16L9 11L14 16L17 13L20 16M15 9H15.2',
+ 'M4 5H20V19H4ZM4 10H20M7 7.5H7.1M10 7.5H10.1',
+ 'M17 17L22 22M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11M7 11H15M11 7V15',
+ 'M17 17L22 22M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11'
+];
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const active=v=>`aria-pressed="${!!v}"`;
+const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('symbol-')?'svg':'webp'}`;
+const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
+const colors=i=>Object.entries(themes[i]).filter(([,v])=>v[0]==='#').map(([k,v])=>`--${k==='base'?'baseMenu':k==='tile'?'tileColor':k}:${v}`).join(';');
+const label=i=>`${i+1} ${themes[i].name}`;
+function artPic(i,key,alt,css='widepic'){return press(`zoom:${i}:${key}`,img(i,key,alt),css,`aria-label="放大${alt}"`)}
+const round=(i,k)=>`<span class="roundPic">${img(i,'symbol-'+k)}</span>`;
+const profileNames=['商業簡介','歡迎圖','清單小圖'];
+const siteTabs=['首頁','作品','精選輯','規則'];
+const pieces=[
+ ['Normal','BTS','12/7',true],['Yellow','Coldplay','12/7'],['Fix You','Coldplay','12/7'],
+ ['Let Her Go','Passenger','12/7',true],['Party in the USA','Miley Cyrus','11/30',true],
+ ['I Lived','OneRepublic','11/30'],['Underneath the Tree','Kelly Clarkson','11/16',true],
+ ['Wellerman','Nathan Evans','11/16',true],['Coffee','beabadoobee','11/9'],['Espresso','Sabrina Carpenter','11/9',true]
+];
+const actions=(...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>press(cmd,txt,'action'+(k?' alt':''))).join('')}</div>`;
+const replies=[
+ [
+ ['本週練唱','選好歌、交作品，再寫一點心得。',['選曲','menu:0:1'],['交歌','menu:0:2'],['寫心得','menu:0:3']],
+ ['選曲','看看這季的題目，找一首想唱的歌。',['本季安排','menu:1:1'],['找唱過的歌','web:1']],
+ ['交歌','私訊小幫手貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
+ ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
+ ['評審','看看評審任務，或回顧歷週得獎作品。',['評審資料包','news:2'],['MVP 精選輯','web:2']],
+ ['請假','每季前 3 次請假不扣點。',['獎章與點數','news:9'],['請假規則','web:3']]
+ ],[
+ ['作品集','找一首想聽的歌，或看看歷週 MVP。',['全部作品','web:1'],['MVP 精選輯','web:2']],
+ ['本季安排','開季日程、主題和休季資訊。',['開季預告','news:11'],['休季通知','news:10']],
+ ['出題','先想好主題，再補上選曲方向和說明。',['看出題規則','web:3'],['下週預告','news:1']],
+ ['我的資料','回顧自己參加的活動與季末結算。',['季末結算','news:9'],['活動狀態','menu:2:0']],
+ ['社團公告','週報、下週預告和頒獎訊息。',['本週週報','news:0'],['主題週 MVP','news:3']],
+ ['社團指南','新來的朋友，從一首喜歡的歌開始。',['歡迎圖','profile:1'],['社團規則','web:3']]
+ ],[
+ ['驚喜活動','選玩法、收任務、欣賞作品。',['選玩法','menu:2:1'],['活動說明','menu:2:4']],
+ ['選玩法','交換歌曲、合唱，或這次不參加配對。',['玩法投票','news:4'],['合唱配對','news:6']],
+ ['交換歌曲','推薦兩首歌，再從收到的兩首中挑一首唱。',['收到任務','news:5'],['看活動規則','web:3']],
+ ['驚喜 MVP','欣賞驚喜作品，選出喜歡的演唱。',['票選小卡','news:7'],['得獎揭曉','news:8']],
+ ['活動說明','想聽別人唱你點的歌，還是想一起合唱？',['交換歌曲','news:5'],['合唱配對','news:6']],
+ ['驚喜作品集','找找大家的翻唱作品和歷週精選。',['翻唱作品','web:1'],['得獎揭曉','news:8']]
+ ]
+];
+function menu(i){
+ const p=S.page,j=S.button,[heading,desc,...buttons]=replies[p][j],src='menu-'+['daily','club','surprise'][p];
+ const areas=hit[i][p].map(([k,x,y,w,h])=>{
+ const tab=k>=6,picked=k===j&&S.picked,title=tab?pages[k-6]:titles[p][k];
+ return press(tab?`tab:${k-6}`:`menu:${p}:${k}`,'','hot'+(picked?' pick':''),
+ `style="left:${x/5}%;top:${y/3.372}%;width:${w/5}%;height:${h/3.372}%" aria-label="${title}" ${active(tab?k-6===p:picked)}`)
+ }).join('');
+ return `<div class="stage"><div class="reply"><div class="replyTop">${round(i,icons[p][j])}<div><strong class="arttitle">${heading}</strong><p>${desc}</p></div></div>
+ ${actions(...buttons)}</div><div class="viewMenu" role="group" aria-label="${pages[p]}選單">${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div></div><div class="zoomrow">${press(`zoom:${i}:${src}`,svg(4)+'放大選單','zoomBtn')}</div>`
+}
+const notices=[
+ ['這週想唱什麼？','看看本週主題，聽聽上週的得獎作品。',['本週練唱','menu:0:0'],['上週 MVP','news:3']],
+ ['下週的歌，先挑起來','週五先看下週題目，選曲到週一 23:59。',['去選曲','menu:0:1'],['出題說明','menu:1:2']],
+ ['專任評審','聽完這週的投稿，再選出 MVP、寫下講評。',['欣賞作品','web:1'],['評審規則','web:3']],
+ ['主題週得獎作品','評審每週最多選兩位 MVP，各得一枚獎章。',['MVP 精選輯','web:2'],['全部作品','web:1']],
+ ['這次想玩哪一種？','選交換歌曲、合唱，或這次不參加配對。',['交換歌曲','news:5'],['合唱配對','news:6']],
+ ['收到兩首推薦','挑一首想唱的歌，完成一首完整翻唱。',['選曲','menu:0:1'],['活動說明','menu:2:4']],
+ ['一起完成一首歌','和夥伴討論曲目與分工，一起完成合唱。',['選曲','menu:0:1'],['活動說明','menu:2:4']],
+ ['聽聽大家的驚喜作品','每人最多 2 票，不能投自己。可自由參加。',['欣賞作品','web:1'],['評選規則','web:3']],
+ ['驚喜活動得獎作品','活動作品累積 3 票就能獲得 MVP。',['看大家的作品','web:1'],['活動說明','menu:2:4']],
+ ['獎章與點數','每 4 枚獎章可兌換 1 點。',['下季日程','news:11'],['回顧作品','web:1']],
+ ['大家辛苦了','休季期間不用選曲、交歌或填心得。下季見！',['下季日程','news:11'],['季末結算','news:9']],
+ ['準備一起唱歌','開季當天會鎖定本季題目。想調整題目和選曲方向，可以先找小幫手。',['準備題目','menu:1:2'],['查看週報','news:0']]
+];
+function announcement(i){
+ const j=S.news,[headline,body,...options]=notices[j];
+ let info=`<h3>${headline}</h3><p>${body}</p>`;
+ if(j===9){
+ info=`<div class="total"><h3>目前可用　•• 點</h3><span>個人私訊</span></div>
+ <div class="stats">${['MVP','新增獎章','請假折抵'].map((m,k)=>`<div><b>${m}</b><strong>••</strong> <small>${['次','枚','點'][k]}</small></div>`).join('')}</div>
+ <p>4 枚獎章換 1 點。1 點可折抵一次超額請假。</p>
+ <p class="mini">每季前 3 次請假不扣點，點數可延用到下季。</p>
+ ${press('menu:1:2','準備下季題目','action full')}
+ <div class="pair">${[['下季日程與放假','news:11'],['大家下季題目','menu:1:1'],['回顧這季作品','web:1'],['獎章與請假','web:3']].map(([a,b])=>press(b,a,'action alt')).join('')}</div>`;
+ }else{
+ if(j===3)info+=`<div class="awardInfo">${round(i,4)}<div><strong>Normal</strong><small>BTS　·　2026 Q4 得獎曲目</small></div></div>`;
+ if(j===7)info+=`<div class="awardInfo">${round(i,13)}<div><strong>驚喜 MVP</strong><small>作品累積 3 票即可獲獎</small></div></div>`;
+ info+=actions(...options);
+ }
+ return `<div class="stage artshow">${artPic(i,'news-'+j,news[j],'headpic')}<div class="cardIntro">${info}</div></div>
+ <h3 class="panelHeading">更多公告</h3><div class="strip">${[0,1,2,3,4,5,6,7,8,9,10,11].filter(k=>k!==j).map(k=>press('news:'+k,img(i,'news-'+k,news[k],'',true),'',`aria-label="看${news[k]}"`)).join('')}</div>`;
+}
+function bio(i){
+ const block=S.profile===0?`<div class="stack">${['本週練唱','作品集','驚喜活動'].map((k,j)=>artPic(i,'profile-'+j,k)).join('')}</div>`:S.profile===1?artPic(i,'welcome','歡迎來唱歌'):['本週練唱','作品集','驚喜活動'].map((k,j)=>press('tab:'+j,`${img(i,'item-'+j)}<div><b>${k}</b><span>${['選曲、交歌、寫心得','聽聽大家的翻唱','交換歌曲與驚喜 MVP'][j]}</span></div>`,'brandEntry')).join('');
+ return `<div class="stage">${artPic(i,'cover','英唱小幫手封面')}<div class="person">${artPic(i,'avatar','英唱小幫手頭像','avatarBtn')}<h3>英唱小幫手</h3></div><div class="members"><nav aria-label="小幫手簡介">${profileNames.map((k,j)=>press('profile:'+j,k,'',active(S.profile===j))).join('')}</nav>${block}</div></div>`
+}
+function list(i,focus=1){
+ const query=S.search.trim().toLowerCase();
+ const rows=focus===0?pieces.slice(0,3):pieces.filter(([song,artist,date,award])=>(focus===1||award)&&(`${song} ${artist}`.toLowerCase().includes(query)));
+ return rows.map(row=>{
+ const [song,artist,date,award]=row;
+ return `<div class="tuple">${img(i,'item-'+[0,1,2][pieces.indexOf(row)%3])}<span><b>${song}</b><span class="detail">${artist}</span></span><span class="stamp">${award?'MVP　':''}${date}</span></div>`}).join('')||`<p class="empty">這組預覽曲目裡沒有符合的作品。</p>`
+}
+function website(i){
+ const k=S.site,meta=['社團首頁','翻唱作品','MVP 精選輯','社團規則'];
+ let content='';
+ if(!k){
+ content=artPic(i,'profile-1','作品集')+`<div class="siteTitle"><h3>2026 Q4 選曲</h3>${press('web:1','看更多作品')}</div>${list(i,0)}${actions(['MVP 精選輯','web:2'],['社團規則','web:3'])}`
+ }else if(k===1||k===2){
+ content=(k===2?artPic(i,'news-3','主題週 MVP','widepic'):'')+`<div class="siteTitle"><h3>${meta[k]}</h3><span class="note">2026 Q4 選曲</span></div>
+ <label class="find">${svg(5)}<input aria-label="搜尋歌名或歌手" placeholder="搜尋歌名或歌手" maxlength="80" type="search" autocomplete="off"></label><div class="songrows">${list(i,k)}</div>`
+ }else{
+ content=`<div class="siteTitle"><h3>社團規則</h3><span class="note">重點摘錄</span></div>`+[
+ ['每週練唱','週一 23:59 前選曲，週日 23:59 前交歌。心得可以晚一點補上。'],
+ ['出題與評審','出題時寫下主題和選曲方向。專任評審當週免交作品，收件結束後有 7 天完成評選與講評。'],
+ ['MVP 與請假','每 4 枚獎章換 1 點。每季前 3 次請假不扣點，超過可用點數折抵。'],
+ ['驚喜活動','交換歌曲或合唱，兩週一起完成一首作品。評選時每人最多 2 票，不能選自己。']
+ ].map(([a,b])=>`<section class="rules"><b>${a}</b><p>${b}</p></section>`).join('');
+ }
+ return `<div class="stage siteInner">
+ <div class="logotype">${img(i,'avatar')}英唱小幫手<small>English Song Club</small></div>
+ <nav class="siteNav" aria-label="社團網站預覽">${siteTabs.map((v,j)=>press('web:'+j,v,'',active(k===j))).join('')}</nav>
+ <div class="webBody">${content}</div></div>`;
+}
+function swatch(i){
+ const t=themes[i];
+ return `<div class="swatches" aria-hidden="true">${[t.dark,t.bright,t.soft,t.accent,t.milk].map(x=>`<i style="--swatch:${x}"></i>`).join('')}</div>`;
+}
+function presentation(i){
+ const t=themes[i];
+ return `<section data-theme="${i}" class="theme ${t.key}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
+ <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2>${swatch(i)}</header>
+ ${[menu,announcement,bio,website][S.view](i)}</section>`;
+}
+function render(){
+ $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
+ $('mobile').innerHTML=themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab '+t.key,`${active(i===S.theme)} style="${colors(i)}"`)).join('');
+ $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
+ $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
+ $('tip').textContent=hints[S.view];
+ document.querySelectorAll('.find input').forEach(q=>q.value=S.search);
+}
+function apply(command,button,keyboard){
+ const [type,a,b]=command.split(':'),n=Number(a);
+ const owner=button.closest('[data-theme]');
+ const prior=S.view,side=owner?Number(owner.dataset.theme):S.theme;
+ if(type==='close'){$('imageview').close();return}
+ if(type==='scale'){
+ const box=$('lightbox'),up=box.classList.toggle('large');
+ const wide=Math.max($('full').naturalWidth,Math.round(box.clientWidth*1.85));
+ box.style.setProperty('--wide',wide+'px');
+ $('scale').textContent=up?'縮小':'放大';
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)*.5;
+ box.scrollTop=(box.scrollHeight-box.clientHeight)*.5;return
+ }
+ if(type==='zoom'){
+ $('lightbox').classList.remove('large');$('scale').textContent='放大';
+ const title=button.querySelector('img')?.alt||pages[S.page]+'選單';
+ $('caption').textContent=themes[n].name+'　'+title;$('full').src=pic(n,b);$('full').alt=title;$('imageview').showModal();return
+ }
+ if(type==='theme'){
+ S.theme=n;
+ document.querySelectorAll('[data-theme]').forEach(el=>el.classList.toggle('off',Number(el.dataset.theme)!==n));
+ document.querySelectorAll('.mobileTab').forEach((el,k)=>el.setAttribute('aria-pressed',String(n===k)));
+ $('announcer').textContent=label(n);return
+ }
+ if(type==='screen')S.view=n;
+ if(type==='tab'){S.view=0;if(S.page!==n||prior!==0){S.page=n;S.button=0;S.picked=false}}
+ if(type==='menu'){S.view=0;S.page=n;S.button=Number(b);S.picked=true}
+ if(type==='news'){S.view=1;S.news=n}
+ if(type==='profile'){S.view=2;S.profile=n}
+ if(type==='web'){S.view=3;S.site=n;S.search=''}
+ if(owner)S.theme=side;
+ const fromStrip=button.closest('.strip');
+ render();
+ const title=[replies[S.page][S.button][0],news[S.news],profileNames[S.profile],siteTabs[S.site]][S.view];
+ $('announcer').textContent=screens[S.view]+'　'+title;
+ const panel=document.querySelector('[data-theme="'+side+'"]');
+ if(keyboard){
+ const same=[...(owner?panel:document).querySelectorAll('button[data-do]')].find(el=>el.dataset.do===command);
+ const target=same||panel.querySelector('button')||$('switch').querySelector('[aria-pressed=true]');
+ target?.focus({preventScroll:true});
+ }
+ if(type==='screen'||fromStrip||prior!==S.view||type==='news'||type==='web'||(type==='profile'&&prior!==2))window.scrollTo({top:0,behavior:'auto'});
+ else if(type==='menu'&&panel.getBoundingClientRect().top<$('switch').getBoundingClientRect().bottom)window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]');
+ if(b)apply(b.dataset.do,b,e.detail===0);
+ else if(e.target===$('imageview'))$('imageview').close();
+});
+document.addEventListener('input',e=>{
+ if(!e.target.matches('.find input'))return;
+ S.search=e.target.value;
+ document.querySelectorAll('.find input').forEach(el=>{if(el!==e.target)el.value=S.search});
+ document.querySelectorAll('.songrows').forEach((el,i)=>el.innerHTML=list(i,S.site));
+});
+render();
