@@ -4,8 +4,8 @@
   const root = document.documentElement;
   if (getComputedStyle(root).getPropertyValue('--club-picker').trim() !== '1') return;
   const themes = [
-    ['garden', '花園電台'],
     ['forest', '森林合唱團'],
+    ['garden', '花園電台'],
     ['light', '原版亮色'],
     ['dark', '原版暗色']
   ];
@@ -117,6 +117,143 @@
     });
   }
 
+  // Keep the reading position, random order and expanded notes in the original tab.
+  function newTab(link) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.addEventListener('click', e => e.stopPropagation());
+    return link;
+  }
+
+  // Use public display names only. No photo, LINE id or private roster required.
+  function face(el, name) {
+    let hash = 0;
+    for (const letter of name.trim().toLowerCase()) hash = (hash * 127 + letter.codePointAt(0)) >>> 0;
+    el.dataset.face = String((3 - hash % 3) % 3);
+    el.classList.add('club-face');
+  }
+
+  function artist(name) {
+    const a = newTab(shortcut('board.html#' + encodeURIComponent(name), 'club-artist', name));
+    face(a, name);
+    a.title = '看 ' + name + ' 的作品集';
+    a.setAttribute('aria-label', a.title + '（另開分頁）');
+    return a;
+  }
+
+  // Only use display names in structured credits, never guesses from free text.
+  function credit(el, pattern) {
+    if (!el || el.childElementCount) return;
+    const m = el.textContent.match(pattern);
+    if (m && m[2].trim()) el.replaceChildren(m[1] || '', artist(m[2]), m[3] || '');
+  }
+
+  function songLine(line) {
+    const tail = line.lastChild;
+    if (tail?.nodeType !== Node.TEXT_NODE) return;
+    const parts = tail.data.match(/^(.*[\s　]—[\s　])(.+?)(（[^）]*）)?(?: ↗)?$/);
+    if (parts) tail.replaceWith(parts[1], artist(parts[2]), parts[3] || '');
+  }
+
+  function chartLine(line) {
+    if (line.querySelector('.club-artist')) return;
+    const play = line.querySelector('a');
+    if (!play) return credit(line, /^(・)(.+?)(（.+）)$/);
+    // In the covers chart the name used to be the only playback control.
+    const name = play.textContent.replace(/ ↗$/, '');
+    play.before(artist(name), '　');
+    play.textContent = '播放作品';
+    play.setAttribute('aria-label', '播放 ' + name + ' 的作品');
+  }
+
+  function announcement(box) {
+    // The mirror emits one text node per line and separate anchors for songs.
+    // Join adjacent text so a label and the following URL can form one button.
+    box.normalize();
+    for (const child of Array.from(box.childNodes)) {
+      if (child.nodeType !== Node.TEXT_NODE) continue;
+      const m = child.data.match(/(^|\n)(🎖️ *MVP *\d+：)([^｜\n]+)｜$/);
+      if (m) child.replaceWith(child.data.slice(0, m.index) + m[1] + m[2], artist(m[3].trim()), '｜');
+    }
+  }
+
+  const webAddress = /(?:https?:\/\/|www\.)[^\s<>"「」『』【】。，、！？；：（）《》\u200b-\u200f\uFEFF]+/gi;
+  function linksInText(text) {
+    const value = text.data;
+    if (!/(?:https?:\/\/|www\.)/i.test(value) ||
+        text.parentElement.closest('a,button,select,textarea,script,style,code,[contenteditable]')) return;
+    const output = document.createDocumentFragment();
+    let end = 0;
+    for (const match of value.matchAll(webAddress)) {
+      if (match.index && /[\w@/]/.test(value[match.index - 1])) continue;
+      let raw = match[0].replace(/[.,;:!?'"’”]+$/, '');
+      for (const pair of ['()', '[]', '{}']) {
+        let extra = raw.split(pair[1]).length - raw.split(pair[0]).length;
+        while (extra-- > 0 && raw.endsWith(pair[1])) raw = raw.slice(0, -1);
+      }
+      let url;
+      try { url = new URL(/^www\./i.test(raw) ? 'https://' + raw : raw); } catch (_) { continue; }
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password || !url.hostname.includes('.')) continue;
+      let before = value.slice(end, match.index);
+      const link = newTab(shortcut(url.href, 'club-url', raw));
+      const week = url.hash.match(/^#\d{4}Q[1-4]-W(\d+(?:-\d+)?)$/);
+      const label = before.match(/(?:^|\n)[ \t]*(看\s*W([\d-]+)\s*全部作品與心得)\s*$/);
+      if (week && label && label[2] === week[1] &&
+          url.origin === 'https://catchitin.github.io' &&
+          url.pathname === '/english-song-club-pages/appreciate.html') {
+        before = before.slice(0, before.lastIndexOf(label[1]));
+        link.textContent = label[1];
+        link.classList.add('club-week-link');
+      }
+      output.append(before, link);
+      end = match.index + raw.length;
+    }
+    if (end) {
+      output.append(value.slice(end));
+      text.replaceWith(output);
+    }
+  }
+
+  function enhance(container) {
+    if (container.nodeType === Node.TEXT_NODE) return linksInText(container);
+    if (container.nodeType !== Node.ELEMENT_NODE || container.closest('a,button,select,textarea')) return;
+    const each = (selector, apply) => {
+      if (container.matches(selector)) apply(container);
+      container.querySelectorAll(selector).forEach(apply);
+    };
+    each('.card .meta > span:first-child', el => credit(el, /^()(.+?)( · .*)$/));
+    each('.rvname', el => credit(el, /^(翻唱者：)?(.+)()$/));
+    each('.club-members > div > div:first-child', el => credit(el, /^()(.+)()$/));
+    each('button.membtn', el => face(el, el.textContent));
+    each('.leave-member-name a:not(.club-artist)', el => el.replaceWith(artist(el.textContent.trim())));
+    each('.mvpwtx', announcement);
+    each('.thm .tt .c', el => {
+      if (root.dataset.clubView === 'top') chartLine(el);
+      else if (root.dataset.clubView === 'themes') songLine(el);
+    });
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(linksInText);
+  }
+
+  function looksEntry() {
+    const card = node('div', 'stat club-ballot');
+    const link = shortcut('looks/?from=more', 'club-preview');
+    const pair = node('span', 'club-pair');
+    for (const key of ['garden', 'forest']) {
+      const img = node('img', '');
+      img.src = 'looks/img/' + key + '/avatar.webp';
+      img.alt = '';
+      pair.append(img);
+    }
+    const copy = node('span', 'club-ballot-copy');
+    copy.append(node('strong', '', '小幫手新造型票選'), node('span', '', '試玩花園電台和森林合唱團，再回 LINE 群組投票。'));
+    link.append(pair, copy, node('span', 'club-try', '試玩兩款造型'));
+    card.append(link);
+    return card;
+  }
+
   // The original eight recent entries may include a song without an external URL.
   // Use the links GAS already created. Never interpret a member's text as HTML.
   function decorateRecent(source) {
@@ -132,13 +269,17 @@
       const value = detail.textContent.trim();
       const split = oldLink ? oldLink.textContent.length : value.lastIndexOf(' — ');
       if (split < 0) return;
-      const track = oldLink ? oldLink.cloneNode(false) : node('div', '');
-      track.removeAttribute('style');
-      track.className = 'club-track';
+      const track = node('div', 'club-track');
       const title = value.slice(0, split).replace(/^🔰\s*/, '');
       const by = value.slice(split).replace(/^\s*—\s*/, '').replace(/\s*↗\s*$/, '');
       const info = node('span', 'club-track-info');
-      info.append(node('strong', '', title), node('span', '', by));
+      const record = oldLink ? oldLink.cloneNode(false) : node('strong', '');
+      record.removeAttribute('style');
+      record.className = 'club-record';
+      record.textContent = title;
+      face(track, by);
+      info.append(record, artist(by));
+      songLine(detail);
       track.append(info, node('span', 'club-date', row.lastElementChild.textContent));
       if (oldLink) {
         const play = node('span', 'club-play');
@@ -179,6 +320,29 @@
         if (current === a) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
       }
+      if (view === 'more' && !list.querySelector('.club-ballot')) list.prepend(looksEntry());
+      if (view === 'appreciate') {
+        const label = document.querySelector('.wkhead .wkbig');
+        const week = document.querySelector('#ctl select')?.value;
+        if (week && label && week !== window.REV?.cur && /^🎧 上週 /.test(label.textContent)) {
+          label.textContent = label.textContent.replace(/^🎧 上週 /, week.split('-')[0] + ' ');
+        }
+      }
+      if (view === 'themes' && !list.children.length) {
+        const all = Array.from(document.querySelectorAll('#ctl button')).find(btn => btn.textContent === '全部');
+        if (all && !all.classList.contains('on')) {
+          const empty = node('div', 'stat', '這段期間沒有主題。');
+          const browse = button('chip', '看全部主題');
+          browse.addEventListener('click', () => all.click());
+          empty.append(browse);
+          list.append(empty);
+        }
+      }
+      if (view === 'board') {
+        const heading = document.querySelector('#ctl .stat > div:first-child');
+        const match = heading?.textContent.match(/^♪ (?:#\d+ )?(.+) 的作品集$/);
+        if (match) face(heading, match[1]);
+      }
       if (view !== 'home') return;
       for (const section of Array.from(list.children)) {
         if (!section.classList.contains('stat')) continue;
@@ -191,10 +355,36 @@
     }
     // Some sections navigate in place, others are separate HTML pages. Do not
     // call show() when changing a theme: it would reset searches and reshuffle reviews.
-    const observer = new MutationObserver(decorate);
-    observer.observe(nav, {subtree:true, attributes:true, attributeFilter:['class']});
-    observer.observe(list, {childList:true});
+    // Following a different weekly link in this tab need not reload the HTML.
+    window.addEventListener('hashchange', () => {
+      if (root.dataset.clubView !== 'appreciate') return;
+      const select = document.querySelector('#ctl select');
+      const key = location.hash.slice(1);
+      if (!select || !key || select.value === key || !Array.from(select.options).some(o => o.value === key)) return;
+      select.value = key;
+      select.dispatchEvent(new Event('change'));
+    });
+    const body = list.closest('.winbody') || list;
+    const player = document.getElementById('npa');
+    const artistInPlayer = () => credit(player, /^(★ MVP · )?(.+?)( · .+)$/);
     decorate();
+    enhance(body);
+    artistInPlayer();
+    const observer = new MutationObserver(records => {
+      if (records.some(r => r.target === list || r.target.id === 'ctl' || r.type === 'attributes')) decorate();
+      for (const record of records) {
+        if (record.target === player) {
+          artistInPlayer();
+          continue;
+        }
+        for (const added of record.addedNodes) {
+          if (added.isConnected) enhance(added);
+        }
+      }
+    });
+    observer.observe(nav, {subtree:true, attributes:true, attributeFilter:['class']});
+    observer.observe(body, {childList:true, subtree:true});
+    if (player) observer.observe(player, {childList:true});
   }
   document.addEventListener('DOMContentLoaded', mount, {once:true});
 })();

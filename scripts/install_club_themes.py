@@ -20,8 +20,8 @@ def install(out, source=SITE):
         for name in ("avatar", "profile-1", "item-0", "item-1", "item-2"):
             if not (out / "looks" / "img" / theme / (name + ".webp")).is_file():
                 raise ValueError(f"Missing club artwork: {theme}/{name}")
-    # Update the pair together. The path stays valid for older pages cached on mobile.
-    digest = hashlib.sha256(style.read_bytes() + b"\x00" + controller.read_bytes()).hexdigest()[:20]
+    assets = (style, controller, source / "garden.svg")
+    digest = hashlib.sha256(b"\x00".join(p.read_bytes() for p in assets)).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'
             f'<script src="club/themes.js?v={digest}"></script>').encode()
     changes = {}
@@ -40,7 +40,7 @@ def install(out, source=SITE):
         changes[page] = head + tags + end + body
     dest = out / "club"
     dest.mkdir(exist_ok=True)
-    for asset in (style, controller):
+    for asset in assets:
         shutil.copyfile(asset, dest / asset.name)
     for page, data in changes.items():
         page.write_bytes(data)

@@ -20,6 +20,8 @@
 </head>
 <body>
 <main id="chooser">
+<a id="returnToClub" href="../more.html" hidden style="color:var(--dim);font-size:.9rem;line-height:3;text-underline-offset:.22em">回社團網站的「更多」</a>
+<script>if (new URLSearchParams(location.search).get('from') === 'more') document.getElementById('returnToClub').hidden = false</script>
 <header class="mast">
   <div class="logo"><img src="./img/club.svg?v=sol6" width="40" height="40" alt=""><div><span>English Song Club</span><h1>英唱小幫手<span class="space">新造型票選</span></h1></div></div>
   <p class="intro">選 1 花園電台或 2 森林合唱團，回 LINE 群組投票。</p>

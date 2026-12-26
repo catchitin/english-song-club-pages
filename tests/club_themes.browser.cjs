@@ -8,7 +8,7 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['花園電台', '森林合唱團', '原版亮色', '原版暗色'];
+const names = ['森林合唱團', '花園電台', '原版亮色', '原版暗色'];
 const styles = ['garden', 'forest', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
@@ -17,7 +17,7 @@ async function check(browser) {
   p.setDefaultTimeout(4000);
   const failures = [];
   p.on('pageerror', e => failures.push(e.name));
-  await p.route('**/*', route => {
+  await p.context().route('**/*', route => {
     const url = new URL(route.request().url());
     const cb = url.searchParams.get('callback');
     if (url.searchParams.get('p') === 'roster' && /^engsongRoster_[a-z0-9]+$/.test(cb)) {
@@ -46,7 +46,7 @@ async function check(browser) {
   }
   assert.ok(files.length >= 11);
   await go('appreciate.html?theme=light');
-  assert.equal(await picked(), 'garden');
+  assert.equal(await picked(), 'forest');
   assert.deepEqual(await p.locator('.club-option').allTextContents(), names);
   await open.focus();
   await p.keyboard.press('ArrowDown');
@@ -89,8 +89,53 @@ async function check(browser) {
   }
   assert.ok(await p.evaluate(() => {
     const urls = s => Array.from(document.querySelectorAll(s), a => a.href);
-    return JSON.stringify(urls('.club-raw a')) === JSON.stringify(urls('a.club-track'));
+    return JSON.stringify(urls('.club-raw a:not(.club-artist)')) === JSON.stringify(urls('.club-track a.club-record'));
   }));
+  // All anchors must preserve their meaning, even for late-loaded cards.
+  const artist = p.locator('.club-recent .club-artist').first();
+  const name = await artist.innerText();
+  const popup = p.waitForEvent('popup');
+  await artist.click();
+  const album = await popup;
+  await album.waitForLoadState('load');
+  assert.equal(decodeURIComponent(new URL(album.url()).hash.slice(1)),name);
+  assert.ok((await album.locator('#ctl').innerText()).includes(name+' 的作品集'));
+  assert.ok(await album.locator('#list .card').count());
+  await album.close();
+  assert.equal(await p.locator('.club-track a a').count(),0);
+  const faces = await p.locator('.club-members .club-artist').evaluateAll(all => Object.fromEntries(all.map(el=>[el.textContent,el.dataset.face])));
+  for (const page of ['board','leave','songs','appreciate','hall']) {
+    await go(page+'.html');
+    const selector = page==='board'?'.membtn':page==='leave'?'.leave-member-name a':'.card :is(.meta,.rvname) .club-artist';
+    const links = p.locator(selector);
+    assert.equal(await links.count(),await p.locator(page==='board'?'#list td .membtn':page==='leave'?'.leave-member-name a':'.card').count());
+    assert.ok(await links.evaluateAll((els,faces)=>els.every(el=>el.dataset.face && (!faces[el.textContent] || faces[el.textContent]===el.dataset.face) &&
+      (!el.href || (el.href.includes('board.html#') && decodeURIComponent(new URL(el.href).hash.slice(1))===el.textContent))),faces));
+  }
+  const calls = await p.locator('#mvpw .club-week-link').evaluateAll(links=>links.map(a=>[a.textContent,a.hash,a.target]));
+  for (const [label,hash,target] of calls) {
+    assert.ok(label.includes(hash.split('-').slice(1).join('-')) && target==='_blank');
+    await go('appreciate.html?theme=light'+hash);
+    assert.equal(await p.locator('#ctl select').inputValue(),hash.slice(1));
+  }
+  await go('songs.html');
+  await p.evaluate(()=>{
+    const box=document.createElement('div');
+    box.className='note club-example';
+    box.textContent='試聽（https://example.org/a?x=1&y=2#now），(https://example.org/music_(live)).\nwww.example.org/ok！ javascript:alert(1) https://fake@bad.test <b>原文</b>';
+    const old=document.createElement('a');old.href='#old';old.textContent='https://old.example.org';
+    box.append(old);
+    document.getElementById('list').append(box);
+  });
+  const example=p.locator('.club-example');
+  assert.deepEqual(await example.locator('.club-url').evaluateAll(all=>all.map(link=>link.href)),[
+    'https://example.org/a?x=1&y=2#now','https://example.org/music_(live)','https://www.example.org/ok']);
+  assert.equal(await example.locator('a a,b').count(),0);
+  await go('more.html');
+  const preview = p.locator('.club-preview');
+  assert.equal(await preview.count(),1);
+  assert.equal(await preview.getAttribute('href'),'looks/?from=more');
+  console.log('Album, avatars, raw URLs, '+calls.length+' weekly announcements and voting link passed');
   const sizes = [320,390,768,1280];
   let checks = 0;
   for (const file of files) {
@@ -117,7 +162,7 @@ async function check(browser) {
   }
   await p.addInitScript(() => Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked');}}));
   await go('index.html');
-  assert.equal(await picked(), 'garden');
+  assert.equal(await picked(), 'forest');
   await choose('dark');
   assert.deepEqual(failures, []);
   console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, SPA and storage passed');

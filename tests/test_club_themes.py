@@ -34,6 +34,7 @@ class ClubThemesTest(unittest.TestCase):
         self.assertEqual(install(self.out), 0)
         self.assertTrue((self.out / 'club/themes.css').is_file())
         self.assertTrue((self.out / 'club/themes.js').is_file())
+        self.assertTrue((self.out / 'club/garden.svg').is_file())
 
     def test_missing_hook_stops_before_modifying_pages(self):
         (self.out / 'leave.html').write_bytes(HEAD + BODY.replace(b'th-light', b'new-btn'))

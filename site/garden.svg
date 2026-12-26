@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="900" viewBox="0 0 420 900" preserveAspectRatio="none">
+  <defs>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0Q-6-41 33-59Q74-78 82-96C75-45 70-9 0 0"/>
+      <path fill="#003f32" opacity=".34" d="M0 0Q61-46 82-96C75-45 70-9 0 0"/>
+      <path fill="none" stroke="#b3d751" stroke-width="2.3" d="M-5 4Q38-30 65-71M23-20l7-25m6 12 24-7"/>
+    </g>
+    <path id="petal" d="M-2 5Q-28-10-21-28T-11-46Q-3-54 4-48C19-51 27-32 22-22L4 4Z" fill="currentColor"/>
+    <g id="flower">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(59)"/>
+      <use xlink:href="#petal" transform="rotate(121) scale(.93 1.08)"/>
+      <use xlink:href="#petal" transform="rotate(180) scale(1.1 1)"/>
+      <use xlink:href="#petal" transform="rotate(241) scale(1.06 .91)"/>
+      <use xlink:href="#petal" transform="rotate(299)"/>
+      <path fill="#ffad26" opacity=".57" d="M0-32 5-9 26-19 12 0 29 13 7 10 1 31-5 10-28 19-11 0-26-17-5-10Z"/>
+      <path fill="#943117" d="M0-24 6-9 21-12 13 0 22 12 6 10 0 23-7 10-23 12-13 0-20-12-6-10Z"/>
+      <circle r="11" fill="#ffb41f"/><circle r="7" fill="#ffde58"/><circle cx="-3" cy="-3" r="2.7" fill="#fffacd"/>
+    </g>
+    <path id="star" fill="#ffe87b" d="M0-17Q1-1 13 0Q1 1 0 17Q-1 1-13 0Q-1-1 0-17"/>
+  </defs>
+  <path fill="#005539" d="M-1-1H138C148 88 37 50 42 143S153 267 80 348-32 513 23 574 155 684 134 900H-1Z"/>
+  <path fill="#005438" d="M420 0H346C268 50 281 97 339 159S462 330 382 362 284 423 356 533 228 773 247 900H420Z"/>
+  <g fill="none" stroke="#72c13b" stroke-width="4">
+    <path d="M-20 361C114 243 8 229 23 110Q30 57 87 33M-5 690Q23 607 70 589T118 548"/>
+    <path d="M429 664C284 620 299 465 371 416Q408 392 437 325M439 168Q318 132 323 77"/>
+  </g>
+  <g color="#089956">
+    <use xlink:href="#leaf" transform="translate(-8 160) scale(1.42 1.2)"/>
+    <use xlink:href="#leaf" transform="translate(36 221) rotate(32) scale(1.06)"/>
+    <use xlink:href="#leaf" transform="translate(3 397) rotate(-19) scale(1.3)"/>
+    <use xlink:href="#leaf" transform="translate(32 675) scale(.97 1.34)"/>
+    <use xlink:href="#leaf" transform="translate(30 799) rotate(17) scale(1.41)"/>
+    <use xlink:href="#leaf" transform="translate(407 164) scale(-1.52 1.35)"/>
+    <use xlink:href="#leaf" transform="translate(407 384) rotate(-25) scale(-.79 1.14)"/>
+    <use xlink:href="#leaf" transform="translate(404 518) rotate(-12) scale(-1.72 1.4)"/>
+    <use xlink:href="#leaf" transform="translate(387 722) scale(-1.11 1.65)"/>
+    <use xlink:href="#leaf" transform="translate(341 843) rotate(24) scale(-1.31 .9)"/>
+  </g>
+  <g color="#89c932">
+    <use xlink:href="#leaf" transform="translate(63 58) rotate(28) scale(.83)"/>
+    <use xlink:href="#leaf" transform="translate(47 286) rotate(38) scale(.75)"/>
+    <use xlink:href="#leaf" transform="translate(-33 462) rotate(27) scale(.89)"/>
+    <use xlink:href="#leaf" transform="translate(43 605) rotate(-29) scale(.62)"/>
+    <use xlink:href="#leaf" transform="translate(69 752) rotate(-8) scale(.77)"/>
+    <use xlink:href="#leaf" transform="translate(376 66) rotate(-17) scale(-.68 .74)"/>
+    <use xlink:href="#leaf" transform="translate(434 283) rotate(11) scale(-1.18 1.11)"/>
+    <use xlink:href="#leaf" transform="translate(348 437) rotate(34) scale(-.76 .89)"/>
+    <use xlink:href="#leaf" transform="translate(339 589) rotate(48) scale(-.83 .87)"/>
+    <use xlink:href="#leaf" transform="translate(398 786) rotate(-23) scale(-1.31 1.16)"/>
+  </g>
+  <g color="#ff552d">
+    <use xlink:href="#flower" transform="translate(29 34) rotate(18) scale(1.14)"/>
+    <use xlink:href="#flower" transform="translate(45 583) scale(.72)"/>
+    <use xlink:href="#flower" transform="translate(7 750) rotate(-14) scale(1.07)"/>
+    <use xlink:href="#flower" transform="translate(393 166) rotate(-10) scale(1.24)"/>
+    <use xlink:href="#flower" transform="translate(355 464) rotate(30) scale(.66)"/>
+    <use xlink:href="#flower" transform="translate(341 776) rotate(-20) scale(1.28)"/>
+  </g>
+  <g color="#fffced">
+    <use xlink:href="#flower" transform="translate(91 60) rotate(30) scale(.59)"/>
+    <use xlink:href="#flower" transform="translate(37 251) rotate(-9) scale(.91)"/>
+    <use xlink:href="#flower" transform="translate(104 567) rotate(28) scale(.58)"/>
+    <use xlink:href="#flower" transform="translate(58 794) scale(.86)"/>
+    <use xlink:href="#flower" transform="translate(369 52) rotate(-17) scale(.9)"/>
+    <use xlink:href="#flower" transform="translate(403 445) scale(.67)"/>
+    <use xlink:href="#flower" transform="translate(411 699) rotate(14) scale(1.18)"/>
+  </g>
+  <g color="#ffab19">
+    <use xlink:href="#flower" transform="translate(-5 286) scale(.6)"/>
+    <use xlink:href="#flower" transform="translate(80 737) rotate(36) scale(.66)"/>
+    <use xlink:href="#flower" transform="translate(332 122) scale(.52)"/>
+    <use xlink:href="#flower" transform="translate(402 794) rotate(14) scale(.65)"/>
+  </g>
+  <use xlink:href="#star" transform="translate(94 331)"/>
+  <use xlink:href="#star" transform="translate(29 489) scale(.74)"/>
+  <use xlink:href="#star" transform="translate(321 239)"/>
+  <use xlink:href="#star" transform="translate(388 308) scale(.64)"/>
+  <use xlink:href="#star" transform="translate(383 563) scale(.7)"/>
+</svg>
