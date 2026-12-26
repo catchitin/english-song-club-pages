@@ -36,9 +36,9 @@
 
 /* The selected LINE artwork supplies the palette and the three album sleeves. */
 html[data-club=garden] {
-  --ink:#fff9db; --muted:#d8efd3; --faint:#bddfca; --canvas:#00623e; --paper:#003e2e;
-  --brand:#ffe574; --bar:#003b2b; --butter:#ffce46; --hot:#ff7749; --spice:#ffb57a;
-  --wash:#00523a; --tint:#005137; --edge:#218460; --rim:#68bf7e; --glow:#714019; --shadow:#00442a;
+  --ink:#fff6ec; --muted:#d1e9ec; --faint:#b7dad9; --canvas:#00483f; --paper:#0a333b;
+  --brand:#80e5d1; --bar:#152a40; --butter:#ffa78c; --hot:#ff7a80; --spice:#ffb7cf;
+  --wash:#184552; --tint:#194754; --edge:#36747a; --rim:#68bdb3; --glow:#493268; --shadow:#002f31;
   --mascot:url(../looks/img/garden/avatar.webp); --cover:url(../looks/img/garden/profile-1.webp);
   --album-a:url(../looks/img/garden/item-0.webp); --album-b:url(../looks/img/garden/item-1.webp); --album-c:url(../looks/img/garden/item-2.webp);
   --radius:22px; --button-radius:26px;
@@ -412,73 +412,93 @@ body .mvpwtx a.club-week-link {
 }
 
 /* Garden at night. Reading surfaces stay green throughout the document. */
-html[data-club=garden] {color-scheme:dark}
+/* Garden radio. The flowers and records share one naturally scaled illustration.
+   Only the margins are clipped. No stretching on tall windows or narrow tablets. */
+html[data-club=garden] {
+  color-scheme:dark;
+  --garden-art:url(garden.svg?v=blooms2);
+  --orchid:#cdbeff; --melon:#ff997b; --rose:#ffacca; --sea:#7fe2d2;
+}
 [data-club=garden] body {
-  --gold:#ffda68; --red:#ff9e78; --green:#aeed78; --lime:#adf66a; --leave-safe:#bde987; --leave-limit:#ffda65;
-  --leave-over:#ffad82; --leave-now-bg:#056e49; --leave-now-cell:#005c40; --leave-now-bd:#42aa73;
-  --leave-future-bg:#763823; --leave-future-cell:#61301d; --leave-future-bd:#bf7031; --leave-medal-bg:#4b4613;
-  background:linear-gradient(158deg,#008644 0,#006f43 365px,#00623e 790px) no-repeat,var(--canvas);
+  --gold:#ffce85; --red:#ffa4ac; --green:#81e6ba; --lime:#b5efaf; --leave-safe:#89f0c0; --leave-limit:#ffce88;
+  --leave-over:#ffacbb; --leave-now-bg:#146156; --leave-now-cell:#0f484a; --leave-now-bd:#4dbba2;
+  --leave-future-bg:#633b67; --leave-future-cell:#482f53; --leave-future-bd:#b280ac; --leave-medal-bg:#67452b;
+  background:radial-gradient(ellipse 73% 600px at 24% 0,#008653 0,transparent 93%),
+    radial-gradient(ellipse 90% 690px at 94% 0,#007261,transparent 95%),linear-gradient(#004b35,#004c4c 840px,#003d44 1400px);
   min-height:100vh;
 }
 [data-club=garden] body::before,[data-club=garden] body::after {
-  content:""; display:block; position:fixed; pointer-events:none; inset:0 auto auto 0; height:100vh;
-  width:clamp(0px,calc(50vw - 546px),258px); opacity:1; z-index:0; transform:none; animation:none;
-  background:url(garden.svg) left top/200% 100% no-repeat
+  content:""; display:block; position:fixed; pointer-events:none; inset:0 auto 0 0; height:100%;
+  width:clamp(0px,calc(50vw - 546px),312px); opacity:1; z-index:0; transform:none; animation:none;
+  background:var(--garden-art) left top / min(266%,828px) auto repeat-y;
 }
 [data-club=garden] body::after {left:auto; right:0; background-position:right top}
-[data-club=garden] .club-brand::before {box-shadow:0 0 0 2px #f8d350}
-[data-club=garden] .club-wordmark small,[data-club=garden] .flabel {color:#ffe991}
-[data-club=garden] .nav {box-shadow:0 3px 0 #003628; border:1px solid #36ac66}
+[data-club=garden] .club-brand::before {box-shadow:0 0 0 2px var(--melon)}
+[data-club=garden] .club-wordmark small {color:#ffd1b6}
+[data-club=garden] .flabel,[data-club=garden] .club-stats .c {color:var(--rose)}
+[data-club=garden] .nav {box-shadow:0 3px 0 #002e39; border:1px solid #4c9998}
 [data-club=garden] .nav a,[data-club=garden] .player :is(.pt,.pa) {color:var(--ink)}
-[data-club=garden] .nav a.cur {color:#45200b}
-[data-club=garden] .player .pa {color:var(--butter)}
-[data-club=garden] .count,[data-club=garden] #sub {color:#f6ffda}
-[data-club=garden] .club-stats .c {color:var(--butter)}
+[data-club=garden] .nav a.cur {color:#391532; background:#ff9d86}
+[data-club=garden] .player .pa {color:var(--rose)}
+[data-club=garden] .count,[data-club=garden] #sub {color:#ddfff0}
 [data-club=garden] .club-all,[data-club=garden] a.club-all:visited,[data-club=garden] .club-try,
-[data-club=garden] .mvpwtx a.club-week-link {color:#352009; background:var(--butter)}
-[data-club=garden] .club-all:hover,[data-club=garden] a.plink:hover {background:#fff3b4}
-[data-club=garden] :is(.chip.membtn,.chip,.clr):hover {background:#056847; color:var(--ink)}
-[data-club=garden] .chip.on,[data-club=garden] .ctlrow .chip.on {background:var(--butter); color:#321808; border-color:var(--butter)}
+[data-club=garden] .mvpwtx a.club-week-link {color:#361831; background:var(--melon)}
+[data-club=garden] .club-all:hover,[data-club=garden] a.plink:hover {background:#ffdcba}
+[data-club=garden] :is(.chip.membtn,.chip,.clr):hover {background:#245970; color:var(--ink)}
+[data-club=garden] .chip.on,[data-club=garden] .ctlrow .chip.on {background:var(--orchid); color:#271636; border-color:var(--orchid)}
 [data-club=garden] .chip.membtn {background:var(--tint)}
-[data-club=garden] #q::placeholder {color:#c6e8c9}
-[data-club=garden] .card.rv .no,[data-club=garden] .top {background:var(--butter); color:#402610}
-[data-club=garden] .wkhead .wkbig,[data-club=garden] .card .meta .thm0 {color:#ffb684}
-[data-club=garden] .wktab.on {border-color:var(--butter); background:var(--paper)}
-[data-club=garden] .wktab .wt1,[data-club=garden] .wkhead .wkbig {color:var(--butter)}
+[data-club=garden] #q::placeholder {color:#c2dbdf}
+[data-club=garden] .card.rv .no,[data-club=garden] .top {background:var(--rose); color:#3a1436}
+[data-club=garden] .card .meta .thm0 {color:var(--orchid)}
+[data-club=garden] .wktab.on {border-color:var(--rose); background:var(--paper)}
+[data-club=garden] .wktab .wt1,[data-club=garden] .wkhead .wkbig {color:#ffb6d3}
 [data-club=garden] .wktab .wt2 {color:var(--ink)}
-[data-club=garden] .note {background:#004933}
-[data-club=garden] .note.refl {background:#00563a}
-[data-club=garden] .note .nlbl {color:#ffb482}
-[data-club=garden] .note.refl .nlbl {color:#ffde67}
-[data-club=garden] .card .st {color:#bafb82}
-[data-club=garden] .card.rv .rvname a {color:#ffdc60}
-[data-club=garden] .card a.plink {background:var(--butter)}
-[data-club=garden] .card a.plink:hover {background:#fff2a3}
-[data-club=garden] .card a.plink .pbtn {color:#fffabc; background:#ae391c}
-[data-club=garden] .card a.plink .ptx,[data-club=garden] .card a.plink .ptx b {color:#35240b}
+[data-club=garden] .wktab.last.on,[data-club=garden] .wktab.live.on {background:#593055;border-color:#de89a9}
+[data-club=garden] .wkhead,[data-club=garden] .wkhead.live {background:#362c55;border-color:#826bb0}
+[data-club=garden] .note {background:#153f54}
+[data-club=garden] .note.refl {background:#393053}
+[data-club=garden] .note .nlbl {color:#82dfeb}
+[data-club=garden] .note.refl .nlbl {color:var(--rose)}
+[data-club=garden] .card .st {color:#97ffc3}
+[data-club=garden] .card.rv .rvname a {color:var(--rose)}
+[data-club=garden] .card a.plink {background:var(--melon)}
+[data-club=garden] .card a.plink:hover {background:#ffd0b3}
+[data-club=garden] .card a.plink .pbtn {color:#ffedde; background:#85254e}
+[data-club=garden] .card a.plink .ptx,[data-club=garden] .card a.plink .ptx b {color:#361529}
 [data-club=garden] .club-picker .club-trigger {color:var(--ink); border-color:var(--rim); background:var(--paper)}
+[data-club=garden] .club-options {color:var(--ink); background:var(--bar)}
+[data-club=garden] .club-option:hover,[data-club=garden] .club-option:focus-visible {background:var(--tint)}
 [data-club=garden] #ttl::after,[data-club=garden][data-club-view=home] #sub::before,
 [data-club=garden][data-club-view=home] #sub::after {
-  content:""; display:block; width:102px; height:43px; pointer-events:none; margin-left:auto;
-  background:url(garden.svg) -6px -274px/210px 467px no-repeat; border-radius:60%; mask-image:radial-gradient(ellipse 62% 78% at 34% 50%, black 47%, transparent 90%)
+  content:""; display:block; width:clamp(98px,24vw,168px); aspect-ratio:150/76; pointer-events:none;
+  margin:0 0 0 auto; background:var(--garden-art) center top / 400% auto no-repeat;
 }
-[data-club=garden][data-club-view=home] #sub {display:flex; align-items:center; justify-content:center; column-gap:10px; margin:-8px 0 9px}
+[data-club=garden]:is([data-club-view=songs],[data-club-view=board],[data-club-view=more]) #ttl::after {background-position:50% 14.625%}
+[data-club=garden]:is([data-club-view=appreciate],[data-club-view=hall],[data-club-view=top]) #ttl::after {background-position:50% 29.25%}
+[data-club=garden][data-club-view=home] #sub {display:flex; align-items:center; justify-content:center; gap:16px; margin:-16px 0 6px}
 [data-club=garden][data-club-view=home] #sub .count {margin:0}
-[data-club=garden][data-club-view=home] #sub::before {margin:0; background-position:-8px -274px}
-[data-club=garden][data-club-view=home] #sub::after {margin:0; transform:scaleX(-1);background-position:-8px -274px}
-@media(max-width:1240px) {
+[data-club=garden][data-club-view=home] #sub::before {margin:0; background-position:50% 14.625%}
+[data-club=garden][data-club-view=home] #sub::after {margin:0; background-position:50% 29.25%}
+@media(max-width:1210px) {
   [data-club=garden] body::before,[data-club=garden] body::after {display:none}
 }
 @media(max-width:680px) {
-  [data-club=garden] #sub::before,[data-club=garden] #sub::after {max-width:18%}
-
+  [data-club=garden][data-club-view=home] #sub {gap:4px; margin:-6px 0 8px}
+  [data-club=garden] #sub::before,[data-club=garden] #sub::after {max-width:23%}
 }
-
+[data-club=garden] .club-jump {background:#722d54; border-color:#b66285}
+[data-club=garden] .club-jump:last-child {background:#443671; border-color:#8a79be}
+[data-club=garden] .club-recent {background:#0a3041; border-color:#35727a}
+[data-club=garden] .club-track+.club-track {border-color:#22505a}
+[data-club=garden] .club-play {color:var(--rose); background:#552b51}
+[data-club=garden] .club-section h2::before {color:var(--rose)}
+[data-club=garden] .club-week.stat {background:#173e54; border-color:#488592}
+[data-club=garden] .stat.club-stats {background:#362d53; border-color:#675884}
+[data-club=garden] .player {background:#211e3d}
 [data-club=garden] .player :is(.psh,#npgo .pbtn) {color:var(--ink)}
 [data-club=garden] .player .psh:hover {color:var(--bar); background:var(--butter)}
-[data-club=garden] .club-jump:last-child {background:#00523a}
 [data-club=garden] .player .pic {background-image:var(--mascot)}
-[data-club=garden] .mvpwtx {padding:12px; border-radius:14px}
+[data-club=garden] .mvpwtx {padding:12px; border-radius:14px; background:#35284a}
 [data-club=garden] .regular-intro {color:var(--ink); background:var(--paper)}
 [data-club=garden] .exchange-info :is(.exchange-by,.exchange-reason,.exchange-label) {color:var(--ink)}
 [data-club=garden] .exchange-info .exchange-video {color:var(--butter); background:var(--bar)}

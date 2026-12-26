@@ -1,79 +1,128 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="900" viewBox="0 0 420 900" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="1170" viewBox="0 0 600 1170">
   <defs>
-    <g id="leaf">
-      <path fill="currentColor" d="M0 0Q-6-41 33-59Q74-78 82-96C75-45 70-9 0 0"/>
-      <path fill="#003f32" opacity=".34" d="M0 0Q61-46 82-96C75-45 70-9 0 0"/>
-      <path fill="none" stroke="#b3d751" stroke-width="2.3" d="M-5 4Q38-30 65-71M23-20l7-25m6 12 24-7"/>
+    <g id="blade">
+      <path fill="currentColor" d="M0 0C-16-84 62-120 125-119C91-88 134-17 0 0"/>
+      <path fill="#022749" opacity=".25" d="M0 0C45-29 72-85 125-119C91-88 134-17 0 0"/>
+      <path fill="none" stroke="#c6f287" stroke-width="2.8" d="M-6 6C27-17 66-81 98-96M29-29l4-35m15 12 39-12"/>
     </g>
-    <path id="petal" d="M-2 5Q-28-10-21-28T-11-46Q-3-54 4-48C19-51 27-32 22-22L4 4Z" fill="currentColor"/>
-    <g id="flower">
-      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(59)"/>
-      <use xlink:href="#petal" transform="rotate(121) scale(.93 1.08)"/>
-      <use xlink:href="#petal" transform="rotate(180) scale(1.1 1)"/>
-      <use xlink:href="#petal" transform="rotate(241) scale(1.06 .91)"/>
-      <use xlink:href="#petal" transform="rotate(299)"/>
-      <path fill="#ffad26" opacity=".57" d="M0-32 5-9 26-19 12 0 29 13 7 10 1 31-5 10-28 19-11 0-26-17-5-10Z"/>
-      <path fill="#943117" d="M0-24 6-9 21-12 13 0 22 12 6 10 0 23-7 10-23 12-13 0-20-12-6-10Z"/>
-      <circle r="11" fill="#ffb41f"/><circle r="7" fill="#ffde58"/><circle cx="-3" cy="-3" r="2.7" fill="#fffacd"/>
+    <g id="fern" fill="currentColor">
+      <path stroke="currentColor" stroke-width="4" fill="none" d="M0 0Q65-67 72-188"/>
+      <path d="M31-47Q-3-76 12-118Q45-90 31-47M49-91Q15-132 40-168Q64-138 49-91M68-148Q50-197 84-229Q102-187 68-148M63-117Q89-169 128-164Q109-121 63-117M45-74Q90-111 135-93Q92-65 45-74M17-25Q54-59 96-37Q69-15 17-25"/>
     </g>
-    <path id="star" fill="#ffe87b" d="M0-17Q1-1 13 0Q1 1 0 17Q-1 1-13 0Q-1-1 0-17"/>
+    <g id="heart">
+      <circle r="28" fill="#681e4d"/>
+      <path stroke="#ffcf63" stroke-dasharray="1.2 9" stroke-linecap="round" stroke-width="6" fill="none" d="M-21 0a21 21 0 1 0 42 0a21 21 0 1 0-42 0"/>
+      <circle r="12" fill="#ff9350"/><circle cx="-4" cy="-4" r="5" fill="#fff8b0"/>
+    </g>
+    <g id="ruffle">
+      <path fill="currentColor" d="M0 2Q-71-35-58-78C-53-96-45-89-37-98Q-20-118-4-109Q7-101 19-106C35-115 66-91 59-65C56-38 25-23 0 2"/>
+      <path fill="#8b1547" opacity=".36" d="M0 0Q-24-13-40-59L-15-38-18-73 3-41 19-79 17-34 40-54Q25-15 0 0"/>
+      <path stroke="#fff2bc" stroke-linecap="round" stroke-width="3" fill="none" opacity=".66" d="M-47-80Q-23-105-11-99M28-94l7 1"/>
+    </g>
+    <g id="poppy">
+      <use xlink:href="#ruffle"/><use xlink:href="#ruffle" transform="rotate(72)"/>
+      <use xlink:href="#ruffle" transform="rotate(144)"/><use xlink:href="#ruffle" transform="rotate(216)"/>
+      <use xlink:href="#ruffle" transform="rotate(288)"/><use xlink:href="#heart"/>
+    </g>
+    <g id="rays">
+      <path fill="currentColor" d="M-4-5Q-47-90-14-110Q23-138 20-79Q17-41 4-7Z"/>
+      <path fill="#ff9566" opacity=".6" d="M0-13Q-9-49-3-75Q5-49 0-13"/>
+    </g>
+    <g id="daisy">
+      <use xlink:href="#rays" transform="rotate(0) scale(1)"/>
+      <use xlink:href="#rays" transform="rotate(30) scale(0.9)"/>
+      <use xlink:href="#rays" transform="rotate(60) scale(0.96)"/>
+      <use xlink:href="#rays" transform="rotate(90) scale(0.85)"/>
+      <use xlink:href="#rays" transform="rotate(120) scale(1)"/>
+      <use xlink:href="#rays" transform="rotate(150) scale(0.9)"/>
+      <use xlink:href="#rays" transform="rotate(180) scale(0.96)"/>
+      <use xlink:href="#rays" transform="rotate(210) scale(0.85)"/>
+      <use xlink:href="#rays" transform="rotate(240) scale(1)"/>
+      <use xlink:href="#rays" transform="rotate(270) scale(0.9)"/>
+      <use xlink:href="#rays" transform="rotate(300) scale(0.96)"/>
+      <use xlink:href="#rays" transform="rotate(330) scale(0.85)"/>
+      <circle r="32" fill="#ff7a38"/><circle r="23" fill="#ffbd42"/>
+      <path fill="none" stroke="#ca4421" stroke-linecap="round" stroke-dasharray="1 8" stroke-width="4" d="M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0"/>
+    </g>
+    <g id="bell">
+      <path fill="#ff9399" d="M0 0C-72 3-67-75-38-101L-18-57Q-13-98 16-115L41-62 59-80Q77-11 0 0"/>
+      <path fill="currentColor" d="M0 0Q-65-1-73-84Q-15-73 6-36Q19-78 68-88Q70-20 0 0"/>
+      <path fill="#ad1546" opacity=".44" d="M0 0Q3-45 47-68Q15-30 28-10Z"/>
+      <path fill="#65d4ab" d="M1 13L-32-12-10-9 1-21 10-9 36-14Z"/>
+    </g>
+    <g id="star" fill="currentColor"><path d="M0-18Q2-3 14 0Q2 3 0 18Q-2 3-14 0Q-2-3 0-18"/></g>
+    <g id="record">
+      <circle r="72" fill="#281e40" stroke="#ffca83" stroke-width="4"/>
+      <path fill="none" stroke="#79618e" stroke-width="3" d="M-61-3A62 62 0 0 1-10-61M-51 0A51 51 0 0 1-8-50M58 10A59 59 0 0 1 5 59M48 5A49 49 0 0 1 5 49"/>
+      <circle r="28" fill="#ff856f"/><circle r="8" fill="#ffecc8"/>
+    </g>
+    <clipPath id="sides"><path d="M0 0H223V1170H0Z M377 0H600V1170H377Z"/></clipPath>
   </defs>
-  <path fill="#005539" d="M-1-1H138C148 88 37 50 42 143S153 267 80 348-32 513 23 574 155 684 134 900H-1Z"/>
-  <path fill="#005438" d="M420 0H346C268 50 281 97 339 159S462 330 382 362 284 423 356 533 228 773 247 900H420Z"/>
-  <g fill="none" stroke="#72c13b" stroke-width="4">
-    <path d="M-20 361C114 243 8 229 23 110Q30 57 87 33M-5 690Q23 607 70 589T118 548"/>
-    <path d="M429 664C284 620 299 465 371 416Q408 392 437 325M439 168Q318 132 323 77"/>
+  <!-- Banner arrangements occupy x=225..375 in the gutter, cropped at a fixed aspect ratio. -->
+  <g transform="translate(300 38) scale(.94)">
+    <use xlink:href="#fern" color="#95db73" transform="translate(-22 25) rotate(47) scale(.39)"/>
+    <use xlink:href="#blade" color="#51dbc1" transform="translate(4 14) rotate(30) scale(-.45 .45)"/>
+    <use xlink:href="#record" transform="translate(-4 -5) scale(.38)"/>
+    <use xlink:href="#poppy" color="#ff6961" transform="translate(-35 7) rotate(5) scale(.237)"/>
+    <use xlink:href="#daisy" color="#fff2cc" transform="translate(24 10) rotate(-12) scale(.186)"/>
+    <use xlink:href="#star" color="#fff5c7" transform="translate(48 -7) scale(.49)"/>
   </g>
-  <g color="#089956">
-    <use xlink:href="#leaf" transform="translate(-8 160) scale(1.42 1.2)"/>
-    <use xlink:href="#leaf" transform="translate(36 221) rotate(32) scale(1.06)"/>
-    <use xlink:href="#leaf" transform="translate(3 397) rotate(-19) scale(1.3)"/>
-    <use xlink:href="#leaf" transform="translate(32 675) scale(.97 1.34)"/>
-    <use xlink:href="#leaf" transform="translate(30 799) rotate(17) scale(1.41)"/>
-    <use xlink:href="#leaf" transform="translate(407 164) scale(-1.52 1.35)"/>
-    <use xlink:href="#leaf" transform="translate(407 384) rotate(-25) scale(-.79 1.14)"/>
-    <use xlink:href="#leaf" transform="translate(404 518) rotate(-12) scale(-1.72 1.4)"/>
-    <use xlink:href="#leaf" transform="translate(387 722) scale(-1.11 1.65)"/>
-    <use xlink:href="#leaf" transform="translate(341 843) rotate(24) scale(-1.31 .9)"/>
+  <g transform="translate(300 198) scale(.94)">
+    <use xlink:href="#blade" color="#3ad8ae" transform="translate(-12 16) rotate(11) scale(.47)"/>
+    <use xlink:href="#fern" color="#a1d05e" transform="translate(15 19) rotate(-41) scale(-.35 .35)"/>
+    <use xlink:href="#bell" color="#f64981" transform="translate(34 11) rotate(22) scale(.36)"/>
+    <use xlink:href="#daisy" color="#baacff" transform="translate(-21 -2) rotate(20) scale(.24)"/>
+    <use xlink:href="#poppy" color="#ffab51" transform="translate(10 12) scale(.16)"/>
+    <use xlink:href="#star" color="#fff5c7" transform="translate(-51 -19) scale(.45)"/>
   </g>
-  <g color="#89c932">
-    <use xlink:href="#leaf" transform="translate(63 58) rotate(28) scale(.83)"/>
-    <use xlink:href="#leaf" transform="translate(47 286) rotate(38) scale(.75)"/>
-    <use xlink:href="#leaf" transform="translate(-33 462) rotate(27) scale(.89)"/>
-    <use xlink:href="#leaf" transform="translate(43 605) rotate(-29) scale(.62)"/>
-    <use xlink:href="#leaf" transform="translate(69 752) rotate(-8) scale(.77)"/>
-    <use xlink:href="#leaf" transform="translate(376 66) rotate(-17) scale(-.68 .74)"/>
-    <use xlink:href="#leaf" transform="translate(434 283) rotate(11) scale(-1.18 1.11)"/>
-    <use xlink:href="#leaf" transform="translate(348 437) rotate(34) scale(-.76 .89)"/>
-    <use xlink:href="#leaf" transform="translate(339 589) rotate(48) scale(-.83 .87)"/>
-    <use xlink:href="#leaf" transform="translate(398 786) rotate(-23) scale(-1.31 1.16)"/>
+  <g transform="translate(300 358) scale(.94)">
+    <use xlink:href="#blade" color="#85d568" transform="translate(10 21) scale(.42)"/>
+    <use xlink:href="#blade" color="#39d2ba" transform="translate(-5 8) rotate(-30) scale(-.4 .4)"/>
+    <use xlink:href="#record" transform="translate(23 0) scale(.38)"/>
+    <use xlink:href="#poppy" color="#ff6690" transform="translate(-5 -6) rotate(25) scale(.245)"/>
+    <use xlink:href="#daisy" color="#ffebb9" transform="translate(-36 8) scale(.16)"/>
+    <use xlink:href="#star" color="#fff5c7" transform="translate(55 -17) scale(.5)"/>
   </g>
-  <g color="#ff552d">
-    <use xlink:href="#flower" transform="translate(29 34) rotate(18) scale(1.14)"/>
-    <use xlink:href="#flower" transform="translate(45 583) scale(.72)"/>
-    <use xlink:href="#flower" transform="translate(7 750) rotate(-14) scale(1.07)"/>
-    <use xlink:href="#flower" transform="translate(393 166) rotate(-10) scale(1.24)"/>
-    <use xlink:href="#flower" transform="translate(355 464) rotate(30) scale(.66)"/>
-    <use xlink:href="#flower" transform="translate(341 776) rotate(-20) scale(1.28)"/>
+  <g clip-path="url(#sides)">
+  <path fill="#004259" d="M0 0Q267 86 93 309T78 632T39 963Q8 1044 0 1170Z"/>
+  <path fill="#004851" d="M600 0Q526 156 583 275T493 589Q418 730 522 829T600 1170Z"/>
+  <path stroke="#59d29d" fill="none" stroke-width="5" d="M-23 505C132 370 6 228 148 175M-24 1049Q154 902 104 748M618 576Q534 323 449 268M610 911Q410 741 546 626"/>
+  <g color="#1ac1a0">
+    <use xlink:href="#blade" transform="translate(27 177) rotate(13) scale(1.58)"/>
+    <use xlink:href="#blade" transform="translate(28 523) rotate(7) scale(1.39)"/>
+    <use xlink:href="#blade" transform="translate(22 1087) rotate(-14) scale(1.38)"/>
+    <use xlink:href="#blade" transform="translate(561 339) scale(-1.52 1.52)"/>
+    <use xlink:href="#blade" transform="translate(579 767) scale(-1.4 1.4)"/>
+    <use xlink:href="#blade" transform="translate(516 1037) rotate(-30) scale(-1 1)"/>
   </g>
-  <g color="#fffced">
-    <use xlink:href="#flower" transform="translate(91 60) rotate(30) scale(.59)"/>
-    <use xlink:href="#flower" transform="translate(37 251) rotate(-9) scale(.91)"/>
-    <use xlink:href="#flower" transform="translate(104 567) rotate(28) scale(.58)"/>
-    <use xlink:href="#flower" transform="translate(58 794) scale(.86)"/>
-    <use xlink:href="#flower" transform="translate(369 52) rotate(-17) scale(.9)"/>
-    <use xlink:href="#flower" transform="translate(403 445) scale(.67)"/>
-    <use xlink:href="#flower" transform="translate(411 699) rotate(14) scale(1.18)"/>
+  <g color="#a2cd45">
+    <use xlink:href="#fern" transform="translate(7 395) rotate(13) scale(.8)"/>
+    <use xlink:href="#fern" transform="translate(84 786) rotate(25) scale(.85)"/>
+    <use xlink:href="#fern" transform="translate(595 257) rotate(-34) scale(-1 1)"/>
+    <use xlink:href="#fern" transform="translate(555 944) rotate(-16) scale(-1 1)"/>
+    <use xlink:href="#blade" transform="translate(31 1033) rotate(43) scale(.93)"/>
+    <use xlink:href="#blade" transform="translate(574 474) rotate(-40) scale(-1 1)"/>
   </g>
-  <g color="#ffab19">
-    <use xlink:href="#flower" transform="translate(-5 286) scale(.6)"/>
-    <use xlink:href="#flower" transform="translate(80 737) rotate(36) scale(.66)"/>
-    <use xlink:href="#flower" transform="translate(332 122) scale(.52)"/>
-    <use xlink:href="#flower" transform="translate(402 794) rotate(14) scale(.65)"/>
+  <use xlink:href="#record" transform="translate(29 242) rotate(-28) scale(1.22)"/>
+  <use xlink:href="#poppy" color="#ff6065" transform="translate(48 108) rotate(-12) scale(1.16)"/>
+  <use xlink:href="#daisy" color="#ffeace" transform="translate(151 180) rotate(9) scale(.59)"/>
+  <use xlink:href="#bell" color="#f85099" transform="translate(121 450) rotate(37) scale(.8)"/>
+  <use xlink:href="#daisy" color="#bbadff" transform="translate(23 524) rotate(11) scale(.82)"/>
+  <use xlink:href="#bell" color="#ff7848" transform="translate(104 780) rotate(24) scale(.98)"/>
+  <use xlink:href="#poppy" color="#fff1cd" transform="translate(21 856) rotate(9) scale(.91)"/>
+  <use xlink:href="#daisy" color="#ff9642" transform="translate(99 944) rotate(-24) scale(.6)"/>
+  <use xlink:href="#daisy" color="#fff6da" transform="translate(545 86) rotate(-3) scale(.85)"/>
+  <use xlink:href="#bell" color="#fe6251" transform="translate(451 278) rotate(-21) scale(.91)"/>
+  <use xlink:href="#poppy" color="#f95190" transform="translate(562 353) rotate(22) scale(1.11)"/>
+  <use xlink:href="#record" transform="translate(539 691) rotate(18) scale(1.3)"/>
+  <use xlink:href="#poppy" color="#b8a2ff" transform="translate(467 655) rotate(-21) scale(.69)"/>
+  <use xlink:href="#daisy" color="#ffab5b" transform="translate(595 748) rotate(-9) scale(.76)"/>
+  <use xlink:href="#poppy" color="#ff6340" transform="translate(528 1021) rotate(-18) scale(1.12)"/>
+  <use xlink:href="#daisy" color="#fffadd" transform="translate(432 1086) scale(.49)"/>
+  <g color="#ffe2a0">
+    <use xlink:href="#star" x="167" y="330"/><use xlink:href="#star" x="36" y="677"/>
+    <use xlink:href="#star" x="144" y="1115"/><use xlink:href="#star" x="410" y="120"/>
+    <use xlink:href="#star" x="506" y="540"/><use xlink:href="#star" x="568" y="872"/>
   </g>
-  <use xlink:href="#star" transform="translate(94 331)"/>
-  <use xlink:href="#star" transform="translate(29 489) scale(.74)"/>
-  <use xlink:href="#star" transform="translate(321 239)"/>
-  <use xlink:href="#star" transform="translate(388 308) scale(.64)"/>
-  <use xlink:href="#star" transform="translate(383 563) scale(.7)"/>
+  </g>
 </svg>
