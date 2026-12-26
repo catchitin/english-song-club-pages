@@ -16,7 +16,7 @@ const iconPaths=[
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const active=v=>`aria-pressed="${!!v}"`;
 const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
-const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=jury6`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=relay6`;
 const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
 const noticeZone=(i,j)=>(i?[0,1,1,2,2,1,0,2,2,2,1,0]:[0,1,0,2,1,0,1,2,2,2,0,1])[j];
 function sectionFor(i){
@@ -39,17 +39,17 @@ const pieces=[
 ];
 const actionButton=(i,text,cmd,mod='')=>{
  const [kind,a,b]=cmd.split(':');
- const id=kind==='menu'?icons[a][b]:kind==='news'?[10,7,4,4,13,14,2,13,4,4,5,7][a]:kind==='web'?[0,6,4,11,4][a]:9;
+ const id=kind==='line'?(a==='tasks'?0:4):kind==='menu'?icons[a][b]:kind==='news'?[10,7,4,4,13,14,2,13,4,4,5,7][a]:kind==='web'?[0,6,4,11,4][a]:9;
  return press(cmd,img(i,'symbol-'+id,'','btnIcon')+'<span>'+text+'</span>','action'+mod)
 };
 const actions=(i,...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>actionButton(i,txt,cmd,k?' alt':'')).join('')}</div>`;
 const replies=[
  [
- ['本週練唱','選好歌、交作品，再寫一點心得。',['選曲','menu:0:1'],['交歌','menu:0:2'],['寫心得','menu:0:3']],
+ ['我的任務','查看每週進度，或繼續專任評審任務。',['任務卡片','line:tasks'],['我的評選','line:enter']],
  ['選曲','看看這季的題目，找一首想唱的歌。',['本季安排','menu:1:1'],['找唱過的歌','web:1']],
  ['交歌','私訊小幫手貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
  ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
- ['評審','看看評審任務，或回顧歷週得獎作品。',['網頁評審','web:4'],['MVP 精選輯','web:2']],
+ ['專任評審選 MVP','W6 試用，網頁和 LINE 共用此分頁的草稿。',['網頁評審','web:4'],['LINE 評審','line:enter'],['MVP 精選輯','web:2']],
  ['請假','每季前 3 次請假不扣點。',['獎章與點數','news:9'],['請假規則','web:3']]
  ],[
  ['作品集','找一首想聽的歌，或看看歷週 MVP。',['全部作品','web:1'],['MVP 精選輯','web:2']],
@@ -81,15 +81,16 @@ const sendTurn=(entry)=>{
 };
 function richReply(i,p,j){
  const [heading,desc,...buttons]=replies[p][j];
- return `<div class="stage message"><div class="reply"><div class="replyTop">${img(i,'symbol-'+(15+p),'','scene')}<div class="replyText"><strong class="arttitle">${heading}</strong><p>${desc}</p></div></div>${actions(i,...buttons)}</div></div>`
+ return `<div class="stage message quickCard"><div class="reply"><div class="relayHead"><div><small>${pages[p]}</small><strong>${heading}</strong></div>${img(i,'symbol-'+(15+p),'','scene')}</div><p>${desc}</p>${actions(i,...buttons)}</div></div>`
 }
 const helperFace=i=>press('profile:0',img(i,'avatar','','chatFace'),'chatAvatar','aria-label="看英唱小幫手的個人檔案"');
 function turn(i,entry){
+ if(entry.relay)return relayTurn(i,entry);
  const {p,j,notice,text,time}=entry;
  const zone=notice==null?p:noticeZone(i,notice);
  const content=notice==null?richReply(i,p,j):noticeCard(i,notice);
  return `<div class="exchange">
- <div class="sentLine"><small>已讀<br>${time}</small><span>${text}</span></div>
+ <div class="sentLine"><small>已讀<br>${time}</small><span>${lineInk(text)}</span></div>
  <div class="fromHelper">${helperFace(i)}<div class="chatCard ${themes[i].key} zone-${zone}" style="${colors(i,zone)}">${content}</div><time>${time}</time></div>
  </div>`
 }
@@ -101,7 +102,7 @@ function menu(i){
  `style="left:${x/5}%;top:${y/3.372}%;width:${w/5}%;height:${h/3.372}%" aria-label="${title}" ${active(tab?k-6===p:picked)}`)
  }).join('');
  const open=S.mode==='menu';
- const bar=S.mode==='text'?`<form class="localComposer" autocomplete="off">
+ const bar=chatTrial.active?relayNav(i):S.mode==='text'?`<form class="localComposer" autocomplete="off">
  ${press('chat:open',chatIcon('grid'),'keyboard','aria-label="回到圖文選單"')}
  <input type="text" placeholder="試打「選曲」" maxlength="24" enterkeyhint="send" aria-label="輸入選單功能名稱" autocomplete="off" autocorrect="off" spellcheck="false">
  <button type="submit" class="tryBtn" data-do="chat:try">試送</button></form>`
@@ -109,11 +110,11 @@ function menu(i){
  ${press('chat:text',chatIcon('keyboard'),'keyboard','aria-label="試打選單指令"')}
  ${press(open?'chat:fold':'chat:open',pages[p]+chatIcon('fold'),'foldMenu',`aria-expanded="${open}" aria-controls="menu${i}" aria-label="${open?'收合':'展開'}${pages[p]}選單"`)}
  </div>`;
- return `<div class="lineChat" aria-label="LINE 聊天室模擬">
+ return `<div class="lineChat${chatTrial.active?' activeRelay':''}" aria-label="LINE 聊天室模擬">
  <header class="chatTitle">
- ${press('profile:0','英唱小幫手','chatName','aria-label="查看英唱小幫手的頭像與封面"')}<span>預覽</span>
- <div class="roomTools">${S.thread.length?press('chat:reset',chatIcon('erase'),'resetRoom','title="清空模擬對話" aria-label="清空模擬對話"'):''}
- ${press(`zoom:${i}:${src}`,svg(4),'zoomBtn','title="放大選單" aria-label="放大選單"')}</div></header>
+ ${press('profile:0','英唱小幫手','chatName','aria-label="查看英唱小幫手的頭像與封面"')}<span>${chatTrial.active?'LINE 試用':'預覽'}</span>
+ <div class="roomTools">${!chatTrial.active&&judging.saved?lineBtn('resume','續評','resumeMini'):''}${S.thread.length?press('chat:reset',chatIcon('erase'),'resetRoom','title="清空模擬對話" aria-label="清空模擬對話"'):''}
+ ${chatTrial.active?'':press(`zoom:${i}:${src}`,svg(4),'zoomBtn','title="放大選單" aria-label="放大選單"')}</div></header>
  <div class="chatStream" tabindex="0" role="region" aria-label="模擬對話">
  <div class="chatLog"><div class="chatDay">今天</div>
  <div class="fromHelper greeting">${helperFace(i)}<span>嗨，今天想唱什麼歌？</span><time>${openedAt}</time></div>
@@ -222,7 +223,8 @@ async function requestWeek(){
  restoreTrial();
  }catch{weekFeed.phase='error'}
  finally{clearTimeout(timeout)}
- if(S.view===3&&S.site===4)updateReview()
+ if(S.view===3&&S.site===4)updateReview();
+ if(chatTrial.active)finishRelayLoad()
 }
 function reviewSourceUrl(){
  return (offlineWeek?offlineWeek.source:publicSource)+'#'+chosenWeek
@@ -317,9 +319,11 @@ function saveTrial(){
 }
 function updateTrialLabels(){
  const status=trialStatus();
- document.querySelectorAll('.trialState').forEach(el=>el.textContent=status)
+ document.querySelectorAll('.trialState').forEach(el=>el.textContent=status);
+ document.querySelectorAll('.relayDoor').forEach(el=>el.textContent=relayLabel())
 }
 function resetTrial(){
+ S.thread=S.thread.filter(x=>!x.relay);chatTrial.action=null;chatTrial.edit=null;chatTrial.origin='';chatTrial.active=false;
  tracks.forEach(t=>Object.assign(t,{pass:true,reason:'',comment:'',seen:false}));
  Object.assign(judging,{picks:[null,null],filter:0,brief:false,speech:'',saved:null,confirmed:null,expanded:new Set(),step:'listen',returnTrack:null});
  keepTrial()
@@ -344,7 +348,7 @@ function seasonHero(i){
  return `<div class="concert">
  <div class="headline"><div class="season">${formatText(weekFeed.label)}</div><h3>${title}</h3></div>
  <div aria-hidden="true" class="concertArt">${stars}</div></div>
- <div class="trialCaption"><span><b>試用</b> 不影響正式評選</span><span class="trialState">${trialStatus()}</span></div>`
+ <div class="trialCaption"><span><b>試用</b> <span class="trialState">${trialStatus()}</span></span>${handoffButton()}</div>`
 }
 function stepStrip(){
  if(isReceipt())return '';
@@ -422,9 +426,9 @@ function decisionList(data,edit){
  }).join('')}</ul></details></section>`
 }
 function trialTools(){
- const stored=judging.stored?'草稿只存在這個分頁，關閉分頁即清除。':'瀏覽器未提供暫存，重新整理會清除試選。';
- if(isReceipt())return '<div class="trialHelp"><small>'+stored+'</small>'+judgeBtn('reset','重設試用','minorKey')+'</div>';
- return `<div class="trialHelp"><small>${stored}</small><div>${judging.saved&&!sameDraft(collectTrial(),judging.saved)?judgeBtn('restore','還原草稿','minorKey'):''}
+ const stored=judging.stored?'網頁和 LINE 模擬共用這個分頁的草稿，不影響正式評選。':'瀏覽器未提供暫存，重新整理會清除試選。';
+ if(isReceipt())return '<div class="trialHelp"><small>'+stored+'</small>'+handoffButton()+judgeBtn('reset','重設試用','minorKey')+'</div>';
+ return `<div class="trialHelp"><small>${stored}</small><div>${handoffButton()}${judging.saved&&!sameDraft(collectTrial(),judging.saved)?judgeBtn('restore','還原草稿','minorKey'):''}
  ${judgeBtn('reset','重設試用','minorKey')}</div></div>`
 }
 function notesScreen(i){
@@ -483,6 +487,395 @@ function reviewScreen(i){
  ${content}${stage!=='check'?trialTools():''}
  </div>`
 }
+
+const chatTrial={active:false,page:'',step:0,serial:0,edit:null,focusSlot:-1,action:null,waiting:null,
+ week:{song:'',artist:'',submission:'',note:'',future:'',futureArtist:''}};
+const lineBtn=(code,txt,cls='',args='')=>press('line:'+code,txt,'relayBtn '+cls,args);
+const lineInk=txt=>formatText(String(txt||''));
+const lineMain=(cmd,txt)=>lineBtn(cmd,txt,'mainAct');
+const mini=(txt,len=38)=>{const v=Array.from(String(txt||''));return lineInk(v.length>len?v.slice(0,len).join('')+'…':txt)};
+const lineActs=(...buttons)=>`<div class="relayActs">${buttons.filter(Boolean).join('')}</div>`;
+const relayTitle=(i,icon,title,tag='W6 · 評審試用')=>`<div class="relayHead"><div><small>${tag}</small><strong>${title}</strong></div>${img(i,'symbol-'+icon,'','relayArt')}</div>`;
+const lineBubble=(head,body,foot='',role='')=>`<section class="relaySheet ${role}">${head}<div class="relayBody">${body}</div>${foot}</section>`;
+const linePair=(name,txt,accent='')=>`<div class="relayPair ${accent}"><b>${name}</b><span>${txt}</span></div>`;
+const message=(txt,cls='')=>`<p class="relayCopy ${cls}">${lineInk(txt)}</p>`;
+const lineStatus=()=>judging.confirmed?(sameDraft(collectTrial(),judging.confirmed)?'評選已送出':'修改稿待確認'):judging.saved?'草稿已儲存':'尚未評選';
+const shortSpeech=()=>mini(judging.speech)||'未填（選填）';
+function relayNames(k){
+ const n=judging.picks[k];return n===null?'從缺':lineInk(tracks[n].name)
+}
+function lineOverview(i){
+ const field=(cmd,label,value,action,empty=false)=>lineBtn(cmd,`<span><b>${label}</b><small>${value}</small></span><em>${action}</em>`,'relayField'+(empty?' isEmpty':''));
+ const list=judging.picks.map((n,k)=>{
+ const selected=n!==null,comment=selected?tracks[n].comment:'';
+ return field('slot:'+k,'MVP '+(k+1),selected?relayNames(k):'尚未選擇',selected?'改選':'選人',!selected)+
+ (selected?field('reason:'+k,'推薦理由 '+(k+1),mini(comment)||'未填（選填）',comment?'修改':'補寫',!comment):'')
+ }).join('');
+ const fails=rejected();
+ const tip=chatTrial.origin==='web'?'已讀取網頁草稿，可接著評選。':weekFeed.label+' · '+lineStatus();
+ return lineBubble(relayTitle(i,15,'我的評選','W6 · '+lineStatus()),message(tip,'welcomeLine')+`<div class="relayFields">${list}
+ ${field('note','遺珠與回應',shortSpeech(),judging.speech?'修改':'補寫',!judging.speech)}
+ ${field('verdicts','作品判定',fails.length?'不合格 · '+fails.map(t=>lineInk(t.name)).join('、'):'全部合格','修改')}</div>`,
+ lineActs(lineMain('check','送出前確認'),lineBtn('web','開啟網頁評審'),judging.confirmed&&lineBtn('result','已送出版本')),'progressCard')
+}
+function railUnit(i,title,cards,id){
+ const count=cards.length;
+ if(!count)return '';
+ const rowKey=chatTrial.serial+'-'+id;
+ return `<div class="relayRow" data-row="${rowKey}"><div class="rowHead"><b>${title}</b>${count>1?`<div class="pageSelect" role="group" aria-label="${title}卡片">${cards.map((c,k)=>lineBtn('slide:'+k,String(k+1),'railPage',active(!k)+` aria-label="顯示第 ${k+1} 張"`)).join('')}</div>`:''}</div>
+ <div class="swipeDeck" tabindex="0" role="region" aria-label="${title}">${cards.map((c,k)=>`<div class="slideSlot" data-key="${c.key}" role="group" aria-label="第 ${k+1} 張，共 ${count} 張">${c.body(k,count)}</div>`).join('')}</div></div>`
+}
+function taskCards(i){
+ const W=chatTrial.week;
+ const chosen=!!W.song,submitted=!!W.submission,written=!!W.note,prepared=!!W.future;
+ const song=chosen?W.song+' · '+W.artist:'尚未選曲';
+ const levels=flags=>`<div class="stepMeter">${['選曲','交歌','心得'].map((name,n)=>`<span class="${flags[n]?'checked':''}">${flags[n]?'✓':'○'} ${name}</span>`).join('')}</div>`;
+ const make=(key,done,when,order,icon,title,caption,body,button,cmd,tag='W7')=>({key,priority:key==='overview'?-10:done?30:10,when,order,body:(k,count)=>lineBubble(
+ relayTitle(i,icon,title,tag+' ／ '+(k+1)+' · '+count),
+ `<div class="taskTag">${caption}</div>`+body,lineActs(lineMain(cmd,button)),'weeklyTask '+key)});
+ const row=[
+ make('overview',false,0,0,15,'本週任務總覽','本週進度',levels([chosen,submitted,written])+linePair('其他任務','W6 專任評審')+'<div class="taskTag">下週準備</div>'+levels([prepared,false,false]),'查看詳細進度','details'),
+ make('pick',chosen,1,3,1,'本週選曲紀錄','本週主題',message('A song of missing home country or childhood.')+linePair('選曲',chosen?'已選曲':'待選曲')+linePair('選曲期限','週一 23:59')+(chosen?message(song,'songTicket'):''),chosen?'查看或換歌':'選曲','weekly:song'),
+ make('submit',submitted,7,4,2,'交歌','目前作品',message(chosen?W.song+' · '+W.artist:'尚未選曲')+linePair('交歌',submitted?'已交歌':chosen?'待交歌':'先完成選曲')+linePair('交歌期限','週日 23:59'),submitted?'查看或改歌':chosen?'交歌':'先選曲',chosen?'weekly:submission':'weekly:song'),
+ make('reflection',written,7,6,3,'心得','填寫說明',message('分享練唱心得，或寫下有感的歌詞。')+linePair('心得',written?'已填寫':chosen?'待填寫':'選曲後可填寫')+linePair('期限','週日 23:59'),written?'查看或修改':chosen?'寫心得':'先選曲',chosen?'weekly:note':'weekly:song'),
+ make('next_pick',prepared,8,8,16,'下週選曲','下週主題',message('適合學習型活動的背景音樂')+linePair('選曲',prepared?'已選曲':'尚未選曲')+linePair('期限','下週一 23:59')+(prepared?message(W.future,'songTicket'):''),prepared?'查看或換歌':'預先選曲','weekly:future','W8')
+ ];
+ row.sort((a,b)=>a.priority-b.priority||a.when-b.when||a.order-b.order);
+ const result=judging.confirmed;
+ const special=[{key:'judge_mvp',body:()=>{
+ const fields=result?result.slots.map((key,k)=>linePair('MVP '+(k+1),!key?'從缺':result.rows.find(r=>r[0]===key)[2]?'已選 · 理由已填':'已選 · 理由未填')).join('')+linePair('遺珠與回應',result.speech?'已填':'未填'):
+ linePair('MVP',selectedCount()+' / 2')+linePair('評審期限','週日 23:59');
+ return lineBubble(relayTitle(i,4,'專任評審選 MVP','W6 ／ 1 · 1'),
+ message(weekFeed.title||'A song gives you when you are tired.')+linePair('狀態',weekFeed.phase==='ready'?lineStatus():'開啟評選查看','verdictLine')+fields,
+ lineActs(lineMain('hub',result?'查看／修改評選':'查看 W6 評選')),'specialTask')
+ }}];
+ return railUnit(i,'每週任務',row,'weekly')+railUnit(i,'特殊任務',special,'special')
+}
+function lineWork(t){
+ return `<a data-work="${t.index}" class="relayBtn mainAct workLink" href="${lineInk(t.link)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${reviewGlyph('link')}聽作品 <small>${t.platform}</small></a>`
+}
+function candidateDeck(i){
+ const eligible=tracks.filter(t=>t.pass),k=chatTrial.focusSlot;
+ const top=lineBubble(relayTitle(i,4,k<0?'選 MVP':'選 MVP '+(k+1),'W6 · 合格 '+eligible.length+' 首'),
+ judging.picks.map((id,a)=>linePair('MVP '+(a+1),relayNames(a))).join('')+message('可以選 0–2 位。左右滑動查看作品。'),
+ lineActs(...judging.picks.map((id,a)=>id===null?'':lineBtn('cancel:'+a,'取消 MVP '+(a+1))),lineBtn('hub','我的評選')));
+ const cards=eligible.map(t=>({key:'track-'+t.index,body:(j,total)=>{
+ const slot=judging.picks.indexOf(t.index);
+ const long=Array.from(t.note).length>120||t.note.split('\n').length>5;
+ const excerpt=long?Array.from(t.note.split('\n').slice(0,5).join('\n')).slice(0,120).join('')+'…':t.note;
+ let opts=slot>=0?[lineBtn('reason:'+slot,'編輯推薦理由')]:judging.picks.map((id,a)=>id===null?lineBtn(`select${a}:`+t.index,'選為 MVP '+(a+1)):'');
+ if(k>=0&&judging.picks[k]!==null&&slot!==k)opts.push(lineBtn('select'+k+':'+t.index,'改選為 MVP '+(k+1)));
+ if(slot===k&&slot>=0)opts.push(lineBtn('cancel:'+k,'取消 MVP '+(k+1)));
+ return lineBubble(relayTitle(i,slot>=0?4:1,lineInk(t.name),`W6 ／ ${j+1} · ${total}${slot>=0?' ／ MVP '+(slot+1):''}`),
+ `<b class="workSong">${lineInk(t.song)}</b><small class="workArtist">${lineInk(t.artist)}</small>`+message(excerpt,'reviewExcerpt'),
+ lineActs(lineWork(t),long&&lineBtn('read:'+t.index,'看完整心得'),...opts),'candidateCell')
+ }}));
+ const summary={key:'summary',body:()=>lineBubble(relayTitle(i,4,'評選摘要'),judging.picks.map((id,a)=>linePair('MVP '+(a+1),relayNames(a))).join('')+linePair('遺珠與回應',shortSpeech()),lineActs(
+ ...judging.picks.map((id,a)=>id===null?lineBtn('slot:'+a,'選 MVP '+(a+1)):lineBtn('cancel:'+a,'取消 MVP '+(a+1))),lineBtn('note','遺珠與回應'),lineMain('check','送出前確認')),'specialTask')};
+ if(!eligible.length)return top+summary.body();
+ cards.push(summary);
+ const parts=cards.length<=6?1:cards.length<=12?2:Math.ceil(cards.length/12);
+ const size=Math.ceil(cards.length/parts);
+ return top+Array.from({length:parts},(_,r)=>railUnit(i,parts===1?'候選作品':'候選作品 '+(r+1)+' / '+parts,cards.slice(size*r,size*(r+1)),'list'+r)).join('')
+}
+
+function dutyDeck(i){
+ const cards=[
+ ['overview',15,'輪值狀態',lineStatus()+'。最後一張可開啟網頁評審。','查看輪值總覽','dutyInfo'],
+ ['works',6,'評審週作品',tracks.length+' 首作品都有心得，可以逐首查看。','查看 W6 作品','works'],
+ ['mvp',4,'專任評審選 MVP','可從合格作品選 0–2 位。已選 '+selectedCount()+' 位。','專任評審選 MVP','deck'],
+ ['verdict',0,'作品不合格','預設合格，需要時才標記原因。','需要時回報','verdicts'],
+ ['check',3,'完成評選','確認人選、判定、推薦理由和遺珠。','送出前確認','check'],
+ ['web',16,'網頁評審','回到網頁，在同一頁比較作品與心得。','開啟網頁評審','web']
+ ];
+ if(judging.confirmed)cards.push(['result',13,'評選結果','查看前一次確認的內容。','查看完整評選結果','result']);
+ return railUnit(i,'我輪值',cards.map(([key,icon,title,desc,label,cmd])=>({key,body:(k,count)=>lineBubble(
+ relayTitle(i,icon,title,`W6 ／ ${k+1} · ${count}`),message(desc)+linePair('評審期限','週日 23:59'),lineActs(lineMain(cmd,label)),'weeklyTask dutyCard')})),'duty')
+}
+function dutyWorks(i){
+ return lineBubble(relayTitle(i,6,'評審週作品'),`<div class="relayFields">${tracks.map(t=>lineBtn('view:'+t.index,`<span><b>${lineInk(t.name)}</b><small>${lineInk(t.song)}</small></span><em>欣賞</em>`,'relayField')).join('')}</div>`,lineActs(lineBtn('duty','我輪值'),lineMain('deck','選 MVP')))
+}
+
+function lineFinal(i,mode){
+ const check=mode==='check',post=mode==='post',data=check?judging.saved:judging.confirmed;
+ if(!data)return lineOverview(i);
+ const notes=data.slots.map((key,k)=>{
+ if(!key)return post?'':linePair('MVP '+(k+1),'從缺');
+ const t=tracks.find(t=>keyOf(t)===key);
+ return `<section class="answerGroup"><small>MVP ${k+1}</small><b>${lineInk(t.name)}</b>${message(t.song)}${message(data.rows.find(row=>row[0]===key)[2]||(post?'':'未填推薦理由'),'why')}</section>`
+ }).join('');
+ const fails=data.rows.filter(r=>r[1]);
+ const verdict=post?'':linePair('不合格',fails.length?fails.map(([key,r])=>lineInk(tracks.find(t=>keyOf(t)===key).name)+' · '+lineInk(r)).join('<br>'):'沒有');
+ const copy=post&&!data.speech?'':`<div class="answerGroup"><b>遺珠與回應</b>${message(data.speech||'未填感言')}</div>`;
+ const repeat=check&&duplicateText(data);
+ return lineBubble(post?img(i,'news-3','主題週 MVP','relayPoster'):relayTitle(i,check?0:4,check?'送出前確認':'評選結果'),
+ (post?message(weekFeed.label+'　'+weekFeed.title):'')+(notes||message('這週 MVP 從缺'))+verdict+copy+
+ (repeat?message('感言與推薦理由有重複，可清空感言。','relayCaution'):''),
+ check?lineActs(repeat&&lineBtn('erase','清空感言'),lineBtn('note','遺珠與回應'),lineBtn('hub','回去修改'),lineMain('confirm',judging.confirmed?'確認修改':'確定送出')):
+ lineActs(lineBtn(post?'result':'post',post?'評選結果':'公告預覽'),lineMain('hub','修改評選')),'receiptCell')
+}
+function lineBody(i,page,n){
+ const t=tracks[n],B=chatTrial,W=B.week;
+ const box=(icon,title,body,foot,role='')=>lineBubble(relayTitle(i,icon,title),body,lineActs(...foot),role);
+ if(page==='loading')return box(15,'讀取試用作品',message('正在讀取 W6 作品與心得…'),[]);
+ if(page==='error')return box(15,'目前讀不到作品',message('讀取暫時中斷，已儲存的草稿仍會保留。'),[lineMain('retry','重新讀取')]);
+ if(page==='duty')return dutyDeck(i);
+ if(page==='dutyInfo')return box(15,'輪值詳情',message(weekFeed.label+'　'+weekFeed.title)+linePair('評選狀態',lineStatus())+linePair('合格',(tracks.length-rejected().length)+' 首')+linePair('不合格',rejected().length+' 首'),[lineBtn('duty','我輪值'),lineMain('hub','我的評選')]);
+ if(page==='works')return dutyWorks(i);
+ if(page==='view')return box(1,lineInk(t.name),'<b class="workSong">'+lineInk(t.song)+'</b>'+message(t.note),[lineWork(t),lineBtn('works','評審週作品')]);
+ if(page==='tasks')return taskCards(i);
+ if(page==='details')return lineBubble(relayTitle(i,0,'任務詳情','W7 · 每週任務範例'),linePair('選曲',mini(W.song)||'未選曲')+linePair('交歌',W.submission?'已交歌':'未交歌')+linePair('心得',W.note?'已填寫':'未填寫')+linePair('W6 評審',lineStatus()),lineActs(lineBtn('tasks','回任務'),lineMain('hub','我的評選')));
+ if(page==='weekly'){
+ const e=B.edit;
+ return lineBubble(relayTitle(i,e.icon,e.title,e.week+' · 每週任務範例'),message(e.prompt)+message('僅在這段模擬對話中保留。','finePrint'),lineActs(lineBtn('tasks','先不填')))
+ }
+ if(page==='deck')return candidateDeck(i);
+ if(page==='read')return box(1,lineInk(t.name),`<b class="workSong">${lineInk(t.song)}</b>`+message(t.note),[lineWork(t),lineBtn('backDeck','回選 MVP')]);
+ if(page==='reason'||page==='note'){
+ const reason=page==='reason',key=reason?'MVP '+(n+1)+' 推薦理由':'遺珠與回應';
+ const val=reason?tracks[judging.picks[n]].comment:judging.speech;
+ return box(reason?4:14,key,
+ (reason?linePair('推薦對象',relayNames(n)):message('寫下整週感言，或給其他社員的話。正式公告不會自動標註人名。'))+
+ (val?message(val,'priorText'):'')+message('在下方輸入，按「傳送」儲存。','finePrint'),
+ [lineBtn('skip',val?'保留原文':'先略過'),val&&lineBtn(reason?'clearReason':'erase',reason?'清空理由':'清空感言')])
+ }
+ if(page==='change'||page==='cancel'||page==='move'||page==='erase'||page==='clearReason'||page==='pass'){
+ const c=B.action;
+ return box(0,c.title,message(c.info),[lineBtn(c.back,'保留原選擇'),lineMain('accept',c.label)])
+ }
+ if(page==='verdicts'){
+ const rows=tracks.map(x=>lineBtn('verdict:'+x.index,`<span><b>${lineInk(x.name)}</b><small>${mini(x.song,38)}</small></span><em>${x.pass?'合格':'不合格'}</em>`,'relayField'+(x.pass?'':' rejected'))).join('');
+ return box(0,'作品判定',message('選擇作品可修改判定。')+`<div class="relayFields">${rows}</div>`,[lineMain('hub','我的評選')])
+ }
+ if(page==='verdict'){
+ const k=judging.picks.indexOf(n);
+ return box(0,lineInk(t.name),message(t.song)+linePair('判定',t.pass?'合格':lineInk(t.reason))+
+ (k>=0?message('選擇不合格原因後，會移除 MVP '+(k+1)+' 和推薦理由。','relayCaution'):''),
+ [...causes.map(([label,desc],a)=>lineBtn(`fail${a}:`+n,`<b>${label}</b><small>${desc}</small>`,'causeKey')),
+ !t.pass&&lineBtn('pass:'+n,'改回合格'),lineBtn('verdicts','保留原判定')])
+ }
+ if(page==='done')return box(4,'評選已完成',message('試選結果已保留，不會發到群組。')+linePair('MVP 1',relayNames(0))+linePair('MVP 2',relayNames(1)),
+ [lineBtn('post','公告預覽'),lineBtn('result','評選結果'),lineMain('hub','修改評選')],'specialTask');
+ if(['post','result','check'].includes(page))return lineFinal(i,page);
+ return lineOverview(i)
+}
+function relayTurn(i,entry){
+ const current=entry===S.thread.at(-1)&&chatTrial.active&&entry.serial===chatTrial.serial;
+ return `<div class="exchange relayExchange ${current?'liveTurn':'pastTurn'}">
+ ${entry.text?`<div class="sentLine"><small>已讀<br>${entry.time}</small><span>${lineInk(entry.text)}</span></div>`:''}
+ <div class="fromHelper">${helperFace(i)}<div class="chatCard relayCard ${themes[i].key}" data-serial="${entry.serial}">
+ ${current?entry.markup[i]:`<div class="priorTurn">${lineInk(entry.label)}</div>`}
+ </div><time>${entry.time}</time></div></div>`
+}
+function relayNav(i){
+ const edit=chatTrial.edit;
+ if(edit)return `<form class="relayComposer">
+ ${lineBtn('stop','返回','leaveText')}
+ <textarea aria-label="${edit.title}" rows="2" placeholder="${edit.title}" autocomplete="off">${lineInk(edit.text)}</textarea>
+ <button class="sendThought" data-do="line:send" type="submit">傳送</button></form>`;
+ return `<div class="relayNav">${lineBtn('menu',chatIcon('grid'),'openMenu','aria-label="展開圖文選單"')}${lineBtn('tasks','任務')}${lineBtn('duty','我輪值')}${lineBtn('hub','我的評選')}${lineBtn('web','回網頁評審','mainAct')}</div>`
+}
+function showLine(page,n=-1,text='',extra=''){
+ const B=chatTrial;
+ B.page=page;B.step=n;B.active=true;B.serial++;
+ S.view=0;S.mode='fold';S.page=0;S.picked=false;
+ if(!['note','reason','weekly'].includes(page))B.edit=null;
+ const label=({duty:'我輪值',works:'評審週作品',view:'完整心得',hub:'我的評選',deck:'候選作品',tasks:'我的任務',note:'遺珠與回應',reason:'推薦理由',check:'送出前確認',done:'評選已完成',post:'公告預覽',result:'評選結果',verdicts:'作品判定',read:'完整心得',weekly:'每週任務範例',details:'任務詳情'})[page]||'評審操作';
+ const markup=themes.map((_,i)=>lineBody(i,page,n));
+ const old=S.thread.at(-1);if(old?.relay){old.markup=null;if(old.label==='讀取中')S.thread.pop()}
+ sendTurn({relay:true,serial:B.serial,text,markup,label:page==='loading'?'讀取中':label});
+ B.origin='';render();$('announcer').textContent=label;
+ if(extra)flash(extra);
+ if(B.edit){
+ const el=document.querySelector(`[data-theme="${S.theme}"] .relayComposer textarea`);
+ if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length)}
+ }
+}
+
+function trialAddress(hash){
+ try{history.replaceState(null,'',location.pathname+location.search+hash)}catch{}
+}
+function exitChatTrial(){
+ chatTrial.active=false;chatTrial.edit=null;chatTrial.action=null;chatTrial.waiting=null;S.mode='menu';
+ if(location.hash==='#line')trialAddress('')
+}
+function needToSave(){
+ return judging.saved?!sameDraft(collectTrial(),judging.saved):!!(judging.speech||selectedCount()||rejected().length)
+}
+function relayLabel(){
+ if(needToSave())return '存草稿回 LINE';
+ return judging.saved?'回 LINE 繼續':'到 LINE 試評'
+}
+function handoffButton(cls=''){
+ return lineBtn('continue',relayLabel(),'relayDoor '+cls)
+}
+function beginRelay(where,side,fromWeb=false){
+ const B=chatTrial;
+ S.theme=side;judging.active=side;
+ if(fromWeb&&needToSave())saveTrial();
+ if(!fromWeb&&weekFeed.phase==='ready'&&needToSave()){
+ askJury('評語還沒儲存','<p>要把網頁的變更一起帶到 LINE 模擬嗎？</p>',[
+ ['儲存並接續',()=>beginRelay(where,side,true),'confirmChoice']
+ ],'返回');return
+ }
+ if(judging.saved)useTrial(judging.saved);
+ B.origin=fromWeb&&judging.saved?'web':'';B.waiting=null;B.focusSlot=-1;
+ trialAddress('#line');
+ if(weekFeed.phase!=='ready'){
+ B.waiting=where;
+ if(weekFeed.phase==='error')weekFeed.phase='idle';
+ showLine('loading');requestWeek()
+ }else{
+ const read=where==='resume'?(judging.confirmed&&sameDraft(collectTrial(),judging.confirmed)?'done':'hub'):where;
+ showLine(read,-1,read==='duty'?'我輪值':read==='tasks'?'任務':read==='deck'?'專任評審選 MVP':read==='done'?'查看評選結果':'我的評選')
+ }
+ window.scrollTo(0,0)
+}
+function finishRelayLoad(){
+ const B=chatTrial;
+ if(!B.active||!B.waiting||S.view!==0)return;
+ if(weekFeed.phase==='error'){showLine('error');return}
+ if(weekFeed.phase==='ready')beginRelay(B.waiting,S.theme)
+}
+function backToWeb(side){
+ const B=chatTrial;
+ if(B.edit)return;
+ if(judging.saved)useTrial(judging.saved);
+ const saved=!!judging.saved,done=judging.confirmed&&sameDraft(judging.confirmed,collectTrial());
+ if(B.active)exitChatTrial();
+ trialAddress('#review');
+ Object.assign(S,{view:3,site:4,theme:side,search:''});
+ Object.assign(judging,{active:side,step:done?'done':saved?'notes':'listen',filter:0,returnTrack:null,anchor:null});
+ render();window.scrollTo(0,0);
+ if(saved)flash(done?'已帶回試選結果':'已讀取小幫手的草稿')
+}
+function lineEdit(page,n){
+ const B=chatTrial,reason=page==='reason',t=tracks[judging.picks[n]];
+ if(reason&&!t)return;
+ B.edit={page,n,title:reason?'MVP '+(n+1)+' 推薦理由':'遺珠與回應',text:reason?t.comment:judging.speech};
+ showLine(page,n,B.edit.title)
+}
+function startWeekly(key,text){
+ const W=chatTrial.week;
+ const data={
+ song:[1,'選曲','請輸入 W7 的歌名，下一步填歌手。'],
+ artist:[2,'填寫歌手','這首歌的原唱是誰？'],
+ submission:[2,'交歌','請輸入作品連結，這裡只試填，不開啟連結。'],
+ note:[3,'寫心得','寫下練唱心得，或最喜歡的一句歌詞。'],
+ future:[16,'預先選曲','請輸入 W8 的歌名，下一步填歌手。'],
+ futureArtist:[2,'填寫歌手','這首歌的原唱是誰？']
+ }[key];
+ if(!data)return;
+ const [icon,title,prompt]=data;
+ chatTrial.edit={page:'weekly',field:key,week:key.startsWith('future')?'W8':'W7',icon,title,prompt,text:W[key]||''};
+ showLine('weekly',-1,text||title)
+}
+function sendResponse(form){
+ const B=chatTrial,e=B.edit;
+ if(!e||!form.isConnected)return;
+ const input=form.querySelector('textarea'),value=input.value.trim();
+ if(!value){input.setCustomValidity('請輸入內容，或按返回。');input.reportValidity();return}
+ S.theme=Number(form.closest('[data-theme]').dataset.theme);
+ if(e.page==='weekly'){
+ if(e.field==='song'||e.field==='future'){
+ B.newSong=value;startWeekly(e.field==='song'?'artist':'futureArtist',value);return
+ }
+ if(e.field==='artist'||e.field==='futureArtist'){
+ const song=e.field==='artist'?'song':'future';
+ if(song==='song'&&B.week.song!==B.newSong){B.week.note='';B.week.submission=''}
+ B.week[song]=B.newSong;B.newSong=''
+ }
+ B.week[e.field]=value;showLine('tasks',-1,value,'已更新模擬任務');return
+ }
+ if(e.page==='reason')tracks[judging.picks[e.n]].comment=value;
+ else judging.speech=value;
+ saveTrial();showLine('hub',-1,value,'已存入試用草稿')
+}
+function askLine(page,title,info,label,back,change){
+ chatTrial.action={page,title,info,label,back,change,draft:collectTrial()};
+ showLine(page,-1,title)
+}
+function selectOnLine(k,n){
+ const B=chatTrial,t=tracks[n],old=judging.picks[k],other=judging.picks.indexOf(n);
+ if(!t?.pass)return;
+ if(old===n){lineEdit('reason',k);return}
+ const set=()=>{
+ if(old!==null)tracks[old].comment='';
+ if(other>=0)judging.picks[other]=null;
+ judging.picks[k]=n;saveTrial();lineEdit('reason',k)
+ };
+ if(old===null&&other<0){set();return}
+ const info=(other>=0?'原先的 MVP '+(other+1)+' 將留空。':'')+(old===null?'':'會移除 '+tracks[old].name+' 的人選和理由。');
+ askLine('change','確認改選 MVP '+(k+1),'改選 '+t.name+' 為 MVP '+(k+1)+'。'+info,'確定改選','hub',set)
+}
+function lineCommand(a,b,button,side){
+ const n=Number(b),B=chatTrial,t=tracks[n];
+ if(a==='slide'){
+ const row=button.closest('.relayRow'),deck=row.querySelector('.swipeDeck');
+ deck.scrollLeft=deck.children[n].offsetLeft;updatePageIndex(deck);return
+ }
+ if(a==='continue'||a==='resume'||a==='enter'){beginRelay(a==='enter'?'hub':'resume',side,a==='continue');return}
+ if(a==='web'){backToWeb(side);return}
+ if(a==='tasks'||a==='hub'&&!B.active){beginRelay(a,side);return}
+ if(!B.active||S.view!==0||!button.isConnected)return;
+ S.theme=side;judging.active=side;
+ if(a==='menu'){exitChatTrial();render();return}
+ if(a==='retry'){beginRelay(B.waiting||'hub',side);return}
+ if(a==='stop'||a==='skip'){showLine(B.edit?.page==='weekly'?'tasks':'hub',-1,a==='stop'?'返回':'先略過');return}
+ if(weekFeed.phase!=='ready')return;
+ if(a==='send')return;
+ if(a==='hub'){showLine('hub',-1,'我的評選');return}
+ if(a==='duty'||a==='dutyInfo'||a==='works'||a==='view'){showLine(a,n,({duty:'我輪值',dutyInfo:'輪值詳情',works:'評審週作品',view:'欣賞作品'})[a]);return}
+ if(a==='deck'){B.focusSlot=-1;showLine('deck',-1,'選 MVP');return}
+ if(a==='details'){showLine('details',-1,'任務詳情');return}
+ if(a==='weekly'){startWeekly(b);return}
+ if(a==='slot'||a==='backDeck'){if(a==='slot')B.focusSlot=n;showLine('deck',-1,a==='slot'?'選 MVP '+(n+1):'回選 MVP');
+ if(a==='backDeck')document.querySelectorAll('.liveTurn [data-key="track-'+B.reading+'"]').forEach(slot=>{
+ const deck=slot.closest('.swipeDeck'),stream=slot.closest('.chatStream');deck.scrollLeft=slot.offsetLeft;updatePageIndex(deck);
+ stream.scrollTop+=deck.getBoundingClientRect().top-stream.getBoundingClientRect().top-43
+ });return}
+ if(a==='read'){B.reading=n;showLine('read',n,'看完整心得');return}
+ if(a==='reason'||a==='note'){lineEdit(a,n);return}
+ if(a==='select0'||a==='select1'){selectOnLine(Number(a.slice(-1)),n);return}
+ if(a==='cancel'){
+ const id=judging.picks[n];if(id===null)return;
+ askLine('cancel','取消 MVP '+(n+1),'取消 '+tracks[id].name+' 和這一位的推薦理由，另一位不變。','確定取消','hub',()=>{
+ tracks[id].comment='';judging.picks[n]=null;saveTrial();showLine('hub',-1,'確定取消')
+ });return
+ }
+ if(a==='accept'){
+ const act=B.action;
+ if(!act||act.page!==B.page||!sameDraft(act.draft,collectTrial())){showLine('hub',-1,'重新核對評選');return}
+ B.action=null;act.change();return
+ }
+ if(a==='clearReason'||a==='erase'){
+ const speech=a==='erase',k=B.edit?.n,check=B.page==='check';
+ askLine(a,speech?'清空感言':'清空推薦理由',speech?'只清除遺珠與回應，保留兩位推薦理由。':'保留 MVP 人選，只清除這一位的推薦理由。','確認清空',check?'check':'hub',()=>{
+ if(speech)judging.speech='';else tracks[judging.picks[k]].comment='';
+ saveTrial();showLine(check?'check':'hub',-1,'確認清空')
+ });return
+ }
+ if(a==='verdicts'||a==='verdict'){showLine(a,n,a==='verdict'?t.name:'作品判定');return}
+ if(/^fail[012]$/.test(a)){
+ const reason=causes[Number(a.slice(-1))],k=judging.picks.indexOf(n);
+ const change=()=>{if(k>=0)judging.picks[k]=null;t.comment='';t.pass=false;t.reason=reason[1];saveTrial();showLine('verdicts',-1,reason[0])};
+ if(k>=0)askLine('change','確定改判不合格？',t.name+' · '+reason[1]+'。確認後將移除 MVP '+(k+1)+' 和理由。','確定改判','verdicts',change);
+ else change();return
+ }
+ if(a==='pass'){t.pass=true;t.reason='';saveTrial();showLine('verdicts',-1,'改回合格');return}
+ if(a==='check'){saveTrial();showLine('check',-1,'送出前確認');return}
+ if(a==='confirm'){
+ if(B.page!=='check'||!sameDraft(collectTrial(),judging.saved)){showLine('hub',-1,'重新核對評選');return}
+ judging.confirmed=judging.saved;judging.step='done';keepTrial();showLine('done',-1,'確定送出');return
+ }
+ if(a==='post'||a==='result'){showLine(a,-1,a==='post'?'公告預覽':'評選結果')}
+}
+function updatePageIndex(deck){
+ const items=[...deck.children],k=items.reduce((best,el,j)=>Math.abs(el.offsetLeft-deck.scrollLeft)<Math.abs(items[best].offsetLeft-deck.scrollLeft)?j:best,0);
+ const nav=deck.parentNode.querySelectorAll('.railPage');
+ nav.forEach((item,a)=>item.setAttribute('aria-pressed',a===k?'true':'false'))
+}
+document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('swipeDeck'))updatePageIndex(e.target)},true);
 
 let messageTimer;
 function flash(text){
@@ -772,7 +1165,7 @@ function judgingAction(action,n,button,side,keyboard){
  if(action==='save'||action==='check'){
  saveTrial();
  if(action==='check')showJury('check');
- else {updateReview();flash(judging.stored?'草稿已存到這個分頁。':'僅在本頁暫存，請勿重新整理。')}
+ else {updateReview();flash(judging.stored?'草稿已儲存，可回 LINE 繼續。':'僅在本頁暫存，請勿重新整理。')}
  return
  }
  if(action==='choose'){chooseMvp(n);return}
@@ -798,6 +1191,7 @@ window.addEventListener('hashchange',()=>{
  initialRoute()
 });
 function initialRoute(){
+ if(location.hash==='#line'){beginRelay('resume',S.theme);return}
  if(['#review','#site'].includes(location.hash)||location.hash.startsWith('#sample-')){
  S.view=3;S.site=location.hash==='#site'?0:4;
  }
@@ -883,7 +1277,7 @@ function render(){
  $('deviceBar').innerHTML=isWeb()?deviceStrip():'';
  $('showcase').classList.toggle('singleSite',isWeb()&&S.device>=2);
  $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
- $('tip').textContent=isWeb()&&S.site===4?'評審試用只留在此分頁，不會寫入正式評選。':hints[S.view];
+ $('tip').textContent=chatTrial.active?'同分頁模擬，評選與訊息都不會傳到 LINE。':isWeb()&&S.site===4?'評審試用只留在此分頁，不會寫入正式評選。':hints[S.view];
  $('chooser').classList.toggle('reading',isWeb()&&S.site===4);
  observeSites();refreshJuryDock();
  if(isWeb()&&S.site===4)requestWeek();
@@ -894,6 +1288,10 @@ function showRecent(){
  document.querySelectorAll('.chatStream').forEach(stream=>{
  const last=stream.querySelector('.exchange:last-child');
  if(!last){stream.scrollTop=0;return}
+ if(last.classList.contains('liveTurn')){
+ stream.scrollTop=Math.max(0,stream.scrollTop+last.getBoundingClientRect().top-stream.getBoundingClientRect().top-4);
+ return
+ }
  const card=last.querySelector('.chatCard');
  const top=stream.scrollTop+card.getBoundingClientRect().top-stream.getBoundingClientRect().top-10;
  stream.scrollTop=card.offsetHeight+16>stream.clientHeight?Math.max(0,top):stream.scrollHeight;
@@ -902,6 +1300,9 @@ function showRecent(){
 function sayCommand(form){
  const input=form.querySelector('input');
  const key=input.value.trim().toUpperCase().replace(/\s+/g,'');
+ if(['任務','我的任務','我輪值','我的評選','選MVP','評審進度','專任評審選MVP'].includes(key)){
+ beginRelay(key.includes('任務')?'tasks':key==='我輪值'?'duty':key.includes('MVP')?'deck':'hub',Number(form.closest('[data-theme]').dataset.theme));return
+ }
  for(let p of [S.page,...pages.map((_,k)=>k).filter(n=>n!==S.page)]){
  const j=titles[p].findIndex((v,k)=>[v,replies[p][k][0]].some(s=>s.toUpperCase().replace(/\s+/g,'')===key));
  if(j>=0){apply('menu:'+p+':'+j,input,false);return}
@@ -910,6 +1311,7 @@ function sayCommand(form){
  input.reportValidity();
 }
 document.addEventListener('submit',e=>{
+ if(e.target.matches('.relayComposer')){e.preventDefault();sendResponse(e.target);return}
  if(!e.target.matches('.localComposer'))return;
  e.preventDefault();sayCommand(e.target)
 });
@@ -930,6 +1332,38 @@ function apply(command,button,keyboard){
  $('lightbox').classList.remove('large');$('scale').textContent='放大';
  const title=button.querySelector('img')?.alt||pages[S.page]+'選單';
  $('caption').textContent=themes[n].name+'　'+title;$('full').src=pic(n,b);$('full').alt=title;$('imageview').showModal();return
+ }
+ if(type==='line'){lineCommand(a,b,button,side);return}
+ if(type==='menu'&&n===0&&Number(b)===0){beginRelay('tasks',side);return}
+ if(type==='web'&&n===4&&S.view===0&&judging.saved&&!needToSave()){backToWeb(side);return}
+ if(type==='chat'&&a==='reset'&&chatTrial.active)exitChatTrial();
+ if(type==='web'||type==='screen'||type==='profile'||type==='menu'){
+ if(chatTrial.active)exitChatTrial();
+ if(type==='web'&&n===4)trialAddress('#review')
+ }
+ if(type==='line'){lineCommand(a,b,button,side);return}
+ if(type==='menu'&&n===0&&Number(b)===0){beginRelay('tasks',side);return}
+ if(type==='web'&&n===4&&S.view===0&&judging.saved&&!needToSave()){backToWeb(side);return}
+ if(type==='chat'&&a==='reset'&&chatTrial.active)exitChatTrial();
+ if(type==='web'||type==='screen'||type==='profile'||type==='menu'){
+ if(chatTrial.active)exitChatTrial();
+ if(type==='web'&&n===4)trialAddress('#review')
+ }
+ if(type==='line'){lineCommand(a,b,button,side);return}
+ if(type==='menu'&&n===0&&Number(b)===0){beginRelay('tasks',side);return}
+ if(type==='web'&&n===4&&S.view===0&&judging.saved&&!needToSave()){backToWeb(side);return}
+ if(type==='chat'&&a==='reset'&&chatTrial.active)exitChatTrial();
+ if(type==='web'||type==='screen'||type==='profile'||type==='menu'){
+ if(chatTrial.active)exitChatTrial();
+ if(type==='web'&&n===4)trialAddress('#review')
+ }
+ if(type==='line'){lineCommand(a,b,button,side);return}
+ if(type==='menu'&&n===0&&Number(b)===0){beginRelay('tasks',side);return}
+ if(type==='web'&&n===4&&S.view===0&&judging.saved&&!needToSave()){backToWeb(side);return}
+ if(type==='chat'&&a==='reset'&&chatTrial.active)exitChatTrial();
+ if(type==='web'||type==='screen'||type==='profile'||type==='menu'){
+ if(chatTrial.active)exitChatTrial();
+ if(type==='web'&&n===4)trialAddress('#review')
  }
  if(type==='linkClose'){$('workview').close();return}
  if(type==='judge'){judgingAction(a,Number(b),button,side,keyboard);return}
@@ -1008,6 +1442,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  if(e.target.matches('.localComposer input')){e.target.setCustomValidity('');return}
+ if(e.target.matches('.relayComposer textarea')){
+ e.target.setCustomValidity('');
+ if(chatTrial.edit)chatTrial.edit.text=e.target.value;
+ document.querySelectorAll('.relayComposer textarea').forEach(x=>{if(x!==e.target)x.value=e.target.value});return
+ }
 if(e.target.matches('[data-batch]')){
  judging.paste=e.target.value;
  document.querySelectorAll('[data-batch]').forEach(el=>{if(el!==e.target)el.value=e.target.value});
