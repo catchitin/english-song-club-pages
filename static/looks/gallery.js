@@ -1,5 +1,5 @@
 'use strict';
-const {themes,pages,news,hit,titles,icons}=window.SONGCLUB;
+const {themes,palettes,pages,news,hit,titles,icons}=window.SONGCLUB;
 const $=s=>document.getElementById(s);
 const S={view:0,theme:0,page:0,button:0,context:'',news:3,profile:0,site:0,search:'',picked:false};
 const screens=['圖文選單','公告小卡','頭像封面','社團網站'];
@@ -16,9 +16,15 @@ const iconPaths=[
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const active=v=>`aria-pressed="${!!v}"`;
 const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
-const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('symbol-')?'svg':'webp'}`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('symbol-')?'svg':'webp'}?v=0309`;
 const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
-const colors=i=>Object.entries(themes[i]).filter(([,v])=>v[0]==='#').map(([k,v])=>`--${k==='base'?'baseMenu':k==='tile'?'tileColor':k}:${v}`).join(';');
+function sectionFor(i){
+ if(S.view===0)return S.page;
+ if(S.view===1)return (i?[0,1,1,2,2,1,0,2,2,2,1,0]:[0,1,0,2,1,0,1,2,2,2,0,1])[S.news];
+ if(S.view===3)return [1,1,2,0][S.site];
+ return 0;
+}
+const colors=i=>Object.entries(palettes[i][sectionFor(i)]).filter(([,v])=>v[0]==='#').map(([k,v])=>`--${k==='base'?'baseMenu':k==='tile'?'tileColor':k}:${v}`).join(';');
 const label=i=>`${i+1} ${themes[i].name}`;
 function artPic(i,key,alt,css='widepic'){return press(`zoom:${i}:${key}`,img(i,key,alt),css,`aria-label="放大${alt}"`)}
 const round=(i,k)=>`<span class="roundPic">${img(i,'symbol-'+k)}</span>`;
@@ -129,19 +135,15 @@ function website(i){
  <nav class="siteNav" aria-label="社團網站預覽">${siteTabs.map((v,j)=>press('web:'+j,v,'',active(k===j))).join('')}</nav>
  <div class="webBody">${content}</div></div>`;
 }
-function swatch(i){
- const t=themes[i];
- return `<div class="swatches" aria-hidden="true">${[t.dark,t.bright,t.soft,t.accent,t.milk].map(x=>`<i style="--swatch:${x}"></i>`).join('')}</div>`;
-}
 function presentation(i){
  const t=themes[i];
  return `<section data-theme="${i}" class="theme ${t.key}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
- <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2>${swatch(i)}</header>
+ <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2></header>
  ${[menu,announcement,bio,website][S.view](i)}</section>`;
 }
 function render(){
  $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
- $('mobile').innerHTML=themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab '+t.key,`${active(i===S.theme)} style="${colors(i)}"`)).join('');
+ $('mobile').innerHTML=themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab',active(i===S.theme))).join('');
  $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
  $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
  $('tip').textContent=hints[S.view];
