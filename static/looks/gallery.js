@@ -16,7 +16,7 @@ const iconPaths=[
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const active=v=>`aria-pressed="${!!v}"`;
 const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
-const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('symbol-')?'svg':'webp'}?v=0309`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=0309a`;
 const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
 function sectionFor(i){
  if(S.view===0)return S.page;
@@ -36,7 +36,12 @@ const pieces=[
  ['I Lived','OneRepublic','11/30'],['Underneath the Tree','Kelly Clarkson','11/16',true],
  ['Wellerman','Nathan Evans','11/16',true],['Coffee','beabadoobee','11/9'],['Espresso','Sabrina Carpenter','11/9',true]
 ];
-const actions=(...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>press(cmd,txt,'action'+(k?' alt':''))).join('')}</div>`;
+const actionButton=(i,text,cmd,mod='')=>{
+ const [kind,a,b]=cmd.split(':');
+ const id=kind==='menu'?icons[a][b]:kind==='news'?[10,7,4,4,13,14,2,13,4,4,5,7][a]:kind==='web'?[0,6,4,11][a]:9;
+ return press(cmd,img(i,'symbol-'+id,'','btnIcon')+'<span>'+text+'</span>','action'+mod)
+};
+const actions=(i,...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>actionButton(i,txt,cmd,k?' alt':'')).join('')}</div>`;
 const replies=[
  [
  ['本週練唱','選好歌、交作品，再寫一點心得。',['選曲','menu:0:1'],['交歌','menu:0:2'],['寫心得','menu:0:3']],
@@ -68,8 +73,8 @@ function menu(i){
  return press(tab?`tab:${k-6}`:`menu:${p}:${k}`,'','hot'+(picked?' pick':''),
  `style="left:${x/5}%;top:${y/3.372}%;width:${w/5}%;height:${h/3.372}%" aria-label="${title}" ${active(tab?k-6===p:picked)}`)
  }).join('');
- return `<div class="stage"><div class="reply"><div class="replyTop">${round(i,icons[p][j])}<div><strong class="arttitle">${heading}</strong><p>${desc}</p></div></div>
- ${actions(...buttons)}</div><div class="viewMenu" role="group" aria-label="${pages[p]}選單">${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div></div><div class="zoomrow">${press(`zoom:${i}:${src}`,svg(4)+'放大選單','zoomBtn')}</div>`
+ return `<div class="stage interaction"><div class="reply"><div class="replyTop">${img(i,'symbol-'+(15+p),'','scene')}<div class="replyText"><strong class="arttitle">${heading}</strong><p>${desc}</p></div></div>
+ ${actions(i,...buttons)}</div><div class="viewMenu" role="group" aria-label="${pages[p]}選單">${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div></div><div class="zoomrow">${press(`zoom:${i}:${src}`,svg(4)+'放大選單','zoomBtn')}</div>`
 }
 const notices=[
  ['這週想唱什麼？','看看本週主題，聽聽上週的得獎作品。',['本週練唱','menu:0:0'],['上週 MVP','news:3']],
@@ -93,12 +98,12 @@ function announcement(i){
  <div class="stats">${['MVP','新增獎章','請假折抵'].map((m,k)=>`<div><b>${m}</b><strong>••</strong> <small>${['次','枚','點'][k]}</small></div>`).join('')}</div>
  <p>4 枚獎章換 1 點。1 點可折抵一次超額請假。</p>
  <p class="mini">每季前 3 次請假不扣點，點數可延用到下季。</p>
- ${press('menu:1:2','準備下季題目','action full')}
- <div class="pair">${[['下季日程與放假','news:11'],['大家下季題目','menu:1:1'],['回顧這季作品','web:1'],['獎章與請假','web:3']].map(([a,b])=>press(b,a,'action alt')).join('')}</div>`;
+ ${actionButton(i,'準備下季題目','menu:1:2',' full')}
+ <div class="pair">${[['下季日程與放假','news:11'],['大家下季題目','menu:1:1'],['回顧這季作品','web:1'],['獎章與請假','web:3']].map(([a,b])=>actionButton(i,a,b,' alt')).join('')}</div>`;
  }else{
  if(j===3)info+=`<div class="awardInfo">${round(i,4)}<div><strong>Normal</strong><small>BTS　·　2026 Q4 得獎曲目</small></div></div>`;
  if(j===7)info+=`<div class="awardInfo">${round(i,13)}<div><strong>驚喜 MVP</strong><small>作品累積 3 票即可獲獎</small></div></div>`;
- info+=actions(...options);
+ info+=actions(i,...options);
  }
  return `<div class="stage artshow">${artPic(i,'news-'+j,news[j],'headpic')}<div class="cardIntro">${info}</div></div>
  <h3 class="panelHeading">更多公告</h3><div class="strip">${[0,1,2,3,4,5,6,7,8,9,10,11].filter(k=>k!==j).map(k=>press('news:'+k,img(i,'news-'+k,news[k],'',true),'',`aria-label="看${news[k]}"`)).join('')}</div>`;
@@ -118,7 +123,7 @@ function website(i){
  const k=S.site,meta=['社團首頁','翻唱作品','MVP 精選輯','社團規則'];
  let content='';
  if(!k){
- content=artPic(i,'profile-1','作品集')+`<div class="siteTitle"><h3>2026 Q4 選曲</h3>${press('web:1','看更多作品')}</div>${list(i,0)}${actions(['MVP 精選輯','web:2'],['社團規則','web:3'])}`
+ content=artPic(i,'profile-1','作品集')+`<div class="siteTitle"><h3>2026 Q4 選曲</h3>${press('web:1','看更多作品')}</div>${list(i,0)}${actions(i,['MVP 精選輯','web:2'],['社團規則','web:3'])}`
  }else if(k===1||k===2){
  content=(k===2?artPic(i,'news-3','主題週 MVP','widepic'):'')+`<div class="siteTitle"><h3>${meta[k]}</h3><span class="note">2026 Q4 選曲</span></div>
  <label class="find">${svg(5)}<input aria-label="搜尋歌名或歌手" placeholder="搜尋歌名或歌手" maxlength="80" type="search" autocomplete="off"></label><div class="songrows">${list(i,k)}</div>`
@@ -137,7 +142,7 @@ function website(i){
 }
 function presentation(i){
  const t=themes[i];
- return `<section data-theme="${i}" class="theme ${t.key}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
+ return `<section data-theme="${i}" class="theme ${t.key} zone-${sectionFor(i)}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
  <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2></header>
  ${[menu,announcement,bio,website][S.view](i)}</section>`;
 }
