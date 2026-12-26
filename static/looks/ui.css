@@ -689,8 +689,6 @@ button[aria-pressed=true]:focus-visible{outline-offset:2px}
 }
 
 /* Work links and the corresponding reflections stay in the same article. */
-.siteInner:has(.reviewPane){--paper:var(--milk);--noteInk:var(--baseMenu);--tint:color-mix(in srgb,var(--soft) 39%,var(--milk));background:var(--tint)}
-.forest .siteInner:has(.reviewPane){--tint:#ffe8b7;--paper:#fffae7}
 .reviewPane h3,.reviewPane h4{margin:0;color:var(--paint);font-weight:800;font-family:var(--displayface);line-height:1.33}
 .reviewHead{display:flex;align-items:center;gap:14px}
 .reviewArt{width:85px;aspect-ratio:120/104}
@@ -793,6 +791,94 @@ button[aria-pressed=true]:focus-visible{outline-offset:2px}
 .shareSample input{border-radius:9px;background:#363636;padding:9px 12px;flex:1;min-width:0;font-size:.96rem}
 .shareSample button{font-size:.9rem;gap:6px}
 #noticeBar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;z-index:13;box-shadow:0 5px 18px #0004;font-weight:660}
+
+/* Reading mode is limited to the judging preview. */
+#chooser.reading .sticky :is(#switch,#mobile,.deviceStrip) button[aria-pressed=true]{
+ background:#444;color:#efefef;box-shadow:inset 0 0 0 1px #626262
+}
+#chooser.reading .sticky .deviceChoices{background:#252525}
+#chooser.reading .sticky .fitToggle{border-color:#474747;color:#cdcdcd}
+#chooser.reading .themeName .portrait,#chooser.reading .logotype img,.reviewArt,.reviewPane .nominate img{filter:saturate(.83) brightness(.91)}
+.theme .siteInner:has(.reviewPane){
+ color-scheme:dark;--paper:#2b2b2b;--tint:#202020;--noteInk:#d3d3d3;--edge:#414141;--text:#c9c9c9;--paint:#e0e0e0;
+ --accent:#a8cfba;--desk:#354f43;--accentEdge:#486656;--milk:#e1ebe4;--stroke:#595959;--wood:#161616;--deep:#dadada;
+ background:var(--tint);color:var(--text);box-shadow:inset 0 0 0 1px #343434
+}
+.forest .siteInner:has(.reviewPane){--accent:#e0c295;--desk:#534433;--accentEdge:#725f48;--milk:#f0e4cf}
+.siteInner:has(.reviewPane) .siteNav{background:#292929;border:1px solid #424242;padding:3px;gap:3px}
+.siteInner:has(.reviewPane) .siteNav button{color:#c1c1c1;border-radius:8px;min-height:41px;padding-block:8px}
+.siteInner:has(.reviewPane) .siteNav button[aria-pressed=true]{background:var(--desk);color:var(--milk);box-shadow:inset 0 0 0 1px var(--accentEdge)}
+.siteInner:has(.reviewPane) .logotype{color:#dedede}
+.siteInner:has(.reviewPane) .logotype small{color:#aaa}
+.reviewHead .weekLabel{color:var(--accent);font-family:var(--s);font-variant-numeric:tabular-nums;font-size:.95rem}
+.reviewHead h3{font-size:1.48rem}
+.reviewArt{width:75px}
+.weekSummary{max-width:100%;font-size:.98rem;margin:8px 0 12px}
+.weekTopic{color:#c9c9c9;line-height:1.45}
+.weekSummary .sampleInfo{margin:3px 0 0;color:#aaa;text-align:inherit;font-size:.88rem}
+.weekSummary a,.emptyTracks a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accentEdge)}
+.reviewTools .compactNotes{color:#ccc;border-color:#4c4c4c;background:var(--paper)}
+.reviewTools .compactNotes[aria-pressed=true]{background:var(--desk);color:var(--milk)}
+.readStatus{font-size:.88rem;line-height:1.5;flex-basis:100%;font-variant-numeric:tabular-nums;color:#bcbcbc}
+.readStatus b{font-weight:550;color:#d6d6d6}
+.reviewPane .trackRow{min-width:0;border:1px solid var(--edge);box-shadow:none;overflow-wrap:anywhere}
+.forest .reviewPane .trackRow{border-color:#47433e;box-shadow:0 2px 0 #181818}
+.reviewPane .trackRow.pickedTrack{outline:1.5px solid var(--accentEdge)}
+.reviewPane .trackTitle h4{color:#e1e1e1;line-height:1.3;font-size:1.2rem}
+.reviewPane .trackTitle p{color:#bbb}
+.reviewPane .trackTitle p b{color:var(--accent)}
+.reviewPane .trackTitle p span{color:#b7b7b7}
+.reviewPane .numberCover{box-shadow:inset 0 0 0 4px var(--desk),inset 0 0 0 5px var(--accentEdge);font:italic 700 1.16rem var(--en)}
+.forest .reviewPane .numberCover{color:var(--accent);background:var(--desk);border:1px solid var(--accentEdge);box-shadow:0 2px 0 #1f1f1f}
+.reviewPane .workLinks a,.reviewPane .copyWork{border:1px solid var(--accentEdge);color:var(--milk);background:var(--desk);box-shadow:none;min-height:49px}
+.reviewPane .workLinks a{padding:7px 15px;gap:10px;text-align:left}
+.reviewPane .workLinks a span{display:block;font-size:.98rem;line-height:1.3}
+.reviewPane .workLinks small{display:block;font-size:.78rem;font-weight:510;color:var(--milk);opacity:.89;line-height:1.3}
+.reviewPane .workLinks .copyWork{background:transparent;color:#d4d4d4;border:1px solid #535353;min-height:52px;width:47px}
+.reviewPane .workLinks .openedMark{background:var(--desk);color:var(--milk);padding:3px 8px;border-radius:8px;font-weight:540}
+.reviewPane .reflection{font-weight:410;line-height:1.81;color:var(--noteInk)}
+.reviewPane .reflection p{white-space:pre-wrap;overflow-wrap:anywhere}
+.reviewPane .reflection strong{color:var(--accent);font-size:.91rem;letter-spacing:.04em}
+.reviewPane .readWhole{border:1px solid #494949;background:transparent;color:var(--accent)}
+.reviewTools>div,.verdict>div{background:#232323}
+.reviewPane .verdict button,.reviewPane .reviewTools button{font-weight:650;color:#c9c9c9}
+.reviewPane :is(.verdict,.reviewTools) button[aria-pressed=true]{background:var(--desk);color:var(--milk)}
+.reviewPane .verdict .nominate{border:1px solid #555;color:#d6d6d6}
+.reviewPane .verdict .nominate[aria-pressed=true]{background:var(--desk);color:var(--milk);border-color:var(--accentEdge)}
+.reviewPane .judgeEntry textarea{color:#d8d8d8;background:#242424;border-color:#575757}
+.reviewPane .judgeEntry textarea::placeholder{color:#adadad}
+.reviewPane :is(button,a,textarea):focus-visible{outline-color:var(--accent)}
+.reviewPane .emptyTracks{width:100%;padding:24px;color:#ccc}
+.emptyTracks h3{margin-bottom:8px}
+.emptyTracks a{display:inline-block;margin-left:8px}
+#noticeBar,#workview button{background:#383838;color:#e5e5e5;box-shadow:0 0 0 1px #595959}
+#workview input{width:100%}
+@container clubsite (min-width:605px){
+ .reviewPane .weekSummary{margin:0;text-align:right;max-width:32rem}
+ .reviewPane .reviewTools{justify-content:flex-start}
+ .reviewPane .readStatus{flex:0 0 auto;margin-left:auto}
+ .reviewPane .workLinks a{min-width:129px}
+ .reviewPane .trackRow{grid-template-columns:minmax(0,1fr) max-content;column-gap:15px}
+}
+@container clubsite (max-width:604px){
+ .reviewPane .trackRow{row-gap:13px;padding:16px}
+ .reviewPane .workLinks a{flex:1}
+ .reviewPane .workLinks a span{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+ .reviewPane .workLinks a small{font-size:.81rem}
+ .reviewPane .workLinks a,.reviewPane .workLinks .copyWork{padding-block:7px;min-height:46px}
+ .reviewPane .workLinks .openedMark{position:absolute;right:12px;top:0;transform:translateY(-50%);font-size:.75rem}
+ .reviewPane .reviewArt{width:57px}
+ .reviewPane .reviewHead h3{font-size:1.25rem}
+ .reviewPane .reviewTools{margin-bottom:15px}
+ .reviewPane .reviewHead p{font-size:.86rem}
+ .reviewPane .trackTitle h4{font-size:1.14rem}
+ .reviewPane .weekTopic{font-size:.94rem}
+}
+@container clubsite (max-width:350px){
+ .reviewPane .trackRow{padding:13px}
+ .reviewPane .workLinks a{padding-inline:6px}
+ .siteInner:has(.reviewPane) .siteNav{gap:1px}
+}
 
 /* Hold the selected layout constant when its outer window is resized. */
 .siteCanvas .siteRecent .wrapbtn{gap:8px}

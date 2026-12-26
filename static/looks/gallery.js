@@ -16,7 +16,7 @@ const iconPaths=[
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const active=v=>`aria-pressed="${!!v}"`;
 const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
-const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=review1`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=w6dark`;
 const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
 const noticeZone=(i,j)=>(i?[0,1,1,2,2,1,0,2,2,2,1,0]:[0,1,0,2,1,0,1,2,2,2,0,1])[j];
 function sectionFor(i){
@@ -162,20 +162,77 @@ function bio(i){
  const block=S.profile===0?`<div class="stack">${['本週練唱','作品集','驚喜活動'].map((k,j)=>artPic(i,'profile-'+j,k)).join('')}</div>`:S.profile===1?artPic(i,'welcome','歡迎來唱歌'):['本週練唱','作品集','驚喜活動'].map((k,j)=>press('tab:'+j,`${img(i,'item-'+j)}<div><b>${k}</b><span>${['選曲、交歌、寫心得','聽聽大家的翻唱','交換歌曲與驚喜 MVP'][j]}</span></div>`,'brandEntry')).join('');
  return `<div class="stage">${artPic(i,'cover','英唱小幫手封面')}<div class="person">${artPic(i,'avatar','英唱小幫手頭像','avatarBtn')}<h3>英唱小幫手</h3></div><div class="members"><nav aria-label="小幫手簡介">${profileNames.map((k,j)=>press('profile:'+j,k,'',active(S.profile===j))).join('')}</nav>${block}</div></div>`
 }
-const tracks=[
- ['Clover','Yellow','Coldplay',
- '這次試著把主歌唱得像在說話。第一遍每個字都太用力，後來把麥克風靠近一點，反而比較聽得見換氣前那點猶豫。'],
- ['Maple','Fix You','Coldplay',
- '最難的是等。前半段的空拍很長，我老是搶著進下一句。這次錄音時一邊用腳打拍子，一邊提醒自己把尾音留給伴奏。\n\n最後一段我疊了兩軌和聲。第一次把兩軌都唱得很滿，結果主旋律躲到後面去了。第二次只在句尾輕輕接住，聽起來像有另一個人在旁邊陪著唱。這是這週最喜歡的一個小改動。'],
- ['Robin','Let Her Go','Passenger',
- '原本一直想模仿原唱的沙啞聲，錄到第三次才發現自己的聲音比較適合輕一點。挑了這個有點生澀、但聽起來很像自己的版本。'],
- ['Willow','I Lived','OneRepublic',
- '趁著下班路上練了幾天英文連音。這次終於能一口氣唱完那段快的，最後還留了一點力氣給副歌。'],
- ['Acorn','Underneath the Tree','Kelly Clarkson',
- '我在每個需要換氣的地方做了記號，唱快的時候就不用一直想下一口氣要在哪裡吸。副歌有一個音還是飄了，但很喜歡這次的節奏感。'],
- ['Brook','Coffee','beabadoobee',
- '只用了木吉他和一軌人聲。最後收音時，窗外剛好下起雨，就把那一小段也留下來了。']
-].map(([name,song,artist,note],index)=>({name,song,artist,note,index,pass:true,reason:'',comment:'',seen:false}));
+const chosenWeek='2026Q4-W6';
+const publicSource='../appreciate.html';
+const offlineWeek=null;
+const weekFeed={phase:'idle',label:'',title:''};
+let tracks=[];
+const providers=new Map([
+ ['m.starmakerstudios.com','StarMaker'],['starmaker.onelink.me','StarMaker'],
+ ['drive.google.com','Google Drive'],['party-work-share.fe.joyparty.tw','JoyParty'],
+ ['catchitin.notion.site','Notion']
+]);
+function readPublishedWeek(html){
+ const marker=/\bREV\s*=\s*(?=\{\s*"cur"\s*:)/.exec(html);
+ if(!marker)throw Error('Public week list missing');
+ const start=marker.index+marker[0].length;
+ let depth=0,quoted=false;
+ for(let pos=start;pos<html.length;pos++){
+ const c=html[pos];
+ if(quoted&&c==='\\'){pos++;continue}
+ if(c==='"'){quoted=!quoted;continue}
+ if(quoted)continue;
+ if(c==='{')depth++;
+ if(c==='}'&&--depth===0){
+ const data=JSON.parse(html.slice(start,pos+1));
+ return data.weeks.find(w=>w.k===chosenWeek)
+ }
+ }
+ throw Error('Week list incomplete')
+}
+function safeEntry(c,n){
+ if(c.status!=='已提交'||typeof c.member!=='string'||!/^[a-z][a-z\d ._-]*$/i.test(c.member)||
+ ![c.song,c.note,c.link].every(value=>typeof value==='string'&&value.trim()))throw Error('Missing public fields');
+ const u=new URL(c.link);
+ if(u.protocol!=='https:'||u.username||u.password||u.port||!providers.has(u.hostname))throw Error('Unknown work link');
+ const split=c.song.lastIndexOf(' - ');
+ return {name:c.member,song:split>0?c.song.slice(0,split):c.song,artist:split>0?c.song.slice(split+3):'',
+ note:c.note,link:c.link,platform:providers.get(u.hostname),index:n,pass:true,reason:'',comment:'',seen:false}
+}
+function setPublicWeek(w){
+ if(!w||w.k!==chosenWeek||w.st!=='已截稿'||w.combined||!Array.isArray(w.cards)||!w.cards.length)throw Error('Unavailable week');
+ const entries=w.cards.map(safeEntry);
+ if(new Set(entries.map(t=>t.name)).size!==entries.length)throw Error('Unexpected duplicate submission');
+ tracks=entries;
+ weekFeed.label=[w.se,w.week_label].join(' · ');weekFeed.title=String(w.theme||'');
+ weekFeed.phase='ready'
+}
+async function requestWeek(){
+ if(weekFeed.phase!=='idle')return;
+ weekFeed.phase='loading';
+ const ctl=new AbortController();
+ const timeout=setTimeout(()=>ctl.abort(),12000);
+ try{
+ if(offlineWeek)setPublicWeek(offlineWeek);
+ else{
+ const res=await fetch(publicSource,{credentials:'omit',mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',cache:'no-cache',signal:ctl.signal});
+ if(!res.ok)throw Error('Public source unavailable');
+ setPublicWeek(readPublishedWeek(await res.text()))
+ }
+ }catch{weekFeed.phase='error'}
+ finally{clearTimeout(timeout)}
+ if(S.view===3&&S.site===4)updateReview()
+}
+function reviewSourceUrl(){
+ return (offlineWeek?offlineWeek.source:publicSource)+'#'+chosenWeek
+}
+function loadingWeek(){
+ const unavailable=weekFeed.phase==='error';
+ return `<div class="reviewPane"><div class="emptyTracks" role="status">
+ <h3>作品評審</h3><p>${unavailable?'目前讀不到這週的公開作品。':'正在讀取這週的公開作品…'}</p>
+ ${unavailable?press('judge:retry','重新讀取')+` <a href="${reviewSourceUrl()}" target="_blank" rel="noopener noreferrer">看作品欣賞頁</a>`:''}
+ </div></div>`
+}
 const judging={picks:[],filter:0,brief:false,expanded:new Set()};
 const formatText=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const reviewGlyph=key=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${({
@@ -187,37 +244,41 @@ const reviewGlyph=key=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hid
  desktop:'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8m-4-4v4',
  both:'M3 4h18v16H3ZM12 4v16'
 })[key]}"/></svg>`;
-const workPath=(i,n)=>`#sample-${themes[i].key}-${n+1}`;
-const workUrl=(i,n)=>location.protocol==='file:'?workPath(i,n):new URL(workPath(i,n),location.href).href;
 function ballotRow(i,record){
- const {name,song,artist,note,index:n,pass,reason,comment,seen}=record;
+ const {index:n,pass,reason,comment,seen}=record;
+ const {name,song,artist,note,link,platform}=record;
  const selected=judging.picks.includes(n);
- const short=judging.brief&&note.length>50&&!judging.expanded.has(n);
+ const letters=Array.from(note),long=letters.length>60||note.split('\n').length>3;
+ const short=judging.brief&&long&&!judging.expanded.has(n);
+ const snippet=short?letters.slice(0,55).join('').split('\n').slice(0,3).join('\n').trimEnd()+'…':note;
  const action=(task,text,css,extra='')=>press('judge:'+task+':'+n,text,css,extra);
- const copy=action('copy',reviewGlyph('copy'),'copyWork',`aria-label="複製 ${name} 的作品連結" title="複製作品連結"`);
- const pick=action('pick',img(i,'symbol-4')+(selected?'已選 MVP':'推薦 MVP'),'nominate',`${active(selected)} ${pass?'':'disabled'} aria-label="${name} ${selected?'取消推薦':'推薦為'} MVP"`);
+ const copy=action('copy',reviewGlyph('copy'),'copyWork',`aria-label="複製 ${formatText(name)} 的作品連結" title="複製作品連結"`);
+ const pick=action('pick',img(i,'symbol-4')+(selected?'已選 MVP':'推薦 MVP'),'nominate',`${active(selected)} ${pass?'':'disabled'} aria-label="${formatText(name)} ${selected?'取消推薦':'推薦為'} MVP"`);
  const field=(field,label,value,placeholder)=>`<label class="judgeEntry">${label}<textarea rows="2" data-field="${field}" data-track="${n}" placeholder="${placeholder}" autocomplete="off">${formatText(value)}</textarea></label>`;
- return `<article class="trackRow${selected?' pickedTrack':''}" data-track="${n}" aria-label="${name} 翻唱 ${song}">
+ return `<article class="trackRow${selected?' pickedTrack':''}" data-track="${n}" aria-label="${formatText(name)} 翻唱 ${formatText(song)}">
  <header class="trackTitle"><div class="numberCover">${String(n+1).padStart(2,'0')}</div>
- <div class="songDetails"><h4>${song}</h4><p><b>${name}</b> 翻唱 <span>· ${artist} 原唱</span></p></div></header>
- <div class="workLinks"><a data-work="${n}" href="${workPath(i,n)}" aria-label="開啟 ${name} 的示例作品 ${song}">${reviewGlyph('link')}作品連結</a>${copy}
+ <div class="songDetails"><h4>${formatText(song)}</h4><p><b>${formatText(name)}</b> 翻唱${artist?` <span>· ${formatText(artist)}</span>`:''}</p></div></header>
+ <div class="workLinks"><a data-work="${n}" href="${formatText(link)}" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer" aria-label="在 ${platform} 開啟 ${formatText(name)} 的作品 ${formatText(song)}（新分頁）">${reviewGlyph('link')}<span>聽作品<small>${platform}</small></span></a>${copy}
  ${seen?'<span class="openedMark">已開啟</span>':''}</div>
- <div class="reflection"><strong>練唱心得</strong><p>${short?note.slice(0,47)+'…':note}</p>
- ${judging.brief&&note.length>50?action('expand',short?'展開全文':'收起全文','readWhole',`aria-expanded="${!short}"`):''}</div>
- <div class="verdict"><div role="group" aria-label="${name} 的作品判定">${action('pass','合格','',active(pass))}${action('fail','不合格','',active(!pass))}</div>${pick}</div>
+ <div class="reflection"><strong>練唱心得</strong><p>${formatText(snippet)}</p>
+ ${judging.brief&&long?action('expand',short?'展開全文':'收起全文','readWhole',`aria-expanded="${!short}"`):''}</div>
+ <div class="verdict"><div role="group" aria-label="${formatText(name)} 的作品判定">${action('pass','合格','',active(pass))}${action('fail','不合格','',active(!pass))}</div>${pick}</div>
  ${!pass?field('reason','不合格原因（必填）',reason,'說明作品不符合的地方'):selected?field('comment','推薦理由',comment,'哪一段最打動你？'):''}
  </article>`
 }
 function reviewScreen(i){
+ if(weekFeed.phase!=='ready')return loadingWeek();
  const total=tracks.length,opened=tracks.filter(t=>t.seen).length;
  const rows=tracks.filter(t=>judging.filter===0||(judging.filter===1?!t.seen:judging.picks.includes(t.index)));
  const empty=judging.filter===1?'每首作品的連結都開過了。':'還沒有推薦的 MVP。';
  return `<div class="reviewPane"><div class="reviewHead">${img(i,'symbol-15','','reviewArt')}
- <div><h3>作品評審</h3><p>已開啟 ${opened} / ${total} 首　·　MVP ${judging.picks.length} / 2</p></div>
+ <div><h3>作品評審</h3><p class="weekLabel">${formatText(weekFeed.label)}</p></div>
  </div>
- <p class="sampleInfo">示例心得與連結，試選不會送出。</p>
+ <div class="weekSummary"><p class="weekTopic" lang="en">${formatText(weekFeed.title)}</p>
+ <p class="sampleInfo"><a href="${reviewSourceUrl()}" target="_blank" rel="noopener noreferrer">這週的公開作品</a>　試選不會送出</p></div>
  <div class="reviewTools"><div role="group" aria-label="篩選作品">${['全部','未開啟','MVP'].map((text,k)=>press('judge:filter:'+k,text,'',active(judging.filter===k))).join('')}</div>
- ${press('judge:brief',judging.brief?'全部展開':'精簡心得','compactNotes',active(judging.brief))}</div>
+ ${press('judge:brief',judging.brief?'全部展開':'精簡心得','compactNotes',active(judging.brief))}
+ <span class="readStatus">已開啟 <b class="openCount">${opened}</b> / ${total} 首　·　MVP ${judging.picks.length} / 2</span></div>
  <div class="reviewList">${rows.map(t=>ballotRow(i,t)).join('')||`<div class="emptyTracks"><p>${empty}</p>${press('judge:filter:0','看全部作品')}</div>`}</div></div>`
 }
 
@@ -234,49 +295,47 @@ function updateReview(){
  }
  sizeSites();
 }
-function openSample(i,n){
- if(!tracks[n])return;
- const {name,song,artist,note}=tracks[n];
+function linkFallback(n){
  const box=$('workview');
- box.innerHTML=`<div class="workHeading"><b>示例作品頁</b>${press('sampleClose','回到評審')}</div>
- <div class="workPage">${img(i,'item-'+n%3,'','sampleCover')}
- <p>${name} 翻唱　·　${artist} 原唱</p><h2 id="workName">${song}</h2>
- <div class="sampleNote"><b>練唱心得</b><p>${note}</p></div>
- <p class="demoOnly">這是連結示範，未放入社員錄音。</p>
- <div class="shareSample"><input readonly aria-label="示例作品網址">${press('judge:copy:'+n,reviewGlyph('copy')+'複製連結')}</div></div>`;
- box.querySelector('input').value=workUrl(i,n);
- box.dataset.source=String(i);
- box.dataset.track=String(n);
- tracks[n].seen=true;
- if(!box.open)box.showModal()
+ box.innerHTML=`<div class="workHeading"><b id="workName">複製作品連結</b>${press('linkClose','回到評審')}</div>
+ <div class="workPage"><p>${formatText(tracks[n].name)} · ${formatText(tracks[n].song)}</p>
+ <div class="shareSample"><input readonly aria-label="作品網址"></div>
+ <p class="demoOnly">已選取網址，可直接複製。</p></div>`;
+ const input=box.querySelector('input');input.value=tracks[n].link;
+ if(!box.open)box.showModal();
+ input.focus();input.select()
 }
-function returnFromWork(){
- const box=$('workview');
- if(!isWeb()||S.site!==4)return;
- const i=Number(box.dataset.source),n=Number(box.dataset.track);
- updateReview();
- document.querySelector(`[data-theme="${i}"] a[data-work="${n}"]`)?.focus({preventScroll:true});
- if(location.hash.startsWith('#sample-')){try{history.replaceState(null,'','#review')}catch{}}
-}
-async function copyWork(i,n,button){
- const text=workUrl(i,n);
+async function copyWork(n){
  try{
- await navigator.clipboard.writeText(text);
- if(button.closest('#workview')){button.textContent='已複製';return}
- flash('已複製 '+tracks[n].name+' 的示例作品連結')
- }catch{
- if(!$('workview').open)openSample(i,n);
- const input=$('workview').querySelector('input');
- input.focus();input.select();
- $('workview').querySelector('.demoOnly').textContent='已選取網址，可直接複製。'
- }
+ await navigator.clipboard.writeText(tracks[n].link);
+ flash('已複製 '+tracks[n].name+' 的作品連結')
+ }catch{linkFallback(n)}
+}
+function markOpened(e){
+ const link=e.target.closest('a[data-work]');
+ if(!link||e.defaultPrevented||(e.type==='auxclick'&&e.button!==1))return;
+ const n=Number(link.dataset.work);
+ if(!tracks[n]||tracks[n].seen)return;
+ tracks[n].seen=true;
+ S.theme=Number(link.closest('[data-theme]').dataset.theme);
+ // Let the browser open the original URL before changing any of the list.
+ setTimeout(()=>{
+ if(!isWeb()||S.site!==4)return;
+ if(judging.filter===1){updateReview();return}
+ document.querySelectorAll(`.trackRow[data-track="${n}"] .workLinks`).forEach(row=>{
+ if(!row.querySelector('.openedMark'))row.insertAdjacentHTML('beforeend','<span class="openedMark">已開啟</span>')
+ });
+ document.querySelectorAll('.openCount').forEach(node=>node.textContent=String(tracks.filter(t=>t.seen).length));
+ sizeSites()
+ },0)
 }
 function judgingAction(action,n,button,side,keyboard){
+ if(action==='retry'){weekFeed.phase='idle';updateReview();requestWeek();return}
  const t=tracks[n],owner=button.closest('[data-theme]'),row=button.closest('.trackRow');
  const before=row?.getBoundingClientRect().top;
  const old=button.dataset.do;
  if(action==='copy'){
- copyWork(Number(button.closest('#workview')?.dataset.source??side),n,button);return
+ copyWork(n);return
  }
  if(action==='filter')judging.filter=n;
  if(action==='brief'){judging.brief=!judging.brief;judging.expanded.clear()}
@@ -301,26 +360,17 @@ function judgingAction(action,n,button,side,keyboard){
  }
  if(keyboard)target?.focus({preventScroll:true})
 }
-$('workview').addEventListener('close',returnFromWork);
-document.addEventListener('click',e=>{
- const link=e.target.closest('a[data-work]');
- if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- const side=Number(link.closest('[data-theme]').dataset.theme);
- S.theme=side;openSample(side,Number(link.dataset.work))
-});
+document.addEventListener('click',markOpened);
+document.addEventListener('auxclick',markOpened);
 window.addEventListener('hashchange',()=>{
  if($('workview').open)$('workview').close();
  initialRoute()
 });
 function initialRoute(){
- const match=location.hash.match(/^#sample-(garden|forest)-([1-6])$/);
- if(match||location.hash==='#review'||location.hash==='#site'){
+ if(['#review','#site'].includes(location.hash)||location.hash.startsWith('#sample-')){
  S.view=3;S.site=location.hash==='#site'?0:4;
- if(match)S.theme=match[1]==='forest'?1:0;
  }
- render();
- if(match)openSample(S.theme,Number(match[2])-1)
+ render()
 }
 
 function list(i,focus=1){
@@ -403,7 +453,9 @@ function render(){
  $('showcase').classList.toggle('singleSite',isWeb()&&S.device>=2);
  $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
  $('tip').textContent=isWeb()&&S.site===4?'評審試用只留在這個頁面，重新整理就會清除。':hints[S.view];
+ $('chooser').classList.toggle('reading',isWeb()&&S.site===4);
  observeSites();
+ if(isWeb()&&S.site===4)requestWeek();
  if(S.view===0)showRecent();
  document.querySelectorAll('.find input').forEach(q=>q.value=S.search);
 }
@@ -448,7 +500,7 @@ function apply(command,button,keyboard){
  const title=button.querySelector('img')?.alt||pages[S.page]+'選單';
  $('caption').textContent=themes[n].name+'　'+title;$('full').src=pic(n,b);$('full').alt=title;$('imageview').showModal();return
  }
- if(type==='sampleClose'){$('workview').close();return}
+ if(type==='linkClose'){$('workview').close();return}
  if(type==='judge'){judgingAction(a,Number(b),button,side,keyboard);return}
  if(isWeb()&&['theme','device','fit'].includes(type)){
  const top=document.querySelector('.sticky').getBoundingClientRect().bottom;
