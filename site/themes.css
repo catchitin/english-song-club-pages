@@ -567,7 +567,7 @@ html[data-club=forest] .nav a.cur {background:#ffce52; box-shadow:inset 0 -3px #
 }
 [data-club=forest][data-club-view=home] #sub::after {transform:scaleX(-1)}
 [data-club=forest] .club-cover {border:2px solid #9e5323;box-shadow:0 4px #7e4223}
-[data-club=forest] .club-jump {border:2px solid #914122; background:#ff9662;color:#461e18;box-shadow:0 3px #924121}
+[data-club=forest] a.club-jump {border:2px solid #914122; background:#ff9662;color:#461e18;box-shadow:0 3px #924121}
 [data-club=forest] .club-jump:last-child {border-color:#305b2c;background:var(--leaf);color:#153f2b;box-shadow:0 3px #305b2c}
 [data-club=forest] .club-jump::before {box-shadow:0 0 0 2px #fff2ca}
 [data-club=forest] .club-jump:hover,[data-club=forest] .club-cover:hover {border-color:var(--wood);box-shadow:0 4px #7b3a21;filter:saturate(1.2)}
@@ -579,17 +579,18 @@ html[data-club=forest] .nav a.cur {background:#ffce52; box-shadow:inset 0 -3px #
 [data-club=forest] .club-section h2::before {color:#ffae62}
 [data-club=forest] .club-track+.club-track {border-color:#418158}
 [data-club=forest] .club-track::before {border-color:#ffcc77}
-html[data-club=forest] .club-track a.club-record {color:#fff9e7}
-html[data-club=forest] .club-track a.club-artist {color:#ffdb7e}
-[data-club=forest] .club-date {color:#c4e5bf}
+/* Shared link, visited-link and plain-text rules all read the row's palette. */
+[data-club=forest] .club-track {--ink:#fffef6; --brand:#ffe683; --muted:#d4f6df}
 [data-club=forest] .club-all,[data-club=forest] a.club-all:visited {background:var(--butter);color:#4e260e}
 [data-club=forest] .club-all:hover {background:#ffb174}
 [data-club=forest] .club-play {background:#ffbb70;color:#5b2616}
-[data-club=forest] .club-track:has(.club-record:is(:hover,:focus-visible)) .club-play {background:#fb6938;color:#fff9d6}
+[data-club=forest] .club-track:has(.club-record:is(:hover,:focus-visible)) .club-play {background:#ffde86;color:#532714}
 [data-club=forest] .club-recent :is(a,button):focus-visible {outline-color:#ffe596}
+[data-club=forest] .club-track a.club-record:focus-visible::after {outline-color:var(--butter)}
 [data-club=forest] .stat.club-week {background:#fff2c7; border-color:#b05c25}
 [data-club=forest] .stat.club-stats {background:#8a3540;border-color:#653022;box-shadow:0 3px #5e2327;color:#fff9df}
 [data-club=forest] .stat.club-stats .c {color:#ffe18c}
+[data-club=forest][data-club-view=top] .thm:nth-child(2)>.cnt:first-child {color:#445163!important}
 [data-club=forest] .club-members {background:#fff5d9}
 [data-club=forest] .club-members>div>div:nth-child(2) {background:#f5dbb0!important}
 [data-club=forest] .club-members>div>div:nth-child(2)>div {background:var(--moss)!important}
