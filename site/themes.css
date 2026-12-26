@@ -86,8 +86,6 @@ html.club-art {color-scheme:light; background:var(--canvas)}
 .club-art .nav a:focus-visible {outline:3px solid var(--butter); outline-offset:-2px}
 .club-art .nav a:hover {background:#fff3}
 .club-art .nav a.cur {background:var(--butter); color:#402511}
-html[data-club=forest] .nav {box-shadow:0 4px #d49049}
-html[data-club=forest] .nav a.cur {border-radius:9px; box-shadow:inset 0 -3px #f3a64b}
 .club-art #ttl {display:flex; align-items:center; gap:10px; color:var(--ink); text-shadow:none; margin:0; font:800 25px/1.35 var(--tc); letter-spacing:.025em}
 .club-art #ttl::before {content:""; width:42px; height:42px; border-radius:12px; background:var(--album-b) center/cover; flex:none}
 .club-art:is([data-club-view=rules],[data-club-view=themes],[data-club-view=more],[data-club-view=leave]) #ttl::before {background-image:var(--album-a)}
@@ -509,3 +507,185 @@ html[data-club=garden] {
 .club-art .club-face.membtn::before {margin-right:6px}
 .club-art .club-artist:visited {color:var(--brand)}
 .club-art .player a.club-artist:visited {color:inherit}
+
+/* Forest concert. Both edges use the same artboard with different scenes.
+   Clip only the unpainted gutter. Vertical space never dictates the shape of the art. */
+html[data-club=forest] {
+  --grove:#17563e; --moss:#32734a; --wood:#64341e; --berry:#8b3743;
+  --poppy:#b13c1a; --peach:#ffb273; --leaf:#bfe398; --peony:#ffc1ac;
+  --garland:url(forest-festoon.svg?v=concert1); --sprig:url(forest-songbird.svg?v=concert1);
+}
+[data-club=forest] body {
+  min-height:100vh;
+  background:radial-gradient(ellipse 62% 440px at 50% 0,#fff6d8,transparent 93%),
+    linear-gradient(#ffbe63,#ffdc92 270px,#ffe6b4 590px,#ffdb9c 1050px);
+  --leave-now-bg:#b9e3a4; --leave-now-cell:#e1f1c9; --leave-now-bd:#7bb264;
+  --leave-future-bg:#ffae87; --leave-future-cell:#ffe0c3; --leave-future-bd:#e18b60;
+}
+@media(min-width:1090px) {
+  [data-club=forest] .wrap {width:85vw; max-width:1120px; padding-inline:18px}
+  [data-club=forest] body::before,[data-club=forest] body::after {
+    content:""; display:block; position:fixed; inset:0 auto 40px 0; pointer-events:none; z-index:0;
+    width:min(33vh, max(7.8vw, 50vw - 542px)); height:auto; transform:none; opacity:1; animation:none;
+    background:url(forest-stage.svg?v=concert1) left bottom/200% auto no-repeat,
+      url(forest-boughs.svg?v=concert1) left top/200% auto no-repeat;
+  }
+  [data-club=forest] body::after {left:auto;right:0;background-position:right bottom,right top}
+  [data-club=forest] body:is(.appr,.view-leave)::before,[data-club=forest] body:is(.appr,.view-leave)::after,
+  [data-club=forest] body:not(:has(.player))::before,[data-club=forest] body:not(:has(.player))::after {bottom:0}
+}
+[data-club=forest] .club-brand::before {box-shadow:0 0 0 2px #fff6d5,0 0 0 4px #8c542e,0 5px #9d531c}
+[data-club=forest] .club-brand {gap:15px;padding-left:5px}
+[data-club=forest] .club-wordmark {color:#532818}
+[data-club=forest] .club-wordmark small {color:#913619}
+[data-club=forest] .club-picker .club-trigger {background:#fff2c4; border:2px solid #81411e; box-shadow:0 3px #a25120}
+[data-club=forest] .club-trigger .club-swatch {background:linear-gradient(135deg,#26764b 0 50%,#ffca48 51% 72%,#f76539 73%)}
+[data-club=forest] .club-option[aria-pressed=true] {background:#ffde8a}
+[data-club=forest] .osbar::after {
+  content:"";pointer-events:none;position:absolute;left:244px;right:228px;top:0;height:90%;
+  background:var(--garland) center top / contain no-repeat;
+}
+[data-club=forest] .nav {
+  background:radial-gradient(circle at 9px 50%,#ffd078 0 2px,#462014 2.5px 4px,transparent 4.5px),
+    radial-gradient(circle at calc(100% - 9px) 50%,#ffd078 0 2px,#462014 2.5px 4px,transparent 4.5px),
+    linear-gradient(#8c4927,#73391f);
+  border:2px solid #562919; padding-inline:18px; box-shadow:inset 0 2px #b56738,0 4px #542513;
+}
+html[data-club=forest] .nav a.cur {background:#ffce52; box-shadow:inset 0 -3px #e99134,0 2px #572b18; color:#492110}
+[data-club=forest] .nav a:hover:not(.cur) {background:#603019}
+[data-club=forest] #ttl::after {content:"";margin-left:auto;flex:0 1 134px;aspect-ratio:212/86;background:var(--sprig) right center/contain no-repeat}
+[data-club=forest] #ttl::before {border:2px solid #fff5c9;box-shadow:0 0 0 1px #b36631; border-radius:50%}
+[data-club=forest] #sub,[data-club=forest] .count {color:#60321e}
+[data-club=forest][data-club-view=home] #sub {
+  display:flex; justify-content:center; align-items:center; margin:-5px auto 18px; gap:14px;
+}
+[data-club=forest][data-club-view=home] #sub .count {margin:0; font-weight:700; color:#60341c}
+[data-club=forest][data-club-view=home] #sub::before,[data-club=forest][data-club-view=home] #sub::after {
+  content:""; width:52px; height:8px;
+  background:radial-gradient(circle closest-side at 50% 50%,#d45125 84%,transparent) right center / 9px 9px no-repeat,
+    linear-gradient(#b9642b,#b9642b) left center / calc(100% - 11px) 2px no-repeat;
+}
+[data-club=forest][data-club-view=home] #sub::after {transform:scaleX(-1)}
+[data-club=forest] .club-cover {border:2px solid #9e5323;box-shadow:0 4px #7e4223}
+[data-club=forest] .club-jump {border:2px solid #914122; background:#ff9662;color:#461e18;box-shadow:0 3px #924121}
+[data-club=forest] .club-jump:last-child {border-color:#305b2c;background:var(--leaf);color:#153f2b;box-shadow:0 3px #305b2c}
+[data-club=forest] .club-jump::before {box-shadow:0 0 0 2px #fff2ca}
+[data-club=forest] .club-jump:hover,[data-club=forest] .club-cover:hover {border-color:var(--wood);box-shadow:0 4px #7b3a21;filter:saturate(1.2)}
+[data-club=forest] .club-recent {
+  background:var(--grove); color:#fff5d2; border:2px solid #123f2c; box-shadow:0 4px #133e28;
+}
+[data-club=forest] .club-section {border-color:#68a061}
+[data-club=forest] .club-section h2 {color:#fff3cc}
+[data-club=forest] .club-section h2::before {color:#ffae62}
+[data-club=forest] .club-track+.club-track {border-color:#418158}
+[data-club=forest] .club-track::before {border-color:#ffcc77}
+html[data-club=forest] .club-track a.club-record {color:#fff9e7}
+html[data-club=forest] .club-track a.club-artist {color:#ffdb7e}
+[data-club=forest] .club-date {color:#c4e5bf}
+[data-club=forest] .club-all,[data-club=forest] a.club-all:visited {background:var(--butter);color:#4e260e}
+[data-club=forest] .club-all:hover {background:#ffb174}
+[data-club=forest] .club-play {background:#ffbb70;color:#5b2616}
+[data-club=forest] .club-track:has(.club-record:is(:hover,:focus-visible)) .club-play {background:#fb6938;color:#fff9d6}
+[data-club=forest] .club-recent :is(a,button):focus-visible {outline-color:#ffe596}
+[data-club=forest] .stat.club-week {background:#fff2c7; border-color:#b05c25}
+[data-club=forest] .stat.club-stats {background:#8a3540;border-color:#653022;box-shadow:0 3px #5e2327;color:#fff9df}
+[data-club=forest] .stat.club-stats .c {color:#ffe18c}
+[data-club=forest] .club-members {background:#fff5d9}
+[data-club=forest] .club-members>div>div:nth-child(2) {background:#f5dbb0!important}
+[data-club=forest] .club-members>div>div:nth-child(2)>div {background:var(--moss)!important}
+[data-club=forest] .club-members>div:nth-child(even)>div:nth-child(2)>div {background:#e56834!important}
+[data-club=forest] .club-members>div:nth-child(3n)>div:nth-child(2)>div {background:#b14146!important}
+
+/* The controls have a different surface from the paper the members write on. */
+[data-club=forest]:is([data-club-view=songs],[data-club-view=themes],[data-club-view=hall]) #ctl:not(:empty) {
+  background:var(--grove);color:#fff2ce;border-radius:18px; padding:14px 18px 17px;
+  border:2px solid #1a472f;box-shadow:0 4px #123f2c;
+}
+[data-club=forest]:is([data-club-view=songs],[data-club-view=themes],[data-club-view=hall]) #ctl .flabel {color:#ffdb82}
+[data-club=forest] #ctl>.flabel:first-child {margin-top:0}
+[data-club=forest] #ctl>.stat {color:var(--ink)}
+[data-club=forest] #ctl>.stat:last-child {margin:14px 0 0}
+[data-club=forest] #ctl :is(.chip,select,input,.clr) {border-color:#b56936}
+[data-club=forest] #ctl .chip.on {color:#412310;background:#ffce59;border-color:#ffb93e}
+[data-club=forest] #ctl :is(.chip,select,#q,.clr):focus-visible {outline-color:var(--peach)}
+[data-club=forest] .wktab {border:2px solid #8f471d;background:var(--paper)}
+[data-club=forest] .wktab:is(.last,.live).on {background:var(--grove); border-color:#175335; color:#fff1c2}
+[data-club=forest] .wktab:is(.last,.live).on .wt1 {color:#ffdb74}
+[data-club=forest] .wktab:is(.last,.live).on .wt2 {color:#fff2ce}
+[data-club=forest] .stat.wkhead,[data-club=forest] .stat.wkhead.live {
+  background:#7c333d;border-color:#6f2632;color:#fff6d7;box-shadow:0 3px #622030;
+  --tx3:#ffe1c9;--ac:#ffd896;
+}
+[data-club=forest] .stat.wkhead .wkbig {color:#ffce66}
+[data-club=forest] .wkhead .c {color:#fff5db}
+[data-club=forest] .wkhead a {color:#ffe79a}
+[data-club=forest] .flabel {color:#6d2c1d}
+[data-club=forest] .card {border-color:#c67935}
+[data-club=forest] .card .st.st-done {color:#256634}
+[data-club=forest] .card a.plink {border-radius:26px; background:var(--poppy);box-shadow:0 2px #7b2918}
+[data-club=forest] .card a.plink .pbtn {background:#ffd15b;color:#64280a}
+[data-club=forest] .card a.plink:hover {background:#792c1a}
+[data-club=forest] .card .note {background:#d9efc6; color:#294026}
+[data-club=forest] .note .nlbl {color:#225b38}
+[data-club=forest] .card .note.refl {background:#ffdfb6; color:#462519}
+[data-club=forest] .card .note.refl .nlbl {color:#90301e}
+[data-club=forest] .card .note.refl.none {background:#f8e9c9;color:#765033}
+[data-club=forest] .card.rv .rvname a {color:var(--grove)}
+[data-club=forest] .card.rv .no {background:#ffb65e;color:#4a240d}
+[data-club=forest] .card.rv-regular {border-color:var(--moss)}
+[data-club=forest] .card.rv-activity {border-color:#d55428}
+[data-club=forest] .mvpwtx {background:#ffebc8;border-radius:12px;padding:12px}
+[data-club=forest] .mvpwtx a.club-week-link {background:var(--berry);color:#fff4ce}
+[data-club=forest] .chip.membtn {background:#e0f2c8;color:#245332;border-color:#8ab960}
+[data-club=forest] .chip.membtn[data-face="1"] {background:#ffdac3;color:#742f23;border-color:#e88e69}
+[data-club=forest] .chip.membtn[data-face="2"] {background:#ffe897;color:#643612;border-color:#edac4f}
+[data-club=forest] .chip.membtn:hover {border-color:var(--wood);text-decoration:underline}
+[data-club=forest] #list>table th {background:var(--grove);color:#fff0bd}
+[data-club=forest] #list>table tr:nth-child(odd):not(:first-child) td {background:#fff1d0}
+[data-club=forest] .leave-ledger th:not(.leave-col-now,.leave-col-future) {background:var(--grove);color:#fff0bd}
+[data-club=forest] .stat.club-ballot {background:#d4edb7;border-color:#528845;box-shadow:0 3px #568045}
+[data-club=forest] .club-try {background:var(--grove);color:#fffbda}
+[data-club=forest] .player {background:#552e20; border-top:3px solid #a65624}
+[data-club=forest] .player .pic {border-radius:50%;box-shadow:0 0 0 2px #ffc772}
+[data-club=forest] .player a.plink {border-radius:28px}
+[data-club=forest] .player .psh {background:#824123;border-color:#e9a057}
+@media(min-width:720px) and (max-width:1280px) {
+  [data-club=forest][data-club-view=songs] #ctl .ctlrow {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto auto minmax(110px,1fr); gap:8px
+  }
+  [data-club=forest][data-club-view=songs] #ctl #q {grid-column:1/-2; min-width:0; width:100%}
+}
+@media(max-width:1089px) {
+  [data-club=forest] body {
+    background:linear-gradient(164deg,#ffcf7c 0,#ffe6ad 360px,#ffd38f 85vh);
+  }
+  [data-club=forest] body::before,[data-club=forest] body::after {
+    content:""; display:block; position:absolute; pointer-events:none; inset:0 auto auto 0;
+    height:80px; width:min(50%,204px); z-index:0; opacity:1; animation:none; transform:none;
+    background:url(forest-crown.svg?v=concert1) left top / 200% auto no-repeat;
+  }
+  [data-club=forest] body::after {left:auto;right:0;background-position:right top}
+  [data-club=forest] .osbar {padding-top:30px}
+  [data-club=forest] .osbar::after {left:226px;right:216px;top:10px;background-position:center 12%}
+}
+@media(max-width:719px) {
+  [data-club=forest] .osbar {padding-block:26px 48px}
+  [data-club=forest] .osbar::after {left:0;right:0;top:auto;bottom:1px;height:42px;background-position:center}
+  [data-club=forest] .club-brand {gap:10px}
+  [data-club=forest][data-club-view=home] #sub {gap:10px;margin:-2px 0 12px}
+  [data-club=forest][data-club-view=home] #sub::before,[data-club=forest][data-club-view=home] #sub::after {width:30px}
+  [data-club=forest] .nav {padding:4px;background:linear-gradient(#8c4927,#73391f)}
+  [data-club=forest] #ttl::after {flex-basis:104px}
+  [data-club=forest]:is([data-club-view=songs],[data-club-view=themes],[data-club-view=hall]) #ctl:not(:empty) {padding:11px 10px 13px}
+  [data-club=forest] .club-section h2::before {font-size:22px}
+  [data-club=forest] .wktab {padding:10px 13px}
+  [data-club=forest] .club-trigger {border-radius:20px}
+  [data-club=forest][data-club-view=board] #list>table tr:first-child {background:var(--grove)}
+  [data-club=forest] #list>table tr:nth-child(odd):not(:first-child) {background:#fff1d0}
+  [data-club=forest] .leave-ledger th {word-break:keep-all}
+}
+@media(max-width:374px) {
+  [data-club=forest] .club-brand {gap:7px}
+  [data-club=forest] #ttl::after {flex-basis:84px}
+  [data-club=forest] .club-jump {gap:4px}
+}

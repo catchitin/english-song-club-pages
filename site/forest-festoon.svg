@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="110" viewBox="0 0 720 110">
+  <defs>
+    <g id="flag">
+      <path d="M-23 0 H23 V43L0 33 -23 43Z" fill="currentColor" stroke="#7f371f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M-19 6H19" fill="none" stroke="#fff7c4" stroke-width="3"/>
+    </g>
+    <g id="star"><path d="M0-13Q1-1 9 0Q1 2 0 13Q-2 1-10 0Q-2-1 0-13" fill="currentColor"/></g>
+    <g id="light">
+      <path stroke="#63331b" stroke-width="5" stroke-linecap="round" d="M0 0v9"/>
+      <ellipse fill="#fff4a7" opacity=".8" cy="19" rx="15" ry="16"/>
+      <circle fill="currentColor" cy="18" r="10" stroke="#713620" stroke-width="2.4"/>
+      <circle fill="#fffce8" cx="-3" cy="15" r="3.5"/>
+    </g>
+    <g id="leaves">
+      <path fill="#40823a" d="M0 0Q19 5 52-29Q13-34 0 0M1 0Q38 1 49 30Q12 30 1 0"/>
+      <path fill="#9ebd34" d="M0 0Q-24 30-17 45Q10 35 0 0"/>
+    </g>
+  </defs>
+  <path fill="none" stroke="#6d3a23" stroke-width="3.5" d="M18 27Q186 106 359 10Q532 106 702 27"/>
+  <use xlink:href="#flag" color="#ff7140" transform="translate(74 49) rotate(16)"/>
+  <use xlink:href="#light" x="117" y="58" color="#ffbe35"/>
+  <use xlink:href="#flag" color="#73be8d" transform="translate(161 61) rotate(1)"/>
+  <use xlink:href="#light" x="206" y="59" color="#ff8358"/>
+  <use xlink:href="#flag" color="#ffbc38" transform="translate(249 53) rotate(-13)"/>
+  <use xlink:href="#light" x="293" y="41" color="#fff6cc"/>
+  <use xlink:href="#flag" color="#f66f63" transform="translate(335 22) rotate(-26) scale(.75)"/>
+  <use xlink:href="#flag" color="#ffba3f" transform="translate(385 23) rotate(26) scale(.75)"/>
+  <use xlink:href="#light" x="426" y="41" color="#fc7540"/>
+  <use xlink:href="#flag" color="#6ac08d" transform="translate(470 53) rotate(13)"/>
+  <use xlink:href="#light" x="514" y="60" color="#ffcd48"/>
+  <use xlink:href="#flag" color="#ff825e" transform="translate(558 61) rotate(-1)"/>
+  <use xlink:href="#light" x="602" y="58" color="#fff5a1"/>
+  <use xlink:href="#flag" color="#ffce54" transform="translate(646 49) rotate(-16)"/>
+  <use xlink:href="#star" x="112" y="26" color="#f97533"/>
+  <use xlink:href="#star" x="227" y="31" color="#efad28"/>
+  <use xlink:href="#star" x="603" y="27" color="#f07134"/>
+  <use xlink:href="#leaves" transform="translate(28 30) rotate(2) scale(.85)"/>
+  <use xlink:href="#leaves" transform="translate(692 29) rotate(-12) scale(-.83 .83)"/>
+  <path fill="#2c704a" d="M356 82V56L380 51V75C380 85 362 87 364 77Q365 72 375 73V61L361 64V83C361 94 343 95 345 86Q346 80 356 82"/>
+</svg>

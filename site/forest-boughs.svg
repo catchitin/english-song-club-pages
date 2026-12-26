@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="2800" viewBox="0 0 600 2800">
+  <defs>
+    <g id="sprig">
+      <path fill="currentColor" d="M0 0Q10-47 76-51Q67-14 0 0M-1 0Q-37-42-7-92Q26-57-1 0M0 0Q-48 12-79-33Q-20-38 0 0"/>
+      <path d="M-49-23L0 0L49-37M0 0L-6-58" fill="none" stroke="#255b3c" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="acorn">
+      <path d="M-19 0Q-28 24 0 36Q22 25 18 0" fill="#ffac4f" stroke="#633820" stroke-width="4"/>
+      <path d="M-13 5Q-16 14-8 22" stroke="#ffea9e" stroke-linecap="round" stroke-width="5" fill="none"/>
+      <path d="M-1-12Q-5-23 4-27" fill="none" stroke="#603314" stroke-width="5" stroke-linecap="round"/>
+      <path fill="#914627" stroke="#633820" stroke-width="4" d="M-22 2C-27-24 25-25 22 2Q0 10-22 2Z"/>
+    </g>
+    <g id="note" fill="currentColor">
+      <path d="M-4 3V-37Q-4-43 2-41Q5-27 20-25Q25-11 5-15V7C6 25-25 26-23 11Q-21 1-4 3"/>
+    </g>
+    <g id="bulb">
+      <path stroke="#42291c" stroke-width="6" stroke-linecap="round" d="M0 0v13"/>
+      <circle cy="23" r="21" fill="#fff0a6" opacity=".23"/>
+      <circle cy="23" r="12" fill="currentColor" stroke="#713913" stroke-width="3"/>
+      <ellipse cx="-4" cy="19" rx="3.7" ry="5" fill="#fffbe3"/>
+    </g>
+    <g id="glint" fill="currentColor"><path d="M0-19Q2-2 15 0Q2 2 0 19Q-2 2-15 0Q-2-2 0-19"/></g>
+    <g id="bird">
+      <path fill="#834329" d="M-38 14Q-47 11-67-13L-32-10Z"/>
+      <path fill="#ed6040" stroke="#6d3820" stroke-width="4" d="M-54-5Q-28 3-21-21C-7-58 37-46 36-12Q38 28 1 31Q-31 34-54-5Z"/>
+      <path fill="#fff3c4" d="M-15 21Q-4-9 32-12Q35 18 9 27Q-4 30-15 21"/>
+      <path fill="#ffac30" stroke="#6d3820" stroke-width="3" d="M32-25L49-20L35-12Z"/>
+      <circle cx="17" cy="-24" r="4" fill="#481d21"/>
+      <path fill="#ac3529" d="M-38-2Q-7-20-6 1Q-13 17-38-2"/>
+      <path stroke="#572e1d" stroke-width="4" stroke-linecap="round" d="M-6 31l1 6M8 30l4 6"/>
+    </g>
+    <g id="nest">
+      <path fill="#174d35" d="M-15 0L64-42Q62 15-15 0"/>
+      <path fill="#398741" d="M0 0Q-16-35-67-35Q-55 2 0 0"/>
+      <path fill="#8aba39" d="M0 0Q-25-22-7-69Q20-41 0 0"/>
+    </g>
+  </defs>
+  <path fill="#8d4625" d="M0 350Q94 484 38 787T0 1880ZM600 274Q520 391 555 648T600 1777Z"/>
+  <path fill="#ab5731" d="M0 463Q55 547 0 883ZM600 446Q548 721 600 1092Z"/>
+  <path fill="#9bc442" d="M0 687Q64 545 114 559Q118 618 0 687M600 654Q465 614 465 515Q543 521 600 654"/>
+  <use xlink:href="#nest" transform="translate(20 707) rotate(42) scale(1.35)"/>
+  <use xlink:href="#nest" transform="translate(582 665) rotate(-36) scale(1.27)"/>
+  <use xlink:href="#note" color="#d66c28" transform="translate(140 652) rotate(12) scale(1.14)"/>
+  <use xlink:href="#glint" color="#ffb63d" x="467" y="724"/>
+  <use xlink:href="#sprig" color="#79b642" transform="translate(15 1000) rotate(76) scale(1.42)"/>
+  <use xlink:href="#sprig" color="#50993a" transform="translate(584 912) rotate(-64) scale(1.43)"/>
+  <!-- Off-centre trunks. They taper out so that growing the window never stretches the crowns. -->
+  <path fill="#854022" d="M0 0H198Q68 155 59 277Q132 297 208 233Q180 312 64 316Q89 529 0 792Z"/>
+  <path fill="#af592b" d="M0 32L93 83Q1 226 37 374Q56 480 0 596V495Q23 410 0 364Z"/>
+  <path fill="#71351d" d="M23 247Q29 363 32 390Q63 444 43 578Q54 453 17 403Z"/>
+  <path fill="#d97c3c" d="M69 127Q22 177 19 270Q37 193 69 127M38 292Q134 304 171 270Q143 304 38 307"/>
+  <path fill="#71351d" d="M600 0H433Q439 114 539 204L531 348Q465 385 394 321Q425 404 533 404Q531 582 600 777Z"/>
+  <path fill="#a7572c" d="M600 0L479 53Q590 191 560 294Q529 432 600 649V483Q562 384 600 211Z"/>
+  <path fill="none" stroke="#d38243" stroke-linecap="round" stroke-width="8" d="M583 219Q563 318 567 337M571 387Q586 458 590 461M519 371Q473 390 435 353"/>
+  <path fill="#562a1d" d="M560 358Q547 475 592 565Q566 472 560 358"/>
+  <!-- Wide foliage silhouettes in three sunlit planes. -->
+  <path fill="#195638" d="M0 0H275C283 53 226 75 194 64C212 110 177 137 144 138Q152 190 71 170Q49 223 0 234Z"/>
+  <path fill="#37863f" d="M0 0H267Q250 55 162 56Q184 114 99 100Q84 158 43 147Q36 185 0 193Z"/>
+  <path fill="#80b939" d="M0 0H220Q195 41 113 25Q76 84 27 74Q21 118 0 116Z"/>
+  <path fill="#b2d745" d="M0 0H134Q88 27 62 16Q52 53 0 40Z"/>
+  <path fill="#165338" d="M600 0H320Q319 73 412 87Q393 139 455 152Q435 213 511 197Q512 267 600 280Z"/>
+  <path fill="#44883a" d="M600 0H322Q348 65 447 67Q426 118 501 138Q459 188 545 155Q538 231 600 226Z"/>
+  <path fill="#8ac239" d="M600 0H388Q422 45 499 37Q488 98 554 96Q543 152 600 162Z"/>
+  <path fill="#bddc51" d="M600 0H500Q527 46 561 36Q553 75 600 91Z"/>
+  <g fill="none" stroke="#683319" stroke-linecap="round" stroke-width="4">
+    <path d="M-8 112Q148 179 267 5M345 11Q419 140 611 126"/>
+    <path d="M65 313Q71 396 112 407M123 88Q138 138 121 159"/>
+  </g>
+  <use xlink:href="#bulb" x="18" y="121" color="#ff8c48"/>
+  <use xlink:href="#bulb" x="75" y="129" color="#fffcb2"/>
+  <use xlink:href="#bulb" x="139" y="112" color="#ff6849"/>
+  <use xlink:href="#bulb" x="195" y="81" color="#ffc442"/>
+  <use xlink:href="#bulb" x="243" y="35" color="#fff7ba"/>
+  <use xlink:href="#bulb" x="368" y="43" color="#ff9147"/>
+  <use xlink:href="#bulb" x="423" y="82" color="#fff9b2"/>
+  <use xlink:href="#bulb" x="488" y="113" color="#ff7051"/>
+  <use xlink:href="#bulb" x="578" y="126" color="#ffe68c"/>
+  <use xlink:href="#sprig" color="#9bc840" transform="translate(83 86) rotate(-136) scale(.68)"/>
+  <use xlink:href="#sprig" color="#7cb236" transform="translate(504 123) rotate(144) scale(.75)"/>
+  <use xlink:href="#sprig" color="#85b934" transform="translate(160 271) rotate(22) scale(.6)"/>
+  <use xlink:href="#acorn" transform="translate(122 171) rotate(15) scale(.82)"/>
+  <use xlink:href="#acorn" transform="translate(88 385) rotate(-26) scale(.89)"/>
+  <use xlink:href="#acorn" transform="translate(120 409) rotate(-55) scale(.69)"/>
+  <use xlink:href="#nest" transform="translate(476 363) rotate(18) scale(.78)"/>
+  <use xlink:href="#nest" transform="translate(537 478) rotate(-28) scale(.87)"/>
+  <use xlink:href="#bird" transform="translate(108 247)"/>
+  <use xlink:href="#note" color="#bd422b" transform="translate(179 193) rotate(14) scale(.8)"/>
+  <use xlink:href="#note" color="#257757" transform="translate(219 145) rotate(12) scale(.58)"/>
+  <use xlink:href="#glint" color="#ff983f" x="174" y="389"/>
+  <use xlink:href="#glint" color="#f57142" x="410" y="172"/>
+  <use xlink:href="#glint" color="#ffb437" transform="translate(232 328) scale(.63)"/>
+  <!-- A tiny hanging birdhouse in the opposite tree. -->
+  <path fill="none" stroke="#5f331c" stroke-width="4" d="M458 122L462 221"/>
+  <g transform="translate(459 256) rotate(-7)" stroke="#6b371e" stroke-width="5" stroke-linejoin="round">
+    <path fill="#ffb149" d="M-50-20L0-66L50-20V55H-50Z"/>
+    <path fill="#ff7242" d="M-69-30L-5-81Q0-85 7-80L69-27L56-13 0-57-56-15Z"/>
+    <path fill="#cf5d30" d="M-59 51H59V63H-59Z"/>
+    <circle r="23" fill="#66341c" stroke="#ffdf78"/>
+    <path d="M-7 33H21" stroke-linecap="round"/>
+    <circle cx="-33" cy="33" r="6" fill="#ff7b44" stroke="none"/>
+  </g>
+  <use xlink:href="#note" color="#bf4c2c" transform="translate(453 433) rotate(-18) scale(.86)"/>
+  <use xlink:href="#note" color="#357954" transform="translate(404 473) rotate(-7) scale(.65)"/>
+  <g fill="#fff7d7"><path d="M228 248Q239 230 257 239Q275 222 293 248Z"/><path d="M307 373Q313 353 335 352Q339 330 371 373Z"/></g>
+</svg>

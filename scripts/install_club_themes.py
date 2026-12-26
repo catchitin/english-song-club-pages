@@ -20,7 +20,8 @@ def install(out, source=SITE):
         for name in ("avatar", "profile-1", "item-0", "item-1", "item-2"):
             if not (out / "looks" / "img" / theme / (name + ".webp")).is_file():
                 raise ValueError(f"Missing club artwork: {theme}/{name}")
-    assets = (style, controller, source / "garden.svg")
+    art = ("garden.svg", "forest-boughs.svg", "forest-stage.svg", "forest-festoon.svg", "forest-songbird.svg", "forest-crown.svg")
+    assets = (style, controller, *(source / name for name in art))
     digest = hashlib.sha256(b"\x00".join(p.read_bytes() for p in assets)).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'
             f'<script src="club/themes.js?v={digest}"></script>').encode()
