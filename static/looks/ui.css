@@ -1717,3 +1717,27 @@ body:has(#juryDock:not([hidden])) #noticeBar{bottom:82px}
  .lineChat .taskNav .relayBtn:nth-child(2){flex:.8}
  .lineChat .taskNav .relayBtn.mainAct{flex:1}
 }
+
+/* 手機只有一款可見，兩個造型隨時都能按。 */
+#chooser #mobile{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+#chooser #mobile .themeSwitchHint{grid-column:1 / -1;color:#f1f1f1;font-weight:600;text-align:center;font-size:.88rem;line-height:1.45;letter-spacing:.025em}
+#chooser #mobile .mobileTab{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:51px;border:1.5px solid #adadad;border-radius:13px;color:#fff;background:#323232;padding:6px 4px;font-size:clamp(14px,3.86vw,16px);font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 #090909}
+#chooser #mobile .mobileTab[aria-pressed=true]{color:#141414;background:#fafafa;border-color:#fff}
+#chooser #mobile .mobileTab::after{content:"";display:grid;place-items:center;width:18px;height:18px;flex:none;border:1.5px solid #bfbfbf;border-radius:50%;box-sizing:border-box;margin-left:1px;font:700 13px/1 sans-serif}
+#chooser #mobile .mobileTab[aria-pressed=true]::after{content:"✓";background:#181818;color:#fff;border-color:#181818}
+#chooser #mobile .mobileTab:active{transform:translateY(1px);box-shadow:none}
+#chooser #mobile .mobileTab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#chooser #mobile .mobileTab em{margin:0;font:inherit}
+#chooser #mobile .mobileTab img{width:28px;height:28px;flex:none}
+@media(max-width:368px){#chooser #mobile .mobileTab{gap:3px;min-height:46px}#chooser #mobile .mobileTab img{width:21px;height:21px}}
+@media(min-width:821px){#chooser #mobile .themeSwitchHint{display:none}#chooser #mobile .mobileTab{min-height:45px;padding:5px 9px}}
+@media(hover:hover){#chooser #mobile .mobileTab[aria-pressed=false]:hover{background:#454545;border-color:#fff}}
+
+@media(max-width:820px) and (min-height:501px){
+ .lineChat:not(.activeRelay){height:clamp(calc(67.44cqi + 246px),calc(100svh - 245px),calc(67.44cqi + 440px))}
+ #chooser .lineChat.activeRelay{height:calc(100svh - 163px);min-height:330px}
+}
+@media(max-width:820px) and (min-height:501px) and (max-height:710px){
+ .lineChat:not(.activeRelay){height:clamp(calc(67.44cqi + 232px),calc(100svh - 162px),calc(67.44cqi + 410px))}
+}
+@media(max-height:500px) and (orientation:landscape){#chooser #mobile .themeSwitchHint{display:none}#chooser #mobile .mobileTab{min-height:43px;padding:4px 2px;font-size:14px;gap:3px}}

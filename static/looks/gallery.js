@@ -46,23 +46,23 @@ const actions=(i,...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>actio
 const replies=[
  [
  ['我的任務','查看每週進度，或繼續專任評審任務。',['任務卡片','line:tasks'],['我的評選','line:enter']],
- ['選曲','看看這季的題目，找一首想唱的歌。',['本季安排','menu:1:1'],['找唱過的歌','web:1']],
- ['交歌','對話框貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
- ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
+ ['選曲','看看這季的題目，找一首想唱的歌。',['試選本週歌曲','line:trial:pick'],['本季安排','menu:1:1'],['找唱過的歌','web:1']],
+ ['交歌','對話框貼上作品連結，就能交歌。',['試交或修改','line:trial:submit'],['看作品集','web:1'],['交歌規則','web:3']],
+ ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['試寫或修改','line:trial:note'],['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
  ['專任評審選 MVP','W6 試用，網頁和 LINE 共用此分頁的草稿。',['網頁評審','web:4'],['LINE 評審','line:enter'],['MVP 精選輯','web:2']],
  ['請假','每季前 3 次請假不扣點。',['獎章與點數','news:9'],['請假規則','web:3']]
  ],[
  ['作品集','找一首想聽的歌，或看看歷週 MVP。',['全部作品','web:1'],['MVP 精選輯','web:2']],
  ['本季安排','開季日程、主題和休季資訊。',['開季預告','news:11'],['休季通知','news:10']],
- ['出題','先想好主題，再補上選曲方向和說明。',['看出題規則','web:3'],['下週預告','news:1']],
+ ['出題','先想好主題，再補上選曲方向和說明。',['試填下季題目','line:trial:extra5'],['推薦交換歌曲','line:trial:extra3'],['看出題規則','web:3']],
  ['我的資料','回顧自己參加的活動與季末結算。',['季末結算','news:9'],['活動狀態','menu:2:0']],
  ['社團公告','週報、下週預告和頒獎訊息。',['本週週報','news:0'],['主題週 MVP','news:3']],
  ['社團指南','新來的朋友，從一首喜歡的歌開始。',['歡迎圖','profile:1'],['社團規則','web:3']]
  ],[
  ['驚喜活動','選玩法、收任務、欣賞作品。',['選玩法','menu:2:1'],['活動說明','menu:2:4']],
- ['選玩法','交換歌曲、合唱，或這次不參加配對。',['玩法投票','news:4'],['合唱配對','news:6']],
- ['交換歌曲','推薦兩首歌，再從收到的兩首中挑一首唱。',['收到任務','news:5'],['看活動規則','web:3']],
- ['驚喜 MVP','欣賞驚喜作品，選出喜歡的演唱。',['票選小卡','news:7'],['得獎揭曉','news:8']],
+ ['選玩法','交換歌曲、合唱，或不參加驚喜活動。',['試投玩法','line:trial:extra2'],['玩法公告','news:4'],['合唱配對','news:6']],
+ ['交換歌曲','推薦兩首歌，再從收到的兩首中挑一首唱。',['推薦兩首歌','line:trial:extra3'],['收到任務','news:5'],['看活動規則','web:3']],
+ ['驚喜 MVP','欣賞驚喜作品，選出喜歡的演唱。',['試選驚喜 MVP','line:trial:extra4'],['票選小卡','news:7'],['得獎揭曉','news:8']],
  ['活動說明','想聽別人唱你點的歌，還是想一起合唱？',['交換歌曲','news:5'],['合唱配對','news:6']],
  ['驚喜作品集','找找大家的翻唱作品和歷週精選。',['翻唱作品','web:1'],['得獎揭曉','news:8']]
  ]
@@ -117,7 +117,7 @@ function menu(i){
  ${chatTrial.active?'':press(`zoom:${i}:${src}`,svg(4),'zoomBtn','title="放大選單" aria-label="放大選單"')}</div></header>
  <div class="chatStream" tabindex="0" role="region" aria-label="模擬對話">
  <div class="chatLog"><div class="chatDay">今天</div>
- <div class="fromHelper greeting">${helperFace(i)}<span>點 TO DO 試滑兩排任務卡。<br>選好後回 LINE 群組投 1 或 2。</span><time>${openedAt}</time></div>
+ <div class="fromHelper greeting">${helperFace(i)}<span>點 TO DO 試滑任務卡。<br>回 LINE 群組投 1 或 2。</span><time>${openedAt}</time></div>
  ${S.thread.map(m=>turn(i,m)).join('')}
  </div></div>
  <div class="viewMenu" id="menu${i}" role="group" aria-label="${pages[p]}選單" ${open?'':'hidden'}>${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div>
@@ -128,7 +128,7 @@ const notices=[
  ['下週的歌，先挑起來','週五先看下週題目，選曲到週一 23:59。',['去選曲','menu:0:1'],['出題說明','menu:1:2']],
  ['專任評審','聽完這週的投稿，再選出 MVP、寫下講評。',['網頁評審','web:4'],['評審規則','web:3']],
  ['主題週得獎作品','評審每週最多選兩位 MVP，各得一枚獎章。',['MVP 精選輯','web:2'],['全部作品','web:1']],
- ['這次想玩哪一種？','選交換歌曲、合唱，或這次不參加配對。',['交換歌曲','news:5'],['合唱配對','news:6']],
+ ['這次想玩哪一種？','選交換歌曲、合唱，或不參加驚喜活動。',['交換歌曲','news:5'],['合唱配對','news:6']],
  ['收到兩首推薦','挑一首想唱的歌，完成一首完整翻唱。',['選曲','menu:0:1'],['活動說明','menu:2:4']],
  ['一起完成一首歌','和夥伴討論曲目與分工，一起完成合唱。',['選曲','menu:0:1'],['活動說明','menu:2:4']],
  ['聽聽大家的驚喜作品','每人最多 2 票，不能投自己。可自由參加。',['欣賞作品','web:1'],['評選規則','web:3']],
@@ -1256,7 +1256,7 @@ function presentation(i){
 
 function render(){
  $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
- $('mobile').innerHTML=themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab',active(i===S.theme))).join('');
+ $('mobile').innerHTML='<span class="themeSwitchHint">點選造型，隨時切換比較</span>'+themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab',active(i===S.theme))).join('');
  $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
  $('chooser').dataset.preview=isWeb()?['auto','phone','tablet','desktop'][S.device]:'';
  $('deviceBar').innerHTML=isWeb()?deviceStrip():'';
@@ -1323,6 +1323,15 @@ function apply(command,button,keyboard){
  $('lightbox').classList.remove('large');$('scale').textContent='放大';
  const title=button.querySelector('img')?.alt||pages[S.page]+'選單';
  $('caption').textContent=themes[n].name+'　'+title;$('full').src=pic(n,b);$('full').alt=title;$('imageview').showModal();return
+ }
+ if(type==='line'&&a==='trial'){
+  beginRelay('tasks',side);
+  const root=document.querySelector('[data-theme="'+side+'"] .liveTurn .club-task-widget')?.shadowRoot;
+  if(!root)return;
+  const target=root.querySelector(b.startsWith('extra')?'[data-go="'+b+'"]':'[data-do="'+b+'"]');
+  if(target&&!target.disabled&&!target.hidden)target.click();
+  else root.querySelector('.detail-button')?.click();
+  return
  }
  if(type==='line'){lineCommand(a,b,button,side);return}
  if(type==='menu'&&n===0&&Number(b)===0){beginRelay('tasks',side);return}

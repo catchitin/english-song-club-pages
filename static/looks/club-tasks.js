@@ -410,7 +410,7 @@ function paint(success=''){
  const cardSide=get('#extra-dialog'),sideForm=get('#extra-form'),fields=get('#extra-fields')
 const extras={brief:'',vote:'',songs:[],picks:[],voted:false,topic:'給回家路上的一首歌',direction:'挑一首讓你想起熟悉街景的歌。'}
 const sampleWorks=['午後練習曲','小島來信','盛夏的風','散步回家']
-const modes=['交換歌曲','合唱合作','這次不參加配對']
+const modes=['交換歌曲','合唱','不參加驚喜活動']
 const specialNames=['專任評審','選曲方向','活動投票','交換歌曲','驚喜 MVP','下季出題']
 const sideTitles=['','雨天想聽的歌','這次想怎麼玩？','想聽大家翻唱什麼？','選出你喜歡的作品','我的下季題目']
 let sideIndex=null
@@ -419,7 +419,7 @@ function specialContent(){
  return [
  ['W6 · 週日 23:59 前',duty==='done'?'✓ 評選已送出':duty==='draft'?'草稿已儲存':'待評選','A song gives you when you are tired.','聽 9 首作品，選出最多兩位 MVP。',duty==='done'?'查看或修改評選':duty==='draft'?'繼續評選':'開始評選'],
  ['評審出題',a.brief?'✓ 已填寫':'尚未填寫',sideTitles[1],a.brief||'給社員一點選歌靈感，讓大家更懂題意。',a.brief?'查看或修改方向':'填寫選曲方向'],
- ['W8 · 週一 08:00 前',a.vote?'✓ 已投票':'尚未投票',a.vote||sideTitles[2],a.vote?'投票截止前可以改選。':'交換歌曲、合唱合作，或這次先休息。',a.vote?'查看或改選':'選擇玩法'],
+ ['W8 · 週一 08:00 前',a.vote?'✓ 已投票':'尚未投票',a.vote||sideTitles[2],a.vote?'投票截止前可以改選。':'交換歌曲、合唱或不參加驚喜活動。',a.vote?'查看或改選':'選擇玩法'],
  ['W9 · 週一 23:59 前',a.songs.length?'✓ 已填 2 首':'待填 2 首',a.songs[0]?.title||sideTitles[3],a.songs[1]?.title||'推薦兩首歌，附上想聽的原因。',a.songs.length?'查看或修改推薦':'推薦兩首歌'],
  ['全員自由參加',a.picks.length===2?'✓ 已投 2 / 2 票':a.picks.length?'已投 1 / 2 票':a.voted?'已選擇不投':'尚未投票',a.picks.length?a.picks.join('、'):sideTitles[4],a.picks.length===1?'已參與，還能再投一票。':'每人最多兩票，截止前可以改選。',a.voted?'查看或改選':'選驚喜 MVP'],
  ['季前準備','✓ 已出題',a.topic,a.direction||'選曲方向為選填。','查看或修改題目']
@@ -488,7 +488,7 @@ function openSpecial(n,deck){
   }
  }
  const a=extras
- get('#extra-intro').textContent=['','評審主題「雨天想聽的歌」',sideTitles[2],'推薦兩首不同的歌，讓配對的社員挑一首。','最多選兩首示範作品，也可以不投。','下季開季前還能修改題目和方向。'][n]
+ get('#extra-intro').textContent=['','評審主題「雨天想聽的歌」','試投玩法，不影響推薦歌曲。','推兩首不同的歌，不會更改玩法投票。','最多選兩首示範作品，也可以不投。','下季開季前還能修改題目和方向。'][n]
  if(n===1)add('選曲方向','brief',a.brief,'例如，想像一場午後雷陣雨。',true)
  if(n===2)options(modes,false,[a.vote])
  if(n===3){
