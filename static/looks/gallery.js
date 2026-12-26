@@ -1,7 +1,7 @@
 'use strict';
 const {themes,palettes,pages,news,hit,titles,icons}=window.SONGCLUB;
 const $=s=>document.getElementById(s);
-const S={view:0,theme:0,page:0,button:0,thread:[],mode:'menu',wide:null,news:3,profile:0,site:0,search:'',picked:false};
+const S={view:0,theme:0,page:0,button:0,thread:[],mode:'menu',device:0,natural:false,news:3,profile:0,site:0,search:'',picked:false};
 const screens=['圖文選單','公告小卡','頭像封面','社團網站'];
 const hints=['試按選單後，回 LINE 群組投票。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
 
@@ -16,13 +16,13 @@ const iconPaths=[
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" height="22" width="22"><path d="${iconPaths[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const active=v=>`aria-pressed="${!!v}"`;
 const press=(cmd,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${cmd}" ${extra}>${txt}</button>`;
-const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=chat1`;
+const pic=(i,key)=>`./img/${themes[i].key}/${key}.${key.startsWith('menu-')?'jpg':key.startsWith('symbol-')?'svg':'webp'}?v=review1`;
 const img=(i,key,alt='',css='',lazy=false)=>`<img class="${css}" src="${pic(i,key)}" alt="${alt}" ${lazy?'loading="lazy"':''} draggable="false">`;
 const noticeZone=(i,j)=>(i?[0,1,1,2,2,1,0,2,2,2,1,0]:[0,1,0,2,1,0,1,2,2,2,0,1])[j];
 function sectionFor(i){
  if(S.view===0)return S.page;
  if(S.view===1)return noticeZone(i,S.news);
- if(S.view===3)return [1,1,2,0][S.site];
+ if(S.view===3)return [1,1,2,0,0][S.site];
  return 0;
 }
 const colors=(i,p=sectionFor(i))=>Object.entries(palettes[i][p]).filter(([,v])=>v[0]==='#').map(([k,v])=>`--${k==='base'?'baseMenu':k==='tile'?'tileColor':k}:${v}`).join(';');
@@ -30,7 +30,7 @@ const label=i=>`${i+1} ${themes[i].name}`;
 function artPic(i,key,alt,css='widepic'){return press(`zoom:${i}:${key}`,img(i,key,alt),css,`aria-label="放大${alt}"`)}
 const round=(i,k)=>`<span class="roundPic">${img(i,'symbol-'+k)}</span>`;
 const profileNames=['商業簡介','歡迎圖','清單小圖'];
-const siteTabs=['首頁','作品','精選輯','規則'];
+const siteTabs=['首頁','作品','精選輯','規則','評審'];
 const pieces=[
  ['Normal','BTS','12/7',true],['Yellow','Coldplay','12/7'],['Fix You','Coldplay','12/7'],
  ['Let Her Go','Passenger','12/7',true],['Party in the USA','Miley Cyrus','11/30',true],
@@ -39,7 +39,7 @@ const pieces=[
 ];
 const actionButton=(i,text,cmd,mod='')=>{
  const [kind,a,b]=cmd.split(':');
- const id=kind==='menu'?icons[a][b]:kind==='news'?[10,7,4,4,13,14,2,13,4,4,5,7][a]:kind==='web'?[0,6,4,11][a]:9;
+ const id=kind==='menu'?icons[a][b]:kind==='news'?[10,7,4,4,13,14,2,13,4,4,5,7][a]:kind==='web'?[0,6,4,11,4][a]:9;
  return press(cmd,img(i,'symbol-'+id,'','btnIcon')+'<span>'+text+'</span>','action'+mod)
 };
 const actions=(i,...opts)=>`<div class="wrapbtn">${opts.map(([txt,cmd],k)=>actionButton(i,txt,cmd,k?' alt':'')).join('')}</div>`;
@@ -49,7 +49,7 @@ const replies=[
  ['選曲','看看這季的題目，找一首想唱的歌。',['本季安排','menu:1:1'],['找唱過的歌','web:1']],
  ['交歌','私訊小幫手貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
  ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
- ['評審','看看評審任務，或回顧歷週得獎作品。',['評審資料包','news:2'],['MVP 精選輯','web:2']],
+ ['評審','看看評審任務，或回顧歷週得獎作品。',['網頁評審','web:4'],['MVP 精選輯','web:2']],
  ['請假','每季前 3 次請假不扣點。',['獎章與點數','news:9'],['請假規則','web:3']]
  ],[
  ['作品集','找一首想聽的歌，或看看歷週 MVP。',['全部作品','web:1'],['MVP 精選輯','web:2']],
@@ -125,7 +125,7 @@ function menu(i){
 const notices=[
  ['這週想唱什麼？','看看本週主題，聽聽上週的得獎作品。',['本週練唱','menu:0:0'],['上週 MVP','news:3']],
  ['下週的歌，先挑起來','週五先看下週題目，選曲到週一 23:59。',['去選曲','menu:0:1'],['出題說明','menu:1:2']],
- ['專任評審','聽完這週的投稿，再選出 MVP、寫下講評。',['欣賞作品','web:1'],['評審規則','web:3']],
+ ['專任評審','聽完這週的投稿，再選出 MVP、寫下講評。',['網頁評審','web:4'],['評審規則','web:3']],
  ['主題週得獎作品','評審每週最多選兩位 MVP，各得一枚獎章。',['MVP 精選輯','web:2'],['全部作品','web:1']],
  ['這次想玩哪一種？','選交換歌曲、合唱，或這次不參加配對。',['交換歌曲','news:5'],['合唱配對','news:6']],
  ['收到兩首推薦','挑一首想唱的歌，完成一首完整翻唱。',['選曲','menu:0:1'],['活動說明','menu:2:4']],
@@ -162,6 +162,167 @@ function bio(i){
  const block=S.profile===0?`<div class="stack">${['本週練唱','作品集','驚喜活動'].map((k,j)=>artPic(i,'profile-'+j,k)).join('')}</div>`:S.profile===1?artPic(i,'welcome','歡迎來唱歌'):['本週練唱','作品集','驚喜活動'].map((k,j)=>press('tab:'+j,`${img(i,'item-'+j)}<div><b>${k}</b><span>${['選曲、交歌、寫心得','聽聽大家的翻唱','交換歌曲與驚喜 MVP'][j]}</span></div>`,'brandEntry')).join('');
  return `<div class="stage">${artPic(i,'cover','英唱小幫手封面')}<div class="person">${artPic(i,'avatar','英唱小幫手頭像','avatarBtn')}<h3>英唱小幫手</h3></div><div class="members"><nav aria-label="小幫手簡介">${profileNames.map((k,j)=>press('profile:'+j,k,'',active(S.profile===j))).join('')}</nav>${block}</div></div>`
 }
+const tracks=[
+ ['Clover','Yellow','Coldplay',
+ '這次試著把主歌唱得像在說話。第一遍每個字都太用力，後來把麥克風靠近一點，反而比較聽得見換氣前那點猶豫。'],
+ ['Maple','Fix You','Coldplay',
+ '最難的是等。前半段的空拍很長，我老是搶著進下一句。這次錄音時一邊用腳打拍子，一邊提醒自己把尾音留給伴奏。\n\n最後一段我疊了兩軌和聲。第一次把兩軌都唱得很滿，結果主旋律躲到後面去了。第二次只在句尾輕輕接住，聽起來像有另一個人在旁邊陪著唱。這是這週最喜歡的一個小改動。'],
+ ['Robin','Let Her Go','Passenger',
+ '原本一直想模仿原唱的沙啞聲，錄到第三次才發現自己的聲音比較適合輕一點。挑了這個有點生澀、但聽起來很像自己的版本。'],
+ ['Willow','I Lived','OneRepublic',
+ '趁著下班路上練了幾天英文連音。這次終於能一口氣唱完那段快的，最後還留了一點力氣給副歌。'],
+ ['Acorn','Underneath the Tree','Kelly Clarkson',
+ '我在每個需要換氣的地方做了記號，唱快的時候就不用一直想下一口氣要在哪裡吸。副歌有一個音還是飄了，但很喜歡這次的節奏感。'],
+ ['Brook','Coffee','beabadoobee',
+ '只用了木吉他和一軌人聲。最後收音時，窗外剛好下起雨，就把那一小段也留下來了。']
+].map(([name,song,artist,note],index)=>({name,song,artist,note,index,pass:true,reason:'',comment:'',seen:false}));
+const judging={picks:[],filter:0,brief:false,expanded:new Set()};
+const formatText=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const reviewGlyph=key=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${({
+ link:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+ copy:'M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1',
+ check:'M4 12l5 5L20 6',
+ phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18.5h2',
+ tablet:'M6 2.5H18a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM11 18.5h2',
+ desktop:'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8m-4-4v4',
+ both:'M3 4h18v16H3ZM12 4v16'
+})[key]}"/></svg>`;
+const workPath=(i,n)=>`#sample-${themes[i].key}-${n+1}`;
+const workUrl=(i,n)=>location.protocol==='file:'?workPath(i,n):new URL(workPath(i,n),location.href).href;
+function ballotRow(i,record){
+ const {name,song,artist,note,index:n,pass,reason,comment,seen}=record;
+ const selected=judging.picks.includes(n);
+ const short=judging.brief&&note.length>50&&!judging.expanded.has(n);
+ const action=(task,text,css,extra='')=>press('judge:'+task+':'+n,text,css,extra);
+ const copy=action('copy',reviewGlyph('copy'),'copyWork',`aria-label="複製 ${name} 的作品連結" title="複製作品連結"`);
+ const pick=action('pick',img(i,'symbol-4')+(selected?'已選 MVP':'推薦 MVP'),'nominate',`${active(selected)} ${pass?'':'disabled'} aria-label="${name} ${selected?'取消推薦':'推薦為'} MVP"`);
+ const field=(field,label,value,placeholder)=>`<label class="judgeEntry">${label}<textarea rows="2" data-field="${field}" data-track="${n}" placeholder="${placeholder}" autocomplete="off">${formatText(value)}</textarea></label>`;
+ return `<article class="trackRow${selected?' pickedTrack':''}" data-track="${n}" aria-label="${name} 翻唱 ${song}">
+ <header class="trackTitle"><div class="numberCover">${String(n+1).padStart(2,'0')}</div>
+ <div class="songDetails"><h4>${song}</h4><p><b>${name}</b> 翻唱 <span>· ${artist} 原唱</span></p></div></header>
+ <div class="workLinks"><a data-work="${n}" href="${workPath(i,n)}" aria-label="開啟 ${name} 的示例作品 ${song}">${reviewGlyph('link')}作品連結</a>${copy}
+ ${seen?'<span class="openedMark">已開啟</span>':''}</div>
+ <div class="reflection"><strong>練唱心得</strong><p>${short?note.slice(0,47)+'…':note}</p>
+ ${judging.brief&&note.length>50?action('expand',short?'展開全文':'收起全文','readWhole',`aria-expanded="${!short}"`):''}</div>
+ <div class="verdict"><div role="group" aria-label="${name} 的作品判定">${action('pass','合格','',active(pass))}${action('fail','不合格','',active(!pass))}</div>${pick}</div>
+ ${!pass?field('reason','不合格原因（必填）',reason,'說明作品不符合的地方'):selected?field('comment','推薦理由',comment,'哪一段最打動你？'):''}
+ </article>`
+}
+function reviewScreen(i){
+ const total=tracks.length,opened=tracks.filter(t=>t.seen).length;
+ const rows=tracks.filter(t=>judging.filter===0||(judging.filter===1?!t.seen:judging.picks.includes(t.index)));
+ const empty=judging.filter===1?'每首作品的連結都開過了。':'還沒有推薦的 MVP。';
+ return `<div class="reviewPane"><div class="reviewHead">${img(i,'symbol-15','','reviewArt')}
+ <div><h3>作品評審</h3><p>已開啟 ${opened} / ${total} 首　·　MVP ${judging.picks.length} / 2</p></div>
+ </div>
+ <p class="sampleInfo">示例心得與連結，試選不會送出。</p>
+ <div class="reviewTools"><div role="group" aria-label="篩選作品">${['全部','未開啟','MVP'].map((text,k)=>press('judge:filter:'+k,text,'',active(judging.filter===k))).join('')}</div>
+ ${press('judge:brief',judging.brief?'全部展開':'精簡心得','compactNotes',active(judging.brief))}</div>
+ <div class="reviewList">${rows.map(t=>ballotRow(i,t)).join('')||`<div class="emptyTracks"><p>${empty}</p>${press('judge:filter:0','看全部作品')}</div>`}</div></div>`
+}
+
+let messageTimer;
+function flash(text){
+ const note=$('noticeBar');note.textContent=text;note.hidden=false;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>{note.hidden=true},2600)
+}
+function updateReview(){
+ for(const body of document.querySelectorAll('.siteCanvas .webBody')){
+ const theme=Number(body.closest('[data-theme]').dataset.theme);
+ body.innerHTML=reviewScreen(theme);
+ }
+ sizeSites();
+}
+function openSample(i,n){
+ if(!tracks[n])return;
+ const {name,song,artist,note}=tracks[n];
+ const box=$('workview');
+ box.innerHTML=`<div class="workHeading"><b>示例作品頁</b>${press('sampleClose','回到評審')}</div>
+ <div class="workPage">${img(i,'item-'+n%3,'','sampleCover')}
+ <p>${name} 翻唱　·　${artist} 原唱</p><h2 id="workName">${song}</h2>
+ <div class="sampleNote"><b>練唱心得</b><p>${note}</p></div>
+ <p class="demoOnly">這是連結示範，未放入社員錄音。</p>
+ <div class="shareSample"><input readonly aria-label="示例作品網址">${press('judge:copy:'+n,reviewGlyph('copy')+'複製連結')}</div></div>`;
+ box.querySelector('input').value=workUrl(i,n);
+ box.dataset.source=String(i);
+ box.dataset.track=String(n);
+ tracks[n].seen=true;
+ if(!box.open)box.showModal()
+}
+function returnFromWork(){
+ const box=$('workview');
+ if(!isWeb()||S.site!==4)return;
+ const i=Number(box.dataset.source),n=Number(box.dataset.track);
+ updateReview();
+ document.querySelector(`[data-theme="${i}"] a[data-work="${n}"]`)?.focus({preventScroll:true});
+ if(location.hash.startsWith('#sample-')){try{history.replaceState(null,'','#review')}catch{}}
+}
+async function copyWork(i,n,button){
+ const text=workUrl(i,n);
+ try{
+ await navigator.clipboard.writeText(text);
+ if(button.closest('#workview')){button.textContent='已複製';return}
+ flash('已複製 '+tracks[n].name+' 的示例作品連結')
+ }catch{
+ if(!$('workview').open)openSample(i,n);
+ const input=$('workview').querySelector('input');
+ input.focus();input.select();
+ $('workview').querySelector('.demoOnly').textContent='已選取網址，可直接複製。'
+ }
+}
+function judgingAction(action,n,button,side,keyboard){
+ const t=tracks[n],owner=button.closest('[data-theme]'),row=button.closest('.trackRow');
+ const before=row?.getBoundingClientRect().top;
+ const old=button.dataset.do;
+ if(action==='copy'){
+ copyWork(Number(button.closest('#workview')?.dataset.source??side),n,button);return
+ }
+ if(action==='filter')judging.filter=n;
+ if(action==='brief'){judging.brief=!judging.brief;judging.expanded.clear()}
+ if(action==='expand'){if(judging.expanded.has(n))judging.expanded.delete(n);else judging.expanded.add(n)}
+ if(action==='pass'||action==='fail'){
+ t.pass=action==='pass';
+ if(!t.pass&&judging.picks.includes(n)){
+ judging.picks=judging.picks.filter(k=>k!==n);flash('已取消 '+t.name+' 的 MVP 推薦')
+ }
+ }
+ if(action==='pick'){
+ if(!t.pass)return;
+ if(judging.picks.includes(n))judging.picks=judging.picks.filter(k=>k!==n);
+ else if(judging.picks.length<2)judging.picks.push(n);
+ else {flash('最多推薦 2 位，請先取消一位。');return}
+ }
+ updateReview();
+ const target=owner?.querySelector(`[data-do="${old}"]`);
+ if(row&&target){
+ const after=target.closest('.trackRow').getBoundingClientRect().top;
+ if(Math.abs(after-before)>1)window.scrollBy(0,after-before)
+ }
+ if(keyboard)target?.focus({preventScroll:true})
+}
+$('workview').addEventListener('close',returnFromWork);
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[data-work]');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ const side=Number(link.closest('[data-theme]').dataset.theme);
+ S.theme=side;openSample(side,Number(link.dataset.work))
+});
+window.addEventListener('hashchange',()=>{
+ if($('workview').open)$('workview').close();
+ initialRoute()
+});
+function initialRoute(){
+ const match=location.hash.match(/^#sample-(garden|forest)-([1-6])$/);
+ if(match||location.hash==='#review'||location.hash==='#site'){
+ S.view=3;S.site=location.hash==='#site'?0:4;
+ if(match)S.theme=match[1]==='forest'?1:0;
+ }
+ render();
+ if(match)openSample(S.theme,Number(match[2])-1)
+}
+
 function list(i,focus=1){
  const query=S.search.trim().toLowerCase();
  const rows=focus===0?pieces.slice(0,3):pieces.filter(([song,artist,date,award])=>(focus===1||award)&&(`${song} ${artist}`.toLowerCase().includes(query)));
@@ -177,7 +338,7 @@ function website(i){
  }else if(k===1||k===2){
  content=(k===2?artPic(i,'news-3','主題週 MVP','widepic'):'')+`<div class="siteTitle"><h3>${meta[k]}</h3><span class="note">2026 Q4 選曲</span></div>
  <label class="find">${svg(5)}<input aria-label="搜尋歌名或歌手" placeholder="搜尋歌名或歌手" maxlength="80" type="search" autocomplete="off"></label><div class="songrows">${list(i,k)}</div>`
- }else{
+ }else if(k===4){content=reviewScreen(i)}else{
  content=`<div class="siteTitle"><h3>社團規則</h3><span class="note">重點摘錄</span></div><div class="ruleList">`+[
  ['每週練唱','週一 23:59 前選曲，週日 23:59 前交歌。心得可以晚一點補上。'],
  ['出題與評審','出題時寫下主題和選曲方向。專任評審當週免交作品，收件結束後有 7 天完成評選與講評。'],
@@ -187,24 +348,62 @@ function website(i){
  }
  return `<div class="stage siteInner">
  <div class="logotype">${img(i,'avatar')}英唱小幫手<small>English Song Club</small></div>
- <nav class="siteNav" aria-label="社團網站預覽">${siteTabs.map((v,j)=>press('web:'+j,v,'',active(k===j))).join('')}</nav>
+ <nav class="siteNav" aria-label="社團網站預覽">${[0,1,2,4,3].map(j=>press('web:'+j,siteTabs[j],'',active(k===j))).join('')}</nav>
  <div class="webBody">${content}</div></div>`;
+}
+const widths=[0,390,768,1280],deviceNames=['自動','手機','平板','電腦'];
+const isWeb=()=>S.view===3;
+function deviceStrip(){
+ const activeWidth=widths[S.device];
+ return `<div class="deviceStrip" aria-label="切換預覽裝置" role="group">
+ <div class="deviceChoices">${deviceNames.map((name,k)=>press('device:'+k,reviewGlyph(['both','phone','tablet','desktop'][k])+name,'deviceOpt',`${active(S.device===k)} title="${k?name+'版 '+widths[k]+' px':'依螢幕自動排版'}"`)).join('')}</div>
+ ${activeWidth?`<span class="measure">${activeWidth} px</span>${press('fit',S.natural?'適合寬度':'原尺寸','fitToggle',active(S.natural))}`:''}
+ </div>`
+}
+function siteFrame(i){
+ return `<div class="siteScroll"><div class="siteBounds"><div class="siteCanvas" ${S.device?'style="width:'+widths[S.device]+'px"':''}>${website(i)}</div></div></div>`
+}
+function sizeSites(){
+ let canResize=false;
+ for(const canvas of document.querySelectorAll('.siteCanvas')){
+ const bounds=canvas.parentElement,scroll=bounds.parentElement;
+ const room=scroll.clientWidth;
+ if(!room)continue;
+ const w=widths[S.device]||room;
+ if(w>room)canResize=true;
+ const scale=S.natural?1:Math.min(1,room/w);
+ bounds.style.width=S.device?Math.round(scale*w)+'px':'100%';
+ canvas.style.transform=scale<1?'scale('+scale+')':'';
+ bounds.style.height=S.device?Math.ceil(canvas.offsetHeight*scale)+'px':'';
+ }
+ const fit=document.querySelector('.fitToggle');
+ if(fit)fit.hidden=!canResize
+}
+const measureSites=typeof ResizeObserver==='function'?new ResizeObserver(sizeSites):null;
+function observeSites(){
+ measureSites?.disconnect();
+ if(!isWeb())return;
+ for(const el of document.querySelectorAll('.siteCanvas,.siteScroll'))measureSites?.observe(el);
+ sizeSites();
 }
 function presentation(i){
  const t=themes[i],chat=S.view===0;
  const style=chat?'chatSample':`${t.key} zone-${sectionFor(i)}`;
- const size=S.view===3?press('size:'+i,S.wide===i?'並排比較':'看寬版','siteWidth',`aria-label="${S.wide===i?'回到並排比較':'看'+t.name+'寬版網站'}"`):'';
- return `<section data-theme="${i}" class="theme ${style}${S.theme===i?'':' off'}${S.view===3&&S.wide!==null&&S.wide!==i?' otherSite':''}" style="${colors(i)}" aria-label="${label(i)}">
- <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2>${size}</header>
- ${[menu,announcement,bio,website][S.view](i)}</section>`;
+ return `<section data-theme="${i}" class="theme ${style}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
+ <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2></header>
+ ${[menu,announcement,bio,siteFrame][S.view](i)}</section>`;
 }
+
 function render(){
  $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
  $('mobile').innerHTML=themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab',active(i===S.theme))).join('');
  $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
- $('showcase').classList.toggle('singleSite',S.view===3&&S.wide!==null);
+ $('chooser').dataset.preview=isWeb()?['auto','phone','tablet','desktop'][S.device]:'';
+ $('deviceBar').innerHTML=isWeb()?deviceStrip():'';
+ $('showcase').classList.toggle('singleSite',isWeb()&&S.device>=2);
  $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
- $('tip').textContent=hints[S.view];
+ $('tip').textContent=isWeb()&&S.site===4?'評審試用只留在這個頁面，重新整理就會清除。':hints[S.view];
+ observeSites();
  if(S.view===0)showRecent();
  document.querySelectorAll('.find input').forEach(q=>q.value=S.search);
 }
@@ -249,9 +448,27 @@ function apply(command,button,keyboard){
  const title=button.querySelector('img')?.alt||pages[S.page]+'選單';
  $('caption').textContent=themes[n].name+'　'+title;$('full').src=pic(n,b);$('full').alt=title;$('imageview').showModal();return
  }
+ if(type==='sampleClose'){$('workview').close();return}
+ if(type==='judge'){judgingAction(a,Number(b),button,side,keyboard);return}
+ if(isWeb()&&['theme','device','fit'].includes(type)){
+ const top=document.querySelector('.sticky').getBoundingClientRect().bottom;
+ const current=[...document.querySelectorAll('.trackRow')].find(row=>row.offsetWidth&&row.getBoundingClientRect().bottom>top);
+ const stay=current&&current.getBoundingClientRect().top<top+20?current.dataset.track:null;
+ if(type==='device'){S.device=n;S.natural=false}
+ if(type==='fit')S.natural=!S.natural;
+ if(type==='theme')S.theme=n;
+ render();
+ const frame=document.querySelector(`[data-theme="${S.theme}"]`);
+ if(stay!==null){
+ const row=frame.querySelector(`.trackRow[data-track="${stay}"]`);
+ if(row)window.scrollBy(0,row.getBoundingClientRect().top-document.querySelector('.sticky').getBoundingClientRect().bottom-6)
+ }
+ if(keyboard)document.querySelector(`[data-do="${command}"]`)?.focus({preventScroll:true});
+ $('announcer').textContent=label(S.theme)+'　'+deviceNames[S.device]+'　'+siteTabs[S.site];return
+ }
+
  if(type==='theme'){
  S.theme=n;
- if(S.view===3&&S.wide!==null){S.wide=null;render()}
  document.querySelectorAll('[data-theme]').forEach(el=>el.classList.toggle('off',Number(el.dataset.theme)!==n));
  document.querySelectorAll('.mobileTab').forEach((el,k)=>el.setAttribute('aria-pressed',String(n===k)));
  if(S.view===0)showRecent();
@@ -268,7 +485,6 @@ function apply(command,button,keyboard){
  if(a==='reset')$('announcer').textContent='已清空模擬對話';
  return
  }
- if(type==='size'){S.wide=S.wide===side?null:side;S.theme=side}
  if(type==='screen')S.view=n;
  if(type==='tab'){
  S.view=0;S.mode='menu';
@@ -285,7 +501,7 @@ function apply(command,button,keyboard){
  else {S.view=1;S.news=n}
  }
  if(type==='profile'){S.view=2;S.profile=n}
- if(type==='web'){S.view=3;S.site=n;S.search='';if(prior!==3)S.wide=null}
+ if(type==='web'){S.view=3;S.site=n;S.search=''}
  if(owner)S.theme=side;
  const fromStrip=button.closest('.strip');
  render();
@@ -296,21 +512,33 @@ function apply(command,button,keyboard){
  const panel=document.querySelector('[data-theme="'+side+'"]');
  if(keyboard){
  const same=[...(owner?panel:document).querySelectorAll('button[data-do]')].find(el=>!el.closest('[hidden]')&&el.dataset.do===command);
- const target=type==='size'?panel.querySelector('.siteWidth'):same||panel.querySelector('button')||$('switch').querySelector('[aria-pressed=true]');
+ const target=same||panel.querySelector('button')||$('switch').querySelector('[aria-pressed=true]');
  target?.focus({preventScroll:true});
  }
- if(type==='screen'||fromStrip||prior!==S.view||(type==='news'&&prior!==0)||type==='web'||type==='size'||(type==='profile'&&prior!==2))window.scrollTo({top:0,behavior:'auto'});
+ if(type==='screen'||fromStrip||prior!==S.view||(type==='news'&&prior!==0)||type==='web'||(type==='profile'&&prior!==2))window.scrollTo({top:0,behavior:'auto'});
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');
  if(b)apply(b.dataset.do,b,e.detail===0);
  else if(e.target===$('imageview'))$('imageview').close();
+ else if(e.target===$('workview'))$('workview').close();
 });
 document.addEventListener('input',e=>{
  if(e.target.matches('.localComposer input')){e.target.setCustomValidity('');return}
+ if(e.target.matches('.judgeEntry textarea')){
+ const {field,track}=e.target.dataset;
+ if(!['reason','comment'].includes(field))return;
+ const n=Number(track);
+ tracks[n][field]=e.target.value;
+ document.querySelectorAll(`textarea[data-field="${field}"][data-track="${n}"]`).forEach(el=>{
+ if(el!==e.target)el.value=e.target.value
+ });
+ return
+ }
+
  if(!e.target.matches('.find input'))return;
  S.search=e.target.value;
  document.querySelectorAll('.find input').forEach(el=>{if(el!==e.target)el.value=S.search});
  document.querySelectorAll('.songrows').forEach((el,i)=>el.innerHTML=list(i,S.site));
 });
-render();
+initialRoute();
