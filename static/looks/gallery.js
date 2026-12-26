@@ -3,7 +3,7 @@ const {themes,palettes,pages,news,hit,titles,icons}=window.SONGCLUB;
 const $=s=>document.getElementById(s);
 const S={view:0,theme:0,page:0,button:0,thread:[],mode:'menu',device:0,natural:false,news:3,profile:0,site:0,search:'',picked:false};
 const screens=['圖文選單','公告小卡','頭像封面','社團網站'];
-const hints=['試按選單後，回 LINE 群組投票。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
+const hints=['點 TO DO 試滑任務卡，選好後回 LINE 群組投票。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
 
 const iconPaths=[
  'M4 4H20V20H4ZM4 10H20M12 10V20',
@@ -47,7 +47,7 @@ const replies=[
  [
  ['我的任務','查看每週進度，或繼續專任評審任務。',['任務卡片','line:tasks'],['我的評選','line:enter']],
  ['選曲','看看這季的題目，找一首想唱的歌。',['本季安排','menu:1:1'],['找唱過的歌','web:1']],
- ['交歌','私訊小幫手貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
+ ['交歌','對話框貼上作品連結，就能交歌。',['看作品集','web:1'],['交歌規則','web:3']],
  ['寫心得','寫下練唱時的新發現，或想分享給大家的話。',['回顧作品','web:1'],['回到 TO DO','menu:0:0']],
  ['專任評審選 MVP','W6 試用，網頁和 LINE 共用此分頁的草稿。',['網頁評審','web:4'],['LINE 評審','line:enter'],['MVP 精選輯','web:2']],
  ['請假','每季前 3 次請假不扣點。',['獎章與點數','news:9'],['請假規則','web:3']]
@@ -117,7 +117,7 @@ function menu(i){
  ${chatTrial.active?'':press(`zoom:${i}:${src}`,svg(4),'zoomBtn','title="放大選單" aria-label="放大選單"')}</div></header>
  <div class="chatStream" tabindex="0" role="region" aria-label="模擬對話">
  <div class="chatLog"><div class="chatDay">今天</div>
- <div class="fromHelper greeting">${helperFace(i)}<span>嗨，今天想唱什麼歌？</span><time>${openedAt}</time></div>
+ <div class="fromHelper greeting">${helperFace(i)}<span>點 TO DO 試滑兩排任務卡。<br>選好後回 LINE 群組投 1 或 2。</span><time>${openedAt}</time></div>
  ${S.thread.map(m=>turn(i,m)).join('')}
  </div></div>
  <div class="viewMenu" id="menu${i}" role="group" aria-label="${pages[p]}選單" ${open?'':'hidden'}>${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div>
@@ -526,30 +526,7 @@ function railUnit(i,title,cards,id){
  <div class="swipeDeck" tabindex="0" role="region" aria-label="${title}">${cards.map((c,k)=>`<div class="slideSlot" data-key="${c.key}" role="group" aria-label="第 ${k+1} 張，共 ${count} 張">${c.body(k,count)}</div>`).join('')}</div></div>`
 }
 function taskCards(i){
- const W=chatTrial.week;
- const chosen=!!W.song,submitted=!!W.submission,written=!!W.note,prepared=!!W.future;
- const song=chosen?W.song+' · '+W.artist:'尚未選曲';
- const levels=flags=>`<div class="stepMeter">${['選曲','交歌','心得'].map((name,n)=>`<span class="${flags[n]?'checked':''}">${flags[n]?'✓':'○'} ${name}</span>`).join('')}</div>`;
- const make=(key,done,when,order,icon,title,caption,body,button,cmd,tag='W7')=>({key,priority:key==='overview'?-10:done?30:10,when,order,body:(k,count)=>lineBubble(
- relayTitle(i,icon,title,tag+' ／ '+(k+1)+' · '+count),
- `<div class="taskTag">${caption}</div>`+body,lineActs(lineMain(cmd,button)),'weeklyTask '+key)});
- const row=[
- make('overview',false,0,0,15,'本週任務總覽','本週進度',levels([chosen,submitted,written])+linePair('其他任務','W6 專任評審')+'<div class="taskTag">下週準備</div>'+levels([prepared,false,false]),'查看詳細進度','details'),
- make('pick',chosen,1,3,1,'本週選曲紀錄','本週主題',message('A song of missing home country or childhood.')+linePair('選曲',chosen?'已選曲':'待選曲')+linePair('選曲期限','週一 23:59')+(chosen?message(song,'songTicket'):''),chosen?'查看或換歌':'選曲','weekly:song'),
- make('submit',submitted,7,4,2,'交歌','目前作品',message(chosen?W.song+' · '+W.artist:'尚未選曲')+linePair('交歌',submitted?'已交歌':chosen?'待交歌':'先完成選曲')+linePair('交歌期限','週日 23:59'),submitted?'查看或改歌':chosen?'交歌':'先選曲',chosen?'weekly:submission':'weekly:song'),
- make('reflection',written,7,6,3,'心得','填寫說明',message('分享練唱心得，或寫下有感的歌詞。')+linePair('心得',written?'已填寫':chosen?'待填寫':'選曲後可填寫')+linePair('期限','週日 23:59'),written?'查看或修改':chosen?'寫心得':'先選曲',chosen?'weekly:note':'weekly:song'),
- make('next_pick',prepared,8,8,16,'下週選曲','下週主題',message('適合學習型活動的背景音樂')+linePair('選曲',prepared?'已選曲':'尚未選曲')+linePair('期限','下週一 23:59')+(prepared?message(W.future,'songTicket'):''),prepared?'查看或換歌':'預先選曲','weekly:future','W8')
- ];
- row.sort((a,b)=>a.priority-b.priority||a.when-b.when||a.order-b.order);
- const result=judging.confirmed;
- const special=[{key:'judge_mvp',body:()=>{
- const fields=result?result.slots.map((key,k)=>linePair('MVP '+(k+1),!key?'從缺':result.rows.find(r=>r[0]===key)[2]?'已選 · 理由已填':'已選 · 理由未填')).join('')+linePair('遺珠與回應',result.speech?'已填':'未填'):
- linePair('MVP',selectedCount()+' / 2')+linePair('評審期限','週日 23:59');
- return lineBubble(relayTitle(i,4,'專任評審選 MVP','W6 ／ 1 · 1'),
- message(weekFeed.title||'A song gives you when you are tired.')+linePair('狀態',weekFeed.phase==='ready'?lineStatus():'開啟評選查看','verdictLine')+fields,
- lineActs(lineMain('hub',result?'查看／修改評選':'查看 W6 評選')),'specialTask')
- }}];
- return railUnit(i,'每週任務',row,'weekly')+railUnit(i,'特殊任務',special,'special')
+ return '<div class="clubTaskPanel" data-deck="'+i+'"></div>'
 }
 function lineWork(t){
  return `<a data-work="${t.index}" class="relayBtn mainAct workLink" href="${lineInk(t.link)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${reviewGlyph('link')}聽作品 <small>${t.platform}</small></a>`
@@ -661,6 +638,7 @@ function lineBody(i,page,n){
 }
 function relayTurn(i,entry){
  const current=entry===S.thread.at(-1)&&chatTrial.active&&entry.serial===chatTrial.serial;
+ if(current&&chatTrial.page==='tasks')return '<div class="exchange relayExchange liveTurn taskTurn">'+entry.markup[i]+'</div>';
  return `<div class="exchange relayExchange ${current?'liveTurn':'pastTurn'}">
  ${entry.text?`<div class="sentLine"><small>已讀<br>${entry.time}</small><span>${lineInk(entry.text)}</span></div>`:''}
  <div class="fromHelper">${helperFace(i)}<div class="chatCard relayCard ${themes[i].key}" data-serial="${entry.serial}">
@@ -668,6 +646,7 @@ function relayTurn(i,entry){
  </div><time>${entry.time}</time></div></div>`
 }
 function relayNav(i){
+ if(chatTrial.page==='tasks')return '<div class="relayNav taskNav">'+lineBtn('menu','圖文選單')+lineBtn('duty','我輪值')+lineBtn('hub','我的評選')+lineBtn('web','網頁評審','mainAct')+'</div>';
  const edit=chatTrial.edit;
  if(edit)return `<form class="relayComposer">
  ${lineBtn('stop','返回','leaveText')}
@@ -697,7 +676,7 @@ function trialAddress(hash){
 }
 function exitChatTrial(){
  chatTrial.active=false;chatTrial.edit=null;chatTrial.action=null;chatTrial.waiting=null;S.mode='menu';
- if(location.hash==='#line')trialAddress('')
+ if(location.hash==='#line'||location.hash==='#tasks')trialAddress('')
 }
 function needToSave(){
  return judging.saved?!sameDraft(collectTrial(),judging.saved):!!(judging.speech||selectedCount()||rejected().length)
@@ -720,6 +699,11 @@ function beginRelay(where,side,fromWeb=false){
  }
  if(judging.saved)useTrial(judging.saved);
  B.origin=fromWeb&&judging.saved?'web':'';B.waiting=null;B.focusSlot=-1;
+ if(where==='tasks'){
+  trialAddress('#tasks');
+  showLine('tasks',-1,'任務');
+  window.scrollTo(0,0);return
+ }
  trialAddress('#line');
  if(weekFeed.phase!=='ready'){
  B.waiting=where;
@@ -816,7 +800,7 @@ function lineCommand(a,b,button,side){
  }
  if(a==='continue'||a==='resume'||a==='enter'){beginRelay(a==='enter'?'hub':'resume',side,a==='continue');return}
  if(a==='web'){backToWeb(side);return}
- if(a==='tasks'||a==='hub'&&!B.active){beginRelay(a,side);return}
+ if(a==='tasks'||a==='hub'&&!B.active||B.page==='tasks'&&['hub','duty'].includes(a)){beginRelay(a,side);return}
  if(!B.active||S.view!==0||!button.isConnected)return;
  S.theme=side;judging.active=side;
  if(a==='menu'){exitChatTrial();render();return}
@@ -1191,6 +1175,7 @@ window.addEventListener('hashchange',()=>{
  initialRoute()
 });
 function initialRoute(){
+ if(location.hash==='#tasks'){beginRelay('tasks',S.theme);return}
  if(location.hash==='#line'){beginRelay('resume',S.theme);return}
  if(['#review','#site'].includes(location.hash)||location.hash.startsWith('#sample-')){
  S.view=3;S.site=location.hash==='#site'?0:4;
@@ -1277,6 +1262,12 @@ function render(){
  $('deviceBar').innerHTML=isWeb()?deviceStrip():'';
  $('showcase').classList.toggle('singleSite',isWeb()&&S.device>=2);
  $('showcase').innerHTML=themes.map((t,i)=>presentation(i)).join('');
+ if(S.view===0&&chatTrial.active&&chatTrial.page==='tasks'){
+  window.clubTasks.show(document.querySelectorAll('.liveTurn .clubTaskPanel'),{
+   faces:{garden:pic(0,'avatar'),forest:pic(1,'avatar')},juryKey:trialKey,
+   onReview:side=>beginRelay('resume',side)
+  })
+ }
  $('tip').textContent=chatTrial.active?'同分頁模擬，評選與訊息都不會傳到 LINE。':isWeb()&&S.site===4?'評審試用只留在此分頁，不會寫入正式評選。':hints[S.view];
  $('chooser').classList.toggle('reading',isWeb()&&S.site===4);
  observeSites();refreshJuryDock();
@@ -1393,7 +1384,7 @@ function apply(command,button,keyboard){
  }
  if(type==='chat'){
  if(a==='try')return;
- if(a==='reset'){S.thread=[];S.picked=false}
+ if(a==='reset'){S.thread=[];S.picked=false;window.clubTasks.reset()}
  else S.mode=a==='fold'?'fold':a==='text'?'text':'menu';
  S.theme=side;render();
  const panel=document.querySelector('[data-theme="'+side+'"]');

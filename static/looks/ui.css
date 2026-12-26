@@ -1702,3 +1702,18 @@ body:has(#juryDock:not([hidden])) #noticeBar{bottom:82px}
 .reviewPane .trackTitle .songDetails h4{text-wrap:balance}
 
 .lineChat .chatCard .stage.quickCard .reply .wrapbtn .action span{color:inherit;background:transparent;border:0;margin:0;padding:0;width:auto}
+
+/* The two carousel rows are isolated from the original chat and review styles. */
+.taskTurn,.clubTaskPanel,.club-task-widget{display:block;width:100%;min-width:0;max-width:100%}
+.lineChat:has(.taskTurn) .chatLog{padding:4px 9px 15px}
+.lineChat .taskNav .relayBtn{flex:1;min-width:0;white-space:nowrap;padding-inline:3px}
+.lineChat .taskNav .relayBtn.mainAct{flex:1.15}
+.lineChat .taskNav{gap:4px}
+.lineChat .chatStream:has(.taskTurn){overscroll-behavior-x:contain}
+.mobileTab img{filter:none}
+@media(max-width:420px){
+ .lineChat:has(.taskTurn) .chatLog{padding-inline:6px}
+ .lineChat .taskNav .relayBtn{font-size:clamp(.74rem,3.45vw,.91rem);padding:5px 2px;min-height:42px}
+ .lineChat .taskNav .relayBtn:nth-child(2){flex:.8}
+ .lineChat .taskNav .relayBtn.mainAct{flex:1}
+}
