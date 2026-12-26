@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+<title>黑冠麻鷺</title>
+<defs></defs>
+<rect x="0" y="0" width="128" height="128" rx="0" fill="#ffe695" />
+<g transform="translate(60,57) rotate(2) scale(0.98)">
+<path d="M-20 6C-12 25-27 34-24 54Q-25 74-37 91L15 94Q37 86 33 65C30 48 15 40 23 16Z" fill="#bc6230" stroke="#563020" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M2 10Q15 36 3 49Q-11 78 11 92L26 92Q37 73 23 46L20 12Z" fill="#ffe7ae" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M6 33L7 38M14 41L15 47M4 46L4 51M18 58L20 63M11 60L11 66M3 72L5 79" fill="none" stroke="#713c22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-21 50C-37 59-23 74-42 89C-10 87 7 71-4 53Z" fill="#643b25" stroke="#352a24" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-23 68L-15 71M-20 58L-13 61M-30 80L-20 79" fill="none" stroke="#db8646" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(0,0) rotate(-7) scale(1)">
+<path d="M-31 14Q-38-21-9-29C26-39 47-12 30 10Q19 22 23 30Q-3 37-31 14Z" fill="#bc6230" stroke="#563020" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-31 2C-45-38 4-46 26-23L33-12C8-17-9-20-31 2Z" fill="#352a24" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-12-29Q-45-35-59-1Q-42-13-36-14L-52 10Q-36 5-23-5L-7-19Z" fill="#352a24" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-31-18Q-23-29-3-30" fill="none" stroke="#7f6043" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M7 2L30-10Q36-5 34 6Q24 15 10 13Z" fill="#f4ce85" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M17-3L29-7L58-11Q64-10 59-7L26 2L55 13C59 17 54 18 50 17Q29 15 15 8Z" fill="#574334" stroke="#2e221c" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M23 2L46-3L42 8Z" fill="#f29765" stroke="#38261c" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M19 7Q26 16 30 13C22 19 20 28 22 33Q9 35 4 29Q0 18 19 7Z" fill="#fff9df" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="8" cy="0" rx="13.4" ry="12.2" fill="#f3dfae" transform="rotate(-8 8 0)"/>
+<circle cx="8" cy="-1" r="8.8" fill="#ffbd32" stroke="#44271a" stroke-width="1.8"/>
+<circle cx="9" cy="-1" r="6.5" fill="#352a24"/>
+<circle cx="11" cy="-3" r="2.25" fill="#fff9df"/>
+<ellipse cx="-9" cy="10" rx="6.5" ry="3.6" fill="#ef905a" transform="rotate(10 -9 10)"/></g></g>
+</svg>

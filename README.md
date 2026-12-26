@@ -12,9 +12,9 @@ English Song Cover Club 公開歌單／欣賞頁的**靜態鏡像**。
 
 ## 四款網站造型
 
-右上角可切換森林合唱團、花園電台、原版亮色、原版暗色。第一次使用預設森林，沿用 LINE 合唱團角色，首頁可直接進入作品集、評審、精選輯與規則。花園為深綠暗色。選擇存於同一瀏覽器的 `engsong_club_look_v1`，不和社員帳號或票選資料連動。舊評審連結保留週次，網址裡的 `theme=light` 不會蓋過新版選擇。瀏覽器封鎖儲存時仍可切換當頁。
+右上角可切換森林合唱團、花園電台、原版亮色、原版暗色。第一次使用預設森林。網站用蜂蜜黃、可可棕與奶油白，台灣黑狗、黑冠麻鷺與石虎同台，白鶺鴒停在樹枝上。首頁可直接進入作品集、評審、精選輯與規則。花園為深綠暗色。選擇存於同一瀏覽器的 `engsong_club_look_v1`，不和社員帳號或票選資料連動。舊評審連結保留週次，網址裡的 `theme=light` 不會蓋過新版選擇。瀏覽器封鎖儲存時仍可切換當頁。
 
-正式 Pages 每次同步在複製靜態資產後執行 `python scripts/install_club_themes.py out`，為主站和個人專輯加上有版本的 `site/themes.css` 與 `site/themes.js`。靜態站保留各頁的 HTML 連結，關閉 GAS 的頁內攔截，換頁後重新整理或回上一頁都以網址為準。主站用公開顯示名配固定角色，名字另開作品集，播放連結不變。公告裡的每週作品連結保留原週次。更多頁進入 `looks/?from=more`，回 LINE 群組投票。兩套插畫沿用 `static/looks/img/`，選單、作品、評審週次和名單仍由原本頁面產生。不要編輯產出的 `out/`。缺少插畫或主要頁面結構變更時停止發布。
+正式 Pages 每次同步在複製靜態資產後執行 `python scripts/install_club_themes.py out`，為主站和個人專輯加上有版本的 `site/themes.css` 與 `site/themes.js`。靜態站保留各頁的 HTML 連結，關閉 GAS 的頁內攔截，換頁後重新整理或回上一頁都以網址為準。主站用公開顯示名配固定角色，名字另開作品集，播放連結不變。公告裡的每週作品連結保留原週次。更多頁進入 `looks/?from=more`，回 LINE 群組投票。網站專用的森林插畫和頭像放在 `site/forest-*.svg`，沿用的 LINE 圖示與票選素材放在 `static/looks/img/`。選單、作品、評審週次和名單仍由原本頁面產生。不要編輯產出的 `out/`。缺少插畫或主要頁面結構變更時停止發布。
 
 執行 `python -m unittest discover -s tests` 檢查同步流程。有 Playwright 的環境可再用 `node tests/club_themes.browser.cjs out` 在本機檢查四種寬度、切換、查歌與評審狀態。可用 `PLAYWRIGHT_MODULE` 和 `CHROMIUM_PATH` 指定已安裝的模組和瀏覽器。
 

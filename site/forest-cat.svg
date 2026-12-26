@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+<title>石虎</title>
+<defs></defs>
+<rect x="0" y="0" width="128" height="128" rx="0" fill="#ffe4aa" />
+<g transform="translate(65,65) rotate(7) scale(1.026)">
+<path d="M-42 73Q-38 28 0 19Q42 31 45 73Z" fill="#e8a043" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-29 29Q-7 47 25 32Q-19 54-30 37Z" fill="#d74c29" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-19 37Q-35 35-34 47L-16 42L-10 53Q-24 56-19 37" fill="#d74c29" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(-32,-26) rotate(-23) scale(1)">
+<path d="M-13 3Q-18-22 1-20Q20-18 13 7Z" fill="#523425" stroke="#38241a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="0" cy="-10" rx="6.5" ry="5.7" fill="#fff7dd" transform="rotate(0 0 -10)"/></g>
+<g transform="translate(32,-26) rotate(23) scale(1)">
+<path d="M-13 3Q-18-22 1-20Q20-18 13 7Z" fill="#523425" stroke="#38241a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="0" cy="-10" rx="6.5" ry="5.7" fill="#fff7dd" transform="rotate(0 0 -10)"/></g>
+<path d="M-40-7C-37-32-18-37-2-37C23-38 40-23 41-5Q42 3 47 10L42 10Q46 16 44 20L39 18C31 44-29 42-39 19L-45 22Q-46 17-42 12L-47 13Q-44 2-40-7Z" fill="#f9b951" stroke="#563020" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-39 14Q-34 10-24 12C-19 13-13 7-10 4Q-2-3 8 3C20 11 20 12 29 12Q34 11 39 15Q31 36 0 36Q-32 35-39 14Z" fill="#fff9df" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-15-33Q-15-29-10-24L-9-35L-15-33M-3-36Q-3-22 1-20Q5-30 4-36Z M10-34L10-24Q18-29 16-33Z" fill="#44271a" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="">
+<path d="M9-6 Q17-21 25-21" fill="none" stroke="#fff9df" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M13-4Q26-13 32-14" fill="none" stroke="#44271a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M29 4Q32-1 41-2L42 4Q37 2 29 4" fill="#44271a" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="36" cy="12" rx="3.4" ry="2" fill="#44271a" transform="rotate(3 36 12)"/>
+<circle cx="24" cy="-28" r="2.3" fill="#44271a"/>
+<ellipse cx="33" cy="-20" rx="2.35" ry="3.2" fill="#44271a" transform="rotate(-30 33 -20)"/>
+<ellipse cx="20" cy="-25" rx="1.7" ry="2.6" fill="#44271a" transform="rotate(20 20 -25)"/>
+<ellipse cx="8" cy="-18" rx="1.6" ry="2.4" fill="#44271a" transform="rotate(10 8 -18)"/>
+<ellipse cx="25" cy="10" rx="5.3" ry="3" fill="#fa8460" transform="rotate(0 25 10)"/></g>
+<g transform="scale(-1 1)">
+<path d="M9-6 Q17-21 25-21" fill="none" stroke="#fff9df" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M13-4Q26-13 32-14" fill="none" stroke="#44271a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M29 4Q32-1 41-2L42 4Q37 2 29 4" fill="#44271a" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="36" cy="12" rx="3.4" ry="2" fill="#44271a" transform="rotate(3 36 12)"/>
+<circle cx="24" cy="-28" r="2.3" fill="#44271a"/>
+<ellipse cx="33" cy="-20" rx="2.35" ry="3.2" fill="#44271a" transform="rotate(-30 33 -20)"/>
+<ellipse cx="20" cy="-25" rx="1.7" ry="2.6" fill="#44271a" transform="rotate(20 20 -25)"/>
+<ellipse cx="8" cy="-18" rx="1.6" ry="2.4" fill="#44271a" transform="rotate(10 8 -18)"/>
+<ellipse cx="25" cy="10" rx="5.3" ry="3" fill="#fa8460" transform="rotate(0 25 10)"/></g>
+<g transform="translate(-15,0) rotate(0) scale(1)">
+<path d="M-5 1C-4-4 3-5 5 1" fill="none" stroke="#37271f" stroke-width="3.15" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g transform="translate(15,0) rotate(0) scale(1)">
+<ellipse cx="0" cy="0" rx="3.9" ry="5" fill="#37271f" transform="rotate(0 0 0)"/>
+<circle cx="1" cy="-1.4" r="1.45" fill="#fff9df"/></g>
+<path d="M-4 6Q-3 11 0 11Q3 11 5 6Q0 4-4 6Z" fill="#44271a" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-7 15Q0 19 7 14Q7 26 0 26Q-6 25-7 15Z" fill="#ec744d" stroke="#563020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></g>
+</svg>

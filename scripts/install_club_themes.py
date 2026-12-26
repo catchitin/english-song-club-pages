@@ -24,7 +24,8 @@ def install(out, source=SITE):
         if not (out / "looks" / "img" / "forest" / icon.decode()).is_file():
             raise ValueError(f"Missing club artwork: forest/{icon.decode()}")
     art = ("garden.svg", "forest-boughs.svg", "forest-stage.svg", "forest-festoon.svg",
-           "forest-crown.svg", "forest-band.svg", "forest-listen.svg", "forest-meadow.svg")
+           "forest-crown.svg", "forest-band.svg", "forest-listen.svg", "forest-meadow.svg",
+           "forest-dog.svg", "forest-heron.svg", "forest-cat.svg", "forest-wagtail.svg")
     assets = (style, controller, *(source / name for name in art))
     digest = hashlib.sha256(b"\x00".join(p.read_bytes() for p in assets)).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'

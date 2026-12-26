@@ -106,6 +106,18 @@ async function check(browser) {
     document.querySelectorAll('a[href]').forEach(a => a.classList.add('fixture-visited'));
   });
   assert.deepEqual(await colors(), original, 'Already played tracks must keep their text colour');
+  // Theme-specific drawings must stay aligned with the same member in each view.
+  assert.ok(await p.evaluate(() => {
+    const avatars = ['forest-dog.svg', 'forest-heron.svg', 'forest-cat.svg'];
+    const credits = [...document.querySelectorAll('.club-track[data-face],.club-members .club-artist[data-face]')];
+    const style = (el, pseudo) => getComputedStyle(el, pseudo).backgroundImage;
+    const artist = document.querySelector('#npa [data-face]');
+    const pic = document.querySelector('.player .pic');
+    return style(document.querySelector('.osbar'), '::before').includes('forest-wagtail.svg') &&
+      style(document.querySelector('.club-cover')).includes('forest-band.svg') &&
+      credits.every(el => style(el, '::before').includes(avatars[el.dataset.face])) &&
+      (!artist || (pic && style(pic).includes(avatars[artist.dataset.face])));
+  }), 'Forest portraits or stage missing');
   // All anchors must preserve their meaning, even for late-loaded cards.
   const artist = p.locator('.club-recent .club-artist').first();
   const name = await artist.innerText();

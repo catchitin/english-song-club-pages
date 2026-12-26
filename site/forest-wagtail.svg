@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 112" width="220" height="112">
+  <title>枝頭的白鶺鴒</title>
+  <path fill="#9a5628" stroke="#552e1a" stroke-width="4" stroke-linejoin="round" d="M8 108Q66 83 102 81Q143 81 186 74Q158 87 107 90L82 111Z"/>
+  <path fill="none" stroke="#583219" stroke-width="4" stroke-linecap="round" d="M171 81Q184 65 203 58"/>
+  <path fill="#5c8e37" d="M182 71Q181 48 198 36Q203 58 182 71M189 65Q198 51 218 56Q212 68 189 65Z"/>
+  <path fill="#326337" d="M57 99Q26 95 29 70Q53 74 57 99M55 97Q45 80 65 70Q75 88 55 97Z"/>
+    <g transform="translate(114 44)" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#332b28" stroke="#332b28" stroke-width="3.3" d="M-19 3Q-50-3-101-27L-93-15Q-53 7-29 14Z"/>
+      <path fill="none" stroke="#fff9e7" stroke-width="3.1" d="M-95-21Q-65-6-44-2"/>
+      <path stroke="#392b21" stroke-width="3.8" fill="none" d="M-11 13L-8 35H-2M12 19L15 34H23"/>
+      <path fill="#fffced" stroke="#352b21" stroke-width="3.8" d="M-43 4Q-22-3-15-17C-11-51 33-53 35-23Q34-17 31-11C39 25 1 36-24 17Z"/>
+      <path fill="#352e28" d="M-17-13Q-9-49 17-41L11-32Q-1-32-4-19Q8-13 28-23Q16-11 5-9L1-6Q-12-13-17-13ZM12-6Q22-9 31-16Q34-12 34-6L26 10Q15 5 12-6Z"/>
+      <circle cx="18" cy="-24" r="5" fill="#312824"/><circle cx="19" cy="-25" r="1.6" fill="#fff"/>
+      <path fill="#302722" d="M30-24L53-22L31-16Z"/>
+      <path stroke="#332c26" stroke-width="3" fill="#72675a" d="M-51 2Q-17-18-5-10C8-4 1 18-20 13Z"/>
+      <path fill="#312e29" d="M-48 3L-21-3L-10 12L-24 13Z"/>
+      <path d="M-27-2L-20 7M-16-4L-10 4" stroke="#fefaea" stroke-width="4"/>
+    </g>
+</svg>
