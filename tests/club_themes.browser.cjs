@@ -91,6 +91,21 @@ async function check(browser) {
     const urls = s => Array.from(document.querySelectorAll(s), a => a.href);
     return JSON.stringify(urls('.club-raw a:not(.club-artist)')) === JSON.stringify(urls('.club-track a.club-record'));
   }));
+  // The browser masks real history. Give the same selectors an equivalent test class.
+  const colors = () => p.locator('.club-track a, .club-all, .club-jump')
+    .evaluateAll(links => links.map(a => getComputedStyle(a).color));
+  const original = await colors();
+  await p.evaluate(() => {
+    for (const sheet of document.styleSheets) {
+      if (!sheet.href?.startsWith(location.origin)) continue;
+      for (const rule of sheet.cssRules) {
+        if (rule.selectorText?.includes(':visited'))
+          rule.selectorText = rule.selectorText.replaceAll(':visited', '.fixture-visited');
+      }
+    }
+    document.querySelectorAll('a[href]').forEach(a => a.classList.add('fixture-visited'));
+  });
+  assert.deepEqual(await colors(), original, 'Already played tracks must keep their text colour');
   // All anchors must preserve their meaning, even for late-loaded cards.
   const artist = p.locator('.club-recent .club-artist').first();
   const name = await artist.innerText();
@@ -136,6 +151,32 @@ async function check(browser) {
   assert.equal(await preview.count(),1);
   assert.equal(await preview.getAttribute('href'),'looks/?from=more');
   console.log('Album, avatars, raw URLs, '+calls.length+' weekly announcements and voting link passed');
+  // The public mirror needs native history, even when entering from a shared chart link.
+  const view = async key => {
+    await p.waitForURL(root + key + '.html', {waitUntil:'load'});
+    await p.waitForFunction(v => document.documentElement.dataset.clubView === v, key);
+    assert.equal(new URL(p.url()).pathname, '/' + key + '.html');
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.clubView), key);
+  };
+  await go('top.html');
+  for (const section of ['songs', 'home', 'appreciate']) {
+    await p.locator('#nav a[data-v="'+section+'"]').click();
+    await view(section);
+  }
+  await p.reload({waitUntil:'load'});
+  await view('appreciate');
+  await p.goBack({waitUntil:'load'});
+  await view('home');
+  await p.goForward({waitUntil:'load'});
+  await view('appreciate');
+  await go('board.html');
+  const member = p.locator('button.membtn').first();
+  const artistName = (await member.textContent()).trim();
+  await member.click();
+  assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(1)), artistName);
+  await p.reload({waitUntil:'load'});
+  assert.ok((await p.locator('#ctl').innerText()).includes(artistName+' 的作品集'));
+  console.log('Reload, back/forward and member album URL passed');
   const sizes = [320,390,768,1280];
   let checks = 0;
   for (const file of files) {
@@ -165,7 +206,7 @@ async function check(browser) {
   assert.equal(await picked(), 'forest');
   await choose('dark');
   assert.deepEqual(failures, []);
-  console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, SPA and storage passed');
+  console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, navigation and storage passed');
 }
 (async () => {
   const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH || undefined,

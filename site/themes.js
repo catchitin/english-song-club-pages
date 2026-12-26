@@ -1,4 +1,4 @@
-/* Runs only in the public club mirror. GAS still owns navigation, content and state. */
+/* Runs only in the public club mirror. GAS provides the content and link targets. Pages uses native navigation. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -300,6 +300,20 @@
     const list = document.getElementById('list');
     if (!host || !nav || !list) { root.classList.remove('club-art'); delete root.dataset.club; return; }
     picker(host);
+    const heading = document.getElementById('ttl');
+    const prefix = heading?.textContent.match(/^[♪♬★※🪁]\s+/u)?.[0];
+    if (prefix && !heading.childElementCount) {
+      const inner = node('span', '');
+      inner.append(node('span', 'club-prefix', prefix), heading.textContent.slice(prefix.length));
+      heading.replaceChildren(inner);
+    }
+    // The member table opens an album in place. Keep its public deep link on reload.
+    list.addEventListener('click', e => {
+      const name = e.target.closest('button.membtn')?.textContent.trim();
+      if (name && root.dataset.clubView === 'board') {
+        history.replaceState(history.state, '', '#' + encodeURIComponent(name));
+      }
+    }, true);
     const brand = shortcut('home.html', 'club-brand');
     const title = node('span', 'club-wordmark', '英唱小幫手');
     title.append(node('small', '', 'English Song Club'));
@@ -308,7 +322,12 @@
     const feature = node('div', 'club-feature');
     const cover = shortcut('songs.html', 'club-cover');
     cover.setAttribute('aria-label', '作品集，聽聽大家的翻唱');
-    feature.append(cover, shortcut('hall.html', 'club-jump', 'MVP 精選輯'),
+    // In the forest layout the drawing and live title share one link.
+    const label = node('span', 'club-cover-label');
+    label.append(node('i', '', 'Song Club'), node('strong', '', '作品集'), node('span', '', '聽聽大家的翻唱'));
+    cover.append(label);
+    feature.append(cover, shortcut('appreciate.html', 'club-jump club-judge', '評審入口'),
+      shortcut('hall.html', 'club-jump', 'MVP 精選輯'),
       shortcut('rules.html', 'club-jump', '社團規則'));
     list.before(feature);
 
@@ -353,8 +372,7 @@
         else section.classList.add('club-week');
       }
     }
-    // Some sections navigate in place, others are separate HTML pages. Do not
-    // call show() when changing a theme: it would reset searches and reshuffle reviews.
+    // Switching themes in place preserves searches and the review order.
     // Following a different weekly link in this tab need not reload the HTML.
     window.addEventListener('hashchange', () => {
       if (root.dataset.clubView !== 'appreciate') return;

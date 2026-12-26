@@ -1,40 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="110" viewBox="0 0 720 110">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="110" viewBox="0 0 720 110">
   <defs>
-    <g id="flag">
-      <path d="M-23 0 H23 V43L0 33 -23 43Z" fill="currentColor" stroke="#7f371f" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M-19 6H19" fill="none" stroke="#fff7c4" stroke-width="3"/>
-    </g>
-    <g id="star"><path d="M0-13Q1-1 9 0Q1 2 0 13Q-2 1-10 0Q-2-1 0-13" fill="currentColor"/></g>
-    <g id="light">
-      <path stroke="#63331b" stroke-width="5" stroke-linecap="round" d="M0 0v9"/>
-      <ellipse fill="#fff4a7" opacity=".8" cy="19" rx="15" ry="16"/>
-      <circle fill="currentColor" cy="18" r="10" stroke="#713620" stroke-width="2.4"/>
-      <circle fill="#fffce8" cx="-3" cy="15" r="3.5"/>
-    </g>
-    <g id="leaves">
-      <path fill="#40823a" d="M0 0Q19 5 52-29Q13-34 0 0M1 0Q38 1 49 30Q12 30 1 0"/>
-      <path fill="#9ebd34" d="M0 0Q-24 30-17 45Q10 35 0 0"/>
-    </g>
+    <linearGradient id="leaf" x1="0" y1="1" x2=".8" y2=".2">
+      <stop stop-color="#22603c"/><stop offset="1" stop-color="#6caa3b"/>
+    </linearGradient>
+    <linearGradient id="honey" x2=".8" y2=".6">
+      <stop stop-color="#ffda53"/><stop offset="1" stop-color="#f5a42b"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2="0">
+      <stop stop-color="#be8c2c" stop-opacity=".1"/><stop offset=".25" stop-color="#cf953a"/>
+      <stop offset=".77" stop-color="#d5a743"/><stop offset="1" stop-color="#e9ac38" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <path fill="none" stroke="#6d3a23" stroke-width="3.5" d="M18 27Q186 106 359 10Q532 106 702 27"/>
-  <use xlink:href="#flag" color="#ff7140" transform="translate(74 49) rotate(16)"/>
-  <use xlink:href="#light" x="117" y="58" color="#ffbe35"/>
-  <use xlink:href="#flag" color="#73be8d" transform="translate(161 61) rotate(1)"/>
-  <use xlink:href="#light" x="206" y="59" color="#ff8358"/>
-  <use xlink:href="#flag" color="#ffbc38" transform="translate(249 53) rotate(-13)"/>
-  <use xlink:href="#light" x="293" y="41" color="#fff6cc"/>
-  <use xlink:href="#flag" color="#f66f63" transform="translate(335 22) rotate(-26) scale(.75)"/>
-  <use xlink:href="#flag" color="#ffba3f" transform="translate(385 23) rotate(26) scale(.75)"/>
-  <use xlink:href="#light" x="426" y="41" color="#fc7540"/>
-  <use xlink:href="#flag" color="#6ac08d" transform="translate(470 53) rotate(13)"/>
-  <use xlink:href="#light" x="514" y="60" color="#ffcd48"/>
-  <use xlink:href="#flag" color="#ff825e" transform="translate(558 61) rotate(-1)"/>
-  <use xlink:href="#light" x="602" y="58" color="#fff5a1"/>
-  <use xlink:href="#flag" color="#ffce54" transform="translate(646 49) rotate(-16)"/>
-  <use xlink:href="#star" x="112" y="26" color="#f97533"/>
-  <use xlink:href="#star" x="227" y="31" color="#efad28"/>
-  <use xlink:href="#star" x="603" y="27" color="#f07134"/>
-  <use xlink:href="#leaves" transform="translate(28 30) rotate(2) scale(.85)"/>
-  <use xlink:href="#leaves" transform="translate(692 29) rotate(-12) scale(-.83 .83)"/>
-  <path fill="#2c704a" d="M356 82V56L380 51V75C380 85 362 87 364 77Q365 72 375 73V61L361 64V83C361 94 343 95 345 86Q346 80 356 82"/>
+  <!-- The two lengths of cord turn into a staff in the opening. -->
+  <g fill="none" stroke="url(#brass)" stroke-width="1.55" opacity=".81">
+    <path d="M206 67C311 70 320 8 413 27S548 79 604 48"/>
+    <path d="M204 74C307 80 325 14 411 34S541 87 599 57"/>
+    <path d="M200 82C311 88 325 22 409 41S537 95 594 66"/>
+    <path d="M199 90C313 97 328 30 407 48S530 104 586 75"/>
+    <path d="M193 97C307 109 331 37 405 55S519 111 580 84"/>
+  </g>
+  <path stroke="#714521" stroke-width="3" d="M29 17Q149 93 283 46M484 38Q565 87 686 17" fill="none" stroke-linecap="round"/>
+  <g stroke="#814320" stroke-linejoin="round" stroke-width="2.1">
+    <path fill="#e96036" d="M68 38Q91 48 115 53L103 99 83 80 58 86Z"/>
+    <path fill="#ffdf8c" d="M68 38Q91 48 115 53L113 60Q89 55 67 45Z" stroke="none"/>
+    <path fill="url(#honey)" d="M131 57L165 60 144 93Z"/>
+    <path fill="#218052" d="M178 61L223 59 226 95 204 90 184 103Z"/>
+    <path d="M182 74L224 70M184 81L225 77" stroke="#fce6ab" stroke-width="3"/>
+    <path fill="url(#honey)" d="M520 53Q542 59 561 58L554 94 538 84 519 90Z"/>
+    <path fill="#e67448" d="M574 58L613 51 605 94Z"/>
+    <path fill="#428549" d="M622 48L653 34 664 68 642 67 636 79Z"/>
+    <path d="M629 53L655 41M632 59L658 47M525 60L555 64" stroke="#fff1ba" stroke-width="2.8"/>
+  </g>
+  <g stroke="#644023" fill="none" stroke-width="2">
+    <path d="M243 57Q273 41 328 24M474 16Q496 41 539 58M6 9Q47 23 82 54M707 8Q684 25 641 43"/>
+  </g>
+  <path fill="url(#leaf)" d="M62 36Q60 10 14 1Q24 22 62 36M37 24Q8 22 2 53Q25 52 37 24M275 42Q269 7 237 8Q242 34 275 42M289 35Q311 4 345 12Q329 30 289 35M521 51Q519 20 558 15Q553 43 521 51M663 32Q681 3 712 5Q700 25 663 32M678 25Q682 56 717 61Q711 34 678 25"/>
+  <path fill="#9abe42" d="M63 37Q77 6 109 13Q98 35 63 37M41 27Q49 50 31 70Q18 43 41 27M275 43Q310 30 317 53Q291 62 275 43M498 38Q512 13 496 5Q480 17 498 38M665 31Q647 9 617 10Q626 32 665 31M687 22Q711 14 720 28Q706 40 687 22"/>
+  <g fill="none" stroke="#dee788" stroke-linecap="round" stroke-width="1.7">
+    <path d="M18 41L34 26M44 24L25 9M249 18L270 38M300 29L326 16M528 42L550 22M672 28L699 11M684 34L705 53"/>
+  </g>
+  <g fill="#1b6342">
+    <path d="M357 62V25L395 16V50C398 64 371 71 373 57Q374 49 389 49V29L363 36V63C362 80 333 82 338 69Q342 60 357 62Z" transform="rotate(8 367 50)"/>
+    <path d="M449 65V37Q458 50 469 52Q472 65 455 58V68C455 78 433 81 435 70Q437 64 449 65Z" fill="#c25822" transform="rotate(13 453 56)"/>
+  </g>
+  <g fill="#f5a823">
+    <path d="M219 14Q221 27 231 29Q221 31 219 43Q216 31 206 29Q217 26 219 14M584 17Q586 25 591 26Q585 28 584 35Q582 28 576 26Q583 24 584 17"/>
+  </g>
 </svg>

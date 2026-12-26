@@ -20,6 +20,8 @@ class ClubThemesTest(unittest.TestCase):
             base.mkdir(parents=True)
             for asset in ('avatar', 'profile-1', 'item-0', 'item-1', 'item-2'):
                 (base / (asset + '.webp')).touch()
+        for i in (1, 4, 5, 6, 8, 9, 11, 12):
+            (self.out / 'looks/img/forest' / f'symbol-{i}.svg').touch()
         for page in ('index', 'home', 'songs', 'leave', 'appreciate', 'me-Example%20Name', 'looks/index'):
             (self.out / (page + '.html')).write_bytes(HEAD + BODY)
 
@@ -34,8 +36,18 @@ class ClubThemesTest(unittest.TestCase):
         self.assertEqual(install(self.out), 0)
         self.assertTrue((self.out / 'club/themes.css').is_file())
         self.assertTrue((self.out / 'club/themes.js').is_file())
-        for art in ('garden', 'forest-boughs', 'forest-stage', 'forest-festoon', 'forest-songbird', 'forest-crown'):
+        for art in ('garden', 'forest-boughs', 'forest-stage', 'forest-festoon',
+                    'forest-crown', 'forest-band', 'forest-listen', 'forest-meadow'):
             self.assertTrue((self.out / 'club' / (art + '.svg')).is_file())
+
+    def test_export_uses_native_links_without_changing_member_text(self):
+        page = self.out / 'home.html'
+        base = b',BASE="https://example.org/exec"'
+        code = base + b',CAN_SPA=true,HAS_REVIEW=true;(function(){'
+        message = b'",CAN_SPA=true,HAS_REVIEW=true;(function(){"'
+        page.write_bytes(HEAD + BODY.replace(b'var D=[];', b'var D=' + message + code + b'})()'))
+        install(self.out)
+        self.assertIn(message + base + b',CAN_SPA=false,HAS_REVIEW=true;', page.read_bytes())
 
     def test_missing_hook_stops_before_modifying_pages(self):
         (self.out / 'leave.html').write_bytes(HEAD + BODY.replace(b'th-light', b'new-btn'))

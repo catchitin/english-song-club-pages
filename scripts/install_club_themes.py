@@ -20,7 +20,11 @@ def install(out, source=SITE):
         for name in ("avatar", "profile-1", "item-0", "item-1", "item-2"):
             if not (out / "looks" / "img" / theme / (name + ".webp")).is_file():
                 raise ValueError(f"Missing club artwork: {theme}/{name}")
-    art = ("garden.svg", "forest-boughs.svg", "forest-stage.svg", "forest-festoon.svg", "forest-songbird.svg", "forest-crown.svg")
+    for icon in set(re.findall(rb"symbol-[0-9]+\.svg", style.read_bytes())):
+        if not (out / "looks" / "img" / "forest" / icon.decode()).is_file():
+            raise ValueError(f"Missing club artwork: forest/{icon.decode()}")
+    art = ("garden.svg", "forest-boughs.svg", "forest-stage.svg", "forest-festoon.svg",
+           "forest-crown.svg", "forest-band.svg", "forest-listen.svg", "forest-meadow.svg")
     assets = (style, controller, *(source / name for name in art))
     digest = hashlib.sha256(b"\x00".join(p.read_bytes() for p in assets)).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'
@@ -38,6 +42,10 @@ def install(out, source=SITE):
             if head.count(MARKER) != 1 or tags not in head:
                 raise ValueError(f"Rebuild {page.name} from fresh mirror HTML")
             continue
+        # Pages has a real HTML document per view. The GAS in-frame handler otherwise
+        # cancels those links and swaps content without updating URL or history.
+        body = re.sub(rb'(?<=/exec"),CAN_SPA=true(?=,HAS_REVIEW=(?:true|false);\(function\(\)\{)',
+                      b',CAN_SPA=false', body, count=1)
         changes[page] = head + tags + end + body
     dest = out / "club"
     dest.mkdir(exist_ok=True)

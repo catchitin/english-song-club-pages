@@ -21,7 +21,7 @@
       <path fill="currentColor" d="M0 0Q-8-34-42-45Q-7-44-3-24Q-9-51 11-68L8-19Q24-47 48-37Q21-24 14 1"/>
     </g>
   </defs>
-  <path fill="#a6c642" d="M0 98Q220 99 271 289T300 533Q252 97 600 35V534H0Z"/>
+  <path fill="#a6c642" d="M0 98Q220 99 271 289Q287 348 300 500Q326 109 600 35V534H0Z"/>
   <path fill="#78ac3c" d="M0 113Q260 160 277 396L300 534Q293 173 600 118V534H0Z"/>
   <g color="#397f45">
     <use xlink:href="#fir" transform="translate(17 27) scale(1.12)"/>
