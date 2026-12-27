@@ -45,8 +45,14 @@ async function check(browser) {
     assert.equal(await open.getAttribute('aria-expanded'), 'false');
   }
   assert.ok(files.length >= 11);
+  for (const file of ['index.html', 'songs.html']) {
+    await go(file);
+    assert.equal(await picked(), 'garden');
+    assert.equal(await open.getAttribute('data-look'), 'garden');
+    assert.equal(await p.evaluate(() => localStorage.getItem('engsong_club_look_v1')), null);
+  }
   await go('appreciate.html?theme=light');
-  assert.equal(await picked(), 'forest');
+  assert.equal(await picked(), 'garden');
   assert.deepEqual(await p.locator('.club-option').allTextContents(), names);
   await open.focus();
   await p.keyboard.press('ArrowDown');
@@ -215,7 +221,7 @@ async function check(browser) {
   }
   await p.addInitScript(() => Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked');}}));
   await go('index.html');
-  assert.equal(await picked(), 'forest');
+  assert.equal(await picked(), 'garden');
   await choose('dark');
   assert.deepEqual(failures, []);
   console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, navigation and storage passed');

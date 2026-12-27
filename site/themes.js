@@ -20,7 +20,7 @@
     root.dataset.club = id;
     root.classList.toggle('club-art', id === 'garden' || id === 'forest');
   }
-  paint(valid(prior) ? prior : themes[0][0]);
+  paint(valid(prior) ? prior : 'garden');
 
   function node(tag, cls, text) {
     const el = document.createElement(tag);
