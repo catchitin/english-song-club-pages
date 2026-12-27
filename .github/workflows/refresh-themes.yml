@@ -1,0 +1,46 @@
+name: Refresh themes on the published club site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  themes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore the current successful mirror without resyncing data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests
+          curl -fsSL --retry 2 "https://catchitin.github.io/english-song-club-pages/sync-status.json?t=$GITHUB_RUN_ID" -o live.json
+          run=$(jq -er '.run_id | select(test("^[0-9]+$"))' live.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > mirror.json
+          jq -e --slurpfile live live.json '.path == ".github/workflows/mirror.yml" and .head_branch == "main" and .conclusion == "success" and .head_sha == $live[0].source_commit' mirror.json
+          test "$run" = "$(gh run list --workflow mirror.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          gh run download "$run" --name github-pages --dir previous
+          mkdir out
+          python3 -c "import tarfile; tarfile.open('previous/artifact.tar').extractall('out', filter='data')"
+      - name: Replace the theme assets and verify unchanged page content
+        run: python3 -m scripts.refresh_themes out live.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: deployment
+        uses: actions/deploy-pages@v4

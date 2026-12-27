@@ -1,8 +1,11 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from scripts.install_club_themes import install
+from scripts.fetch_mirror import VIEWS
+from scripts.refresh_themes import refresh, THEME_TAGS
 
 
 HEAD = b'<!DOCTYPE html><html><head><link rel="stylesheet" href="style.css"></head>'
@@ -68,3 +71,33 @@ class ClubThemesTest(unittest.TestCase):
         page.write_bytes(page.read_bytes().replace(b'club/themes.js?v=', b'club/themes.js?v=old'))
         with self.assertRaisesRegex(ValueError, 'fresh mirror'):
             install(self.out)
+
+    def prepare_published_pages(self):
+        self.marker = self.out / 'sync-status.json'
+        self.live = {'published_at': 'original time', 'run_id': '12', 'source_commit': 'original'}
+        self.marker.write_text(json.dumps(self.live))
+        for page in ['index', *VIEWS, 'me-Test']:
+            (self.out / (page + '.html')).write_bytes(HEAD + BODY)
+        install(self.out)
+
+    def test_preserves_data_and_age_with_new_look(self):
+        self.prepare_published_pages()
+        for page in self.out.glob('*.html'):
+            html = page.read_bytes()
+            page.write_bytes(html.replace(THEME_TAGS.search(html)[1], b'0' * 20))
+        refresh(self.out, self.live, 'new', '34')
+        data = json.loads(self.marker.read_bytes())
+        self.assertEqual(data.pop('theme'), {'source_commit': 'new', 'run_id': '34'})
+        self.assertEqual(data, self.live)
+        for page in self.out.glob('*.html'):
+            self.assertEqual(THEME_TAGS.sub(b'', page.read_bytes()), HEAD + BODY)
+            self.assertNotIn(b'0' * 20, page.read_bytes())
+
+    def test_rejects_other_snapshot_or_incomplete_site(self):
+        self.prepare_published_pages()
+        with self.assertRaisesRegex(ValueError, 'currently published'):
+            refresh(self.out, dict(self.live, run_id='other'), 'new', '34')
+        (self.out / 'songs.html').unlink()
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            refresh(self.out, self.live, 'new', '34')
+        self.assertEqual(json.loads(self.marker.read_bytes()), self.live)

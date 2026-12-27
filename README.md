@@ -25,7 +25,8 @@ English Song Cover Club 公開歌單／欣賞頁的**靜態鏡像**。
 ## 排程保活與故障恢復
 
 - `mirror.yml` 的獨立 `keepalive` job 使用內建 `GITHUB_TOKEN`，每月最多提交一次 `.github/health/scheduler-month.txt`，避免公開 repo 60 天閒置停用。即使抓取 GAS 失敗仍會保活。提交不會遞迴觸發工作流。
-- 每次發布包含 `sync-status.json`，記錄 UTC 發布時間、來源 commit 與 run ID；只在 Pages 發布成功後成為公開證據。
+- `sync-status.json` 記錄最近一次完整資料同步的 UTC 時間、來源 commit 與 run ID。
+- 只改造型時可在 main 手動執行 `gh workflow run refresh-themes.yml --ref main`。流程會核對線上版本與最近一次成功同步的完整發布檔，僅更新造型檔案和引用版本。資料時間不變，造型發布紀錄另存於 `sync-status.json` 的 `theme`。發布檔過期或不符就停止。原本的定時同步照常執行。
 - 抓頁最多三個同時請求，保留三次重試、120 秒 timeout 與完整批次成功才發布。mirror job 上限 40 分鐘，避免卡住阻塞後續同步。
 - Windows 工作排程器 `EnglishSongClub-PagesWatchdog` 每小時執行 `scripts/watch-mirror.ps1`：官方 GitHub CLI 讀回排程狀態，停用則啟用並補跑；網站超過 3 小時未更新且無進行中工作則補跑，超過 4 小時或連線／首頁異常則通知。同類異常通知間隔至少 6 小時。
 - 正常時靜默。排程經 `wscript.exe //B //NoLogo` → `scripts/watch-mirror-hidden.vbs` → 隱藏 PowerShell → GitHub CLI；啟動器以 `WScript.Shell.Run(..., 0, True)` 從建立程序時隱藏視窗，等待完成並傳回原 exit code，避免直接啟動 PowerShell 的黑窗閃現。狀態、恢復與錯誤紀錄在 repo 外 `G:/My Coding/english-song-club-local/pages-watchdog/`。使用已登入 Windows 使用者的 GitHub CLI 正式 OAuth；不存新 token。
