@@ -6,6 +6,7 @@
   const themes = [
     ['forest', '森林合唱團'],
     ['garden', '花園電台'],
+    ['forest-rabbit', '森林合唱團-兔兔'],
     ['light', '原版亮色'],
     ['dark', '原版暗色']
   ];
@@ -18,7 +19,7 @@
   const prior = stored();
   function paint(id) {
     root.dataset.club = id;
-    root.classList.toggle('club-art', id === 'garden' || id === 'forest');
+    root.classList.toggle('club-art', id === 'garden' || id === 'forest' || id === 'forest-rabbit');
   }
   paint(valid(prior) ? prior : 'garden');
 

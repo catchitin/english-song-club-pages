@@ -8,8 +8,8 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['森林合唱團', '花園電台', '原版亮色', '原版暗色'];
-const styles = ['garden', 'forest', 'light', 'dark'];
+const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '原版亮色', '原版暗色'];
+const styles = ['garden', 'forest', 'forest-rabbit', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
 async function check(browser) {
@@ -195,6 +195,18 @@ async function check(browser) {
   await p.reload({waitUntil:'load'});
   assert.ok((await p.locator('#ctl').innerText()).includes(artistName+' 的作品集'));
   console.log('Reload, back/forward and member album URL passed');
+  await go('home.html');
+  await choose('forest-rabbit');
+  await p.reload({waitUntil:'load'});
+  assert.equal(await picked(),'forest-rabbit');
+  assert.equal(await p.locator('.club-current').innerText(),'森林合唱團-兔兔');
+  const hasArt = (sel,pseudo,name) => p.evaluate(([s,pic,f])=>getComputedStyle(document.querySelector(s),pic).backgroundImage.includes(f),[sel,pseudo,name]);
+  await p.setViewportSize({width:1366,height:850});
+  assert.ok(await hasArt('body','::before','forest-boughs.svg'));
+  assert.ok(await hasArt('.club-cover',null,'forest-rabbit-band.svg'));
+  await p.setViewportSize({width:390,height:844});
+  assert.ok(await hasArt('.osbar','::before','forest-wagtail.svg'));
+  await choose('forest');
   const sizes = [320,390,768,1280];
   let checks = 0;
   for (const file of files) {
@@ -202,7 +214,7 @@ async function check(browser) {
     assert.equal(await picked(),'forest');
     assert.equal(await open.count(), 1);
     await p.evaluate(() => { window.originalList = document.getElementById('list'); });
-    for (const style of ['light','dark','garden','forest']) {
+    for (const style of ['light','dark','garden','forest-rabbit','forest']) {
       await choose(style);
       for (const width of sizes) {
         await p.setViewportSize({width,height:850});
