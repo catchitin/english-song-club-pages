@@ -13,6 +13,23 @@ BODY = (b'<body><div id="th"><button id="th-light"></button><button id="th-dark"
         b'<div id="nav"></div><div id="list"></div><script>var D=[];</script></body></html>')
 
 
+class LookPreviewTest(unittest.TestCase):
+    def test_look_preview_has_no_ballot_prompt(self):
+        root = Path(__file__).resolve().parents[1]
+        looks = root / 'static' / 'looks'
+        page = (looks / 'index.html').read_text(encoding='utf-8')
+        script = (looks / 'gallery.js').read_text(encoding='utf-8')
+        entry = (root / 'site' / 'themes.js').read_text(encoding='utf-8')
+        self.assertIn('英唱小幫手｜造型預覽', page)
+        self.assertIn('小幫手造型預覽', entry)
+        self.assertIn('looks/?from=more', entry)
+        self.assertIn('我的資料', page)
+        self.assertIn('換造型', page)
+        self.assertNotRegex(page + script + entry, r'造型票選|群組投[ 票]|回 LINE 投票|記錄選票')
+        self.assertIn('/looks/img/looks-preview.jpg', page)
+        self.assertTrue((looks / 'img' / 'looks-preview.jpg').is_file())
+
+
 class ClubThemesTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

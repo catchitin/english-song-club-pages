@@ -3,7 +3,7 @@ const {themes,palettes,pages,news,hit,titles,icons}=window.SONGCLUB;
 const $=s=>document.getElementById(s);
 const S={view:0,theme:0,page:0,button:0,thread:[],mode:'menu',device:0,natural:false,news:3,profile:0,site:0,search:'',picked:false};
 const screens=['圖文選單','公告小卡','頭像封面','社團網站'];
-const hints=['點 TO DO 試滑任務卡，選好後回 LINE 群組投票。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
+const hints=['試試三個分頁，也可以點 TO DO 滑動任務卡。','點選橫幅切換公告，個人資料已隱藏。','點開圖片看細節，也可以切換查看歡迎圖和簡介。','這裡收錄了 2026 Q4 部分作品，可以搜尋歌名或歌手。'];
 
 const iconPaths=[
  'M4 4H20V20H4ZM4 10H20M12 10V20',
@@ -26,7 +26,7 @@ function sectionFor(i){
  return 0;
 }
 const colors=(i,p=sectionFor(i))=>Object.entries(palettes[i][p]).filter(([,v])=>v[0]==='#').map(([k,v])=>`--${k==='base'?'baseMenu':k==='tile'?'tileColor':k}:${v}`).join(';');
-const label=i=>`${i+1} ${themes[i].name}`;
+const label=i=>themes[i].name;
 function artPic(i,key,alt,css='widepic'){return press(`zoom:${i}:${key}`,img(i,key,alt),css,`aria-label="放大${alt}"`)}
 const round=(i,k)=>`<span class="roundPic">${img(i,'symbol-'+k)}</span>`;
 const profileNames=['商業簡介','歡迎圖','清單小圖'];
@@ -55,7 +55,7 @@ const replies=[
  ['作品集','找一首想聽的歌，或看看歷週 MVP。',['全部作品','web:1'],['MVP 精選輯','web:2']],
  ['本季安排','開季日程、主題和休季資訊。',['開季預告','news:11'],['休季通知','news:10']],
  ['出題','先想好主題，再補上選曲方向和說明。',['試填下季題目','line:trial:extra5'],['推薦交換歌曲','line:trial:extra3'],['看出題規則','web:3']],
- ['我的資料','回顧自己參加的活動與季末結算。',['季末結算','news:9'],['活動狀態','menu:2:0']],
+ ['我的資料','回 LINE 私訊小幫手「換造型」，再點喜歡的款式。',['季末結算','news:9'],['活動狀態','menu:2:0']],
  ['社團公告','週報、下週預告和頒獎訊息。',['本週週報','news:0'],['主題週 MVP','news:3']],
  ['社團指南','新來的朋友，從一首喜歡的歌開始。',['歡迎圖','profile:1'],['社團規則','web:3']]
  ],[
@@ -117,7 +117,7 @@ function menu(i){
  ${chatTrial.active?'':press(`zoom:${i}:${src}`,svg(4),'zoomBtn','title="放大選單" aria-label="放大選單"')}</div></header>
  <div class="chatStream" tabindex="0" role="region" aria-label="模擬對話">
  <div class="chatLog"><div class="chatDay">今天</div>
- <div class="fromHelper greeting">${helperFace(i)}<span>點 TO DO 試滑任務卡。<br>回 LINE 群組投 1 或 2。</span><time>${openedAt}</time></div>
+ <div class="fromHelper greeting">${helperFace(i)}<span>點 TO DO 試滑任務卡。<br>也能切到「社團」看看。</span><time>${openedAt}</time></div>
  ${S.thread.map(m=>turn(i,m)).join('')}
  </div></div>
  <div class="viewMenu" id="menu${i}" role="group" aria-label="${pages[p]}選單" ${open?'':'hidden'}>${img(i,src,`${themes[i].name} ${pages[p]}選單`)}${areas}</div>
@@ -1250,13 +1250,13 @@ function presentation(i){
  const t=themes[i],chat=S.view===0;
  const style=chat?'chatSample':`${t.key} zone-${sectionFor(i)}`;
  return `<section data-theme="${i}" class="theme ${style}${S.theme===i?'':' off'}" style="${colors(i)}" aria-label="${label(i)}">
- <header class="themeName">${img(i,'avatar','','portrait')}<h2><em>${i+1}</em>${t.name}</h2></header>
+ <header class="themeName">${img(i,'avatar','','portrait')}<h2>${t.name}</h2></header>
  ${[menu,announcement,bio,siteFrame][S.view](i)}</section>`;
 }
 
 function render(){
  $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
- $('mobile').innerHTML='<span class="themeSwitchHint">點選造型，隨時切換比較</span>'+themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}<em>${i+1}</em>${t.name}`,'mobileTab',active(i===S.theme))).join('');
+ $('mobile').innerHTML='<span class="themeSwitchHint">點選造型，隨時切換比較</span>'+themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}${t.name}`,'mobileTab',active(i===S.theme)+' aria-label="'+t.name+'"')).join('');
  $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
  $('chooser').dataset.preview=isWeb()?['auto','phone','tablet','desktop'][S.device]:'';
  $('deviceBar').innerHTML=isWeb()?deviceStrip():'';

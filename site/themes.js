@@ -249,7 +249,7 @@
       pair.append(img);
     }
     const copy = node('span', 'club-ballot-copy');
-    copy.append(node('strong', '', '小幫手新造型票選'), node('span', '', '試玩花園電台和森林合唱團，再回 LINE 群組投票。'));
+    copy.append(node('strong', '', '小幫手造型預覽'), node('span', '', '比較花園電台和森林合唱團的選單與小卡。'));
     link.append(pair, copy, node('span', 'club-try', '試玩兩款造型'));
     card.append(link);
     return card;
