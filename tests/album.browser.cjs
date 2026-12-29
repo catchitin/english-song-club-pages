@@ -13,9 +13,13 @@ async function test(browser) {
   p.setDefaultTimeout(3500);
   const errors = [];
   p.on('pageerror', e => errors.push(e.name));
-  let fixture;
+  let fixture, previews=0;
   await p.route('**/*', r => {
     const url = new URL(r.request().url());
+    if (url.href==='https://drive.google.com/file/d/album-test-only/preview') {
+      previews++;
+      return r.fulfill({contentType:'text/html',body:'offline'});
+    }
     const cb = url.searchParams.get('callback');
     if (/^engsongRoster_[a-z0-9]+$/.test(cb) && url.searchParams.get('p')==='roster')
       return r.fulfill({contentType:'text/javascript',body:cb+'('+JSON.stringify({ok:true,members})+');'});
@@ -36,7 +40,7 @@ async function test(browser) {
   const checkLayout = async (w, h=844) => {
     await p.setViewportSize({width:w,height:h});
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-      [...document.querySelectorAll('.album,.album-track,.album-name,.album-notes,.album-intro,.album-credit,.album-play,.album-text')].every(e=>
+      [...document.querySelectorAll('.album,.album-track,.album-name,.album-notes,.album-intro,.album-credit,.album-play,.album-text,.album-find,.album-fields,.album-stats,.album-song-copy')].every(e=>
         !e.clientWidth || (e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=innerWidth+1))), 'Album overflows at '+w);
   };
   for (const m of members) {
@@ -69,11 +73,16 @@ async function test(browser) {
       return [...document.querySelectorAll('.album-track')].every((el,i)=>{
         const r=expected[i], a=el.querySelector('.album-play');
         return el.querySelector('h3').textContent===(r.song||'未命名作品') &&
-          (r.link ? a?.href===new URL(r.link).href : !a) &&
+          (r.link ? a?.href===new URL(r.link).href : !a) && !!el.querySelector('.album-song-copy')===!!r.link &&
           (!r.refl || el.querySelector('.album-refl .album-text')?.textContent===r.refl.trim()) &&
           (!r.note || el.querySelector('.album-note .album-text')?.textContent===r.note.trim());
       });
     }),'History or published feedback mismatch');
+    await p.locator('.album-find summary').click();
+    await p.locator('.album-linked input').check();
+    assert.equal(await p.locator('.album-track:visible').count(), await p.evaluate(()=>D.filter(r=>r.m===INITM&&r.link).length));
+    await p.locator('.album-clear').click();
+    assert.equal(await p.locator('.album-track:visible').count(), await p.evaluate(()=>D.filter(r=>r.m===INITM).length));
     for (const w of [320,360,390,768,1024,1440]) await checkLayout(w);
   }
   await go('board.html');
@@ -85,6 +94,10 @@ async function test(browser) {
   const artist=await last.innerText();
   await last.click();
   assert.equal(await p.locator('.album-name').innerText(),artist);
+  await p.locator('.album-find summary').click();
+  await p.locator('.album-query').fill('unmatched words for test');
+  assert.ok(await p.locator('.album-stats').isVisible());
+  assert.equal(await p.locator('.album-track:visible').count(),0);
   await p.locator('.album-share').click();
   assert.equal(await p.evaluate(()=>shared.url),root+address(artist));
   await p.locator('.club-back').click();
@@ -113,6 +126,55 @@ async function test(browser) {
   await p.locator('.album-copy').click();
   assert.equal(await p.locator('.album-address').inputValue(),root+address(m));
   assert.ok(await p.locator('.album-address').isVisible());
+  await p.locator('.album-song-copy').click();
+  const manual = p.locator('.album-track .album-address');
+  assert.equal(await manual.inputValue(),m+'｜'+fixture[0].song+'\n'+external);
+  assert.ok(await manual.evaluate(e=>e.readOnly && e.selectionStart===0 && e.selectionEnd===e.value.length));
+  await p.locator('.album-find summary').click();
+  await p.locator('.album-query').fill('only archive');
+  assert.equal(await p.locator('.album-track:visible').count(),1);
+  assert.equal(await p.locator('.album-song-copy:visible,.album-play:visible').count(),0);
+  await checkLayout(320);
+  // Filtering searches the whole album, including unopened sections, without reloading a matching player.
+  const drive='https://drive.google.com/file/d/album-test-only/view?usp=sharing';
+  fixture=[
+    {m,s:'2026 Q4',song:'River - River',t:'夏天',link:external,mvp:true},
+    {m,s:'2026 Q4',song:'Sea',t:' 夏天 ',link:external},
+    {m,s:'2026 Q3',song:'Road',t:'遠方',link:external},
+    {m,s:'2026 Q3',song:'Garden - Jessie Lee',t:'回憶',link:drive,refl:'my thoughts',note:'written feedback'},
+    {m,s:'2021 Q1',song:'Long ago',t:'回憶'},
+    {m:'Somebody else',s:'2025 Q4',song:'Elsewhere',t:'回憶',link:external}
+  ];
+  await go(address(m)+'?from=test#local');
+  await p.locator('.album-find summary').click();
+  const query=p.locator('.album-query'), season=p.locator('.album-season');
+  const titles=()=>p.locator('.album-track:visible h3').allTextContents();
+  assert.equal(await p.locator('.album-stats').innerText(),'5 首 · 3 個主題 · 4 首有連結');
+  assert.deepEqual(await season.locator('option').allTextContents(),['全部季別','2026 Q4','2026 Q3','2021 Q1']);
+  await query.fill('  ＪＥＳＳＩＥ  ');
+  assert.deepEqual(await titles(),['Garden - Jessie Lee']);
+  await p.locator('.album-song-copy:visible').click();
+  assert.equal(await p.evaluate(()=>copied),m+'｜Garden - Jessie Lee\n'+drive);
+  assert.equal(await p.locator('iframe').count(),0);
+  await p.locator('.album-play:visible').click();
+  await p.waitForSelector('#club-work-player iframe');
+  await query.fill('回憶');
+  assert.deepEqual(await titles(),['Garden - Jessie Lee','Long ago']);
+  await season.selectOption('2026 Q3');
+  assert.deepEqual(await titles(),['Garden - Jessie Lee']);
+  assert.equal(await p.locator('#club-work-player iframe:visible').count(),1);
+  await season.selectOption('2021 Q1');
+  assert.deepEqual(await titles(),['Long ago']);
+  assert.equal(await p.locator('#club-work-player').count(),0);
+  assert.equal(previews,1);
+  await p.locator('.album-linked input').check();
+  assert.match(await p.locator('.album-stats').innerText(),/找不到作品/);
+  await p.locator('.album-clear').click();
+  assert.deepEqual(await titles(),['River - River','Sea','Road']);
+  assert.ok(await query.evaluate(e=>document.activeElement===e));
+  assert.equal(await season.inputValue(),'');
+  assert.equal(await p.locator('.album-linked input').isChecked(),false);
+  assert.equal(await p.locator('.album-collection[open]').count(),0);
   fixture=[
     {m,song:'Short',link:'https://joyparty.app.link/e/example'},
     {m,song:'Web',link:'https://party-work-share.fe.joyparty.tw/?feedId=sample'},
@@ -139,8 +201,9 @@ async function test(browser) {
   fixture=[];
   await go(address(m));
   assert.match(await p.locator('.album-empty').innerText(),/第一首/);
+  assert.equal(await p.locator('.album-find').count(),0);
   assert.deepEqual(errors,[]);
-  console.log(members.length+' member albums, published text, six widths, 200%, share fallbacks, history, unsafe link and empty states passed');
+  console.log(members.length+' member albums, six widths, 200%, text, search, seasons, player, copy, fallback, history, unsafe link and empty states passed');
   await ctx.close();
 }
 (async()=>{

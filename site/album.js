@@ -37,47 +37,49 @@
     return providers.find(([,pattern]) => pattern.test(host))?.[0] || host.replace(/^www\./,'');
   }
 
-  function shareControls(name, url) {
-    const row = el('div', 'album-tools');
-    const copy = button('複製連結', 'album-copy');
-    const share = button('分享專輯', 'album-share');
+  function copyControls(row, copy, value, label) {
     const hint = el('span', 'album-status');
     hint.setAttribute('role', 'status');
-    const manual = el('input', 'album-address');
-    manual.readOnly = true;
-    manual.hidden = true;
-    manual.setAttribute('aria-label', '專輯連結');
-    manual.value = url;
-    manual.addEventListener('click', () => manual.select());
-    async function copyLink() {
+    function reset() {
+      hint.textContent = '';
+      row.querySelector('.album-address')?.remove();
+    }
+    copy.addEventListener('click', async () => {
+      reset();
       try {
-        await navigator.clipboard.writeText(url);
-        manual.hidden = true;
-        hint.textContent = '已複製專輯連結';
+        await navigator.clipboard.writeText(value);
+        hint.textContent = '已複製' + label;
       } catch (_) {
-        manual.hidden = false;
-        hint.textContent = '請長按或選取下方連結複製';
+        const manual = el(value.includes('\n') ? 'textarea' : 'input', 'album-address');
+        manual.readOnly = true;
+        manual.setAttribute('aria-label', label);
+        manual.value = value;
+        manual.addEventListener('click', () => manual.select());
+        hint.textContent = '請長按或選取下方內容複製';
+        row.append(manual);
         manual.focus();
         manual.select();
       }
-    }
-    share.addEventListener('click', async () => {
-      hint.textContent = '';
-      manual.hidden = true;
-      if (!navigator.share) return copyLink();
-      try {
-        await navigator.share({title:name + ' 的翻唱作品集', url});
-      } catch (error) {
-        if (error.name !== 'AbortError') await copyLink();
-      }
     });
-    copy.addEventListener('click', copyLink);
-    if (navigator.share) row.append(share, copy);
-    else {
-      copy.textContent = '複製專輯連結';
-      row.append(copy);
+    row.append(copy, hint);
+    return reset;
+  }
+  function shareControls(name, url) {
+    const row = el('div', 'album-tools');
+    const copy = button(navigator.share ? '複製連結' : '複製專輯連結', 'album-copy');
+    const reset = copyControls(row, copy, url, '專輯連結');
+    if (navigator.share) {
+      const share = button('分享專輯', 'album-share');
+      share.addEventListener('click', async () => {
+        reset();
+        try {
+          await navigator.share({title:name + ' 的翻唱作品集', url});
+        } catch (error) {
+          if (error.name !== 'AbortError') copy.click();
+        }
+      });
+      row.prepend(share);
     }
-    row.append(hint, manual);
     return row;
   }
 
@@ -112,7 +114,7 @@
     const parts = title.split(' - ');
     if (parts.length === 2) heading.replaceChildren(parts[0] + ' ', el('span','album-credit','- ' + parts[1]));
     about.append(heading, meta);
-    if (!url && typeof row.t === 'string' && row.t.trim()) {
+    if (typeof row.t === 'string' && row.t.trim()) {
       about.append(el('div', 'album-meta album-theme', '主題｜' + row.t.trim()));
     }
     item.append(about);
@@ -126,8 +128,64 @@
       item.append(link);
     }
     const notes = reading(row);
+    if (url) {
+      const copy = button('複製這首', 'album-song-copy');
+      copy.title = '複製歌名與連結';
+      copy.setAttribute('aria-label', '複製這首的歌名與連結 · ' + title);
+      copyControls(notes, copy, row.m + '｜' + title + '\n' + url.href, '歌名與連結');
+    }
     if (notes.childElementCount) item.append(notes);
+    entry.card = item;
     return item;
+  }
+  function finder(entries, onChange) {
+    const panel = el('details', 'album-find');
+    const summary = el('summary', '', '找作品');
+    const fields = el('div', 'album-fields');
+    const query = el('input', 'album-query');
+    query.type = 'search';
+    query.placeholder = '歌名、歌手或主題';
+    query.setAttribute('aria-label', '搜尋歌名、歌手或主題');
+    const season = el('select', 'album-season');
+    season.setAttribute('aria-label', '依歌單季別篩選');
+    season.add(new Option('全部季別', ''));
+    for (const s of new Set(entries.map(e => e.row.s).filter(Boolean))) season.add(new Option(s, s));
+    const label = el('label', 'album-linked');
+    const linked = el('input', '');
+    linked.type = 'checkbox';
+    label.append(linked, '只看有連結');
+    const clear = button('清除篩選', 'album-clear');
+    const status = el('p', 'album-stats');
+    status.setAttribute('role', 'status');
+    const actions = el('div', 'album-fields');
+    fields.append(query, season);
+    actions.append(label, clear);
+    panel.append(summary, fields, actions, status);
+    const normalize = v => String(v || '').normalize('NFKC').trim().toLowerCase();
+    function update() {
+      const q = normalize(query.value);
+      const active = Boolean(q || season.value || linked.checked);
+      const found = entries.filter(({row, url}) =>
+        (!season.value || row.s === season.value) && (!linked.checked || url) &&
+        (!q || normalize(row.song).includes(q) || normalize(row.t).includes(q)));
+      const themes = new Set(found.map(e => normalize(e.row.t)).filter(Boolean));
+      summary.textContent = active ? '找作品 · ' + found.length + ' 首' : '找作品';
+      status.textContent = found.length ? found.length + ' 首 · ' + themes.size + ' 個主題 · ' +
+        found.filter(e => e.url).length + ' 首有連結' : '找不到作品，試試其他關鍵字或清除篩選。';
+      onChange(active ? new Set(found) : null);
+    }
+    query.addEventListener('input', update);
+    season.addEventListener('change', update);
+    linked.addEventListener('change', update);
+    clear.addEventListener('click', () => {
+      query.value = '';
+      season.value = '';
+      linked.checked = false;
+      update();
+      query.focus();
+    });
+    update();
+    return panel;
   }
   function render(name, rows, url) {
     const box = el('section', 'album');
@@ -145,9 +203,11 @@
     const highlights = [...listen.filter(e => e.row.mvp), ...listen.filter(e => !e.row.mvp)];
     const archive = entries.filter(e => !e.url);
     const head = el('div', 'album-intro');
-    head.append(el('h2', '', highlights[0]?.row.mvp ? '從得獎作品開始' : listen.length ? '從這首開始' : '翻唱紀錄'),
-      shareControls(name, url));
+    const intro = highlights[0]?.row.mvp ? '從得獎作品開始' : listen.length ? '從這首開始' : '翻唱紀錄';
+    const heading = el('h2', '', intro);
+    head.append(heading, shareControls(name, url));
     content.append(head);
+    const groups = [];
     if (!listen.length) content.append(el('p','album-empty',archive.length ?
       '目前沒有公開的聆聽連結，還可以看看歷年歌單。' : '第一首作品還在準備中。'));
     highlights.slice(0,3).forEach((entry,i) => content.append(track(entry, !i)));
@@ -156,15 +216,37 @@
       const group = el('details','album-collection');
       const summary = el('summary','',title + '　' + source.length + ' 首');
       group.append(summary);
-      group.addEventListener('toggle', () => {
+      function fill() {
         if (!group.open || group.childElementCount > 1) return;
         if (source === archive) group.append(el('p','album-empty','下列作品只有紀錄，沒有公開聆聽連結。'));
         for (const entry of source) group.append(track(entry,false));
-      });
+      }
+      group.addEventListener('toggle', fill);
+      groups.push({group, source, fill});
       content.append(group);
     }
     expand('更多翻唱', highlights.slice(3));
     expand('歷年紀錄', archive);
+    if (entries.length) head.after(finder(entries, matches => {
+      const wasFiltered = content.classList.contains('album-filtered');
+      if (!matches && !wasFiltered) return;
+      content.classList.toggle('album-filtered', !!matches);
+      heading.textContent = matches ? '篩選結果' : intro;
+      // Temporarily open matching collections. Clearing restores the reader's original choices.
+      for (const part of groups) {
+        if (!wasFiltered) part.wasOpen = part.group.open;
+        part.group.hidden = !!matches && !part.source.some(e => matches.has(e));
+        part.group.open = matches ? !part.group.hidden : part.wasOpen;
+        part.fill();
+      }
+      // Keep the player's frame attached while its song still matches.
+      for (const entry of entries) {
+        if (!entry.card) continue;
+        entry.card.hidden = !!matches && !matches.has(entry);
+        if (entry.card.hidden && entry.card.querySelector('.album-play[aria-expanded=true]'))
+          entry.card.dispatchEvent(new Event('club-jump', {bubbles:true}));
+      }
+    }));
     box.append(cover,content);
     return box;
   }
