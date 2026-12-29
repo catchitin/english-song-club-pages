@@ -13,13 +13,17 @@ const styles = ['garden', 'forest', 'forest-rabbit', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
 async function check(browser) {
-  const p = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  const context = await browser.newContext({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  const p = await context.newPage();
   p.setDefaultTimeout(4000);
   const failures = [];
   p.on('pageerror', e => failures.push(e.name));
   await p.context().route('**/*', route => {
     const url = new URL(route.request().url());
     const cb = url.searchParams.get('callback');
+    if (url.href === 'https://chat.invalid/share') {
+      return route.fulfill({contentType:'text/html',body:'<a href="'+root+'rules.html">Club</a>'});
+    }
     if (url.searchParams.get('p') === 'roster' && /^engsongRoster_[a-z0-9]+$/.test(cb)) {
       return route.fulfill({contentType:'text/javascript',body:cb+'('+JSON.stringify({ok:true,members})+');'});
     }
@@ -54,6 +58,25 @@ async function check(browser) {
     assert.equal(await open.getAttribute('aria-expanded'), 'false');
   }
   assert.ok(files.length >= 11);
+  // WebViews without the Navigation API must never return to the external link.
+  const legacy = await p.context().newPage();
+  legacy.setDefaultTimeout(4000);
+  await legacy.addInitScript(() => Object.defineProperty(window, 'navigation', {value:undefined}));
+  await legacy.goto('https://chat.invalid/share');
+  await legacy.locator('a').click();
+  const oldBack = legacy.locator('.club-back');
+  assert.equal(await oldBack.innerText(), '回首頁');
+  await oldBack.click();
+  await legacy.waitForURL(root+'home.html');
+  assert.ok(await oldBack.isHidden());
+  await legacy.locator('.club-menu-button').click();
+  await legacy.locator('.club-drawer [data-v="appreciate"]').click();
+  await legacy.waitForURL(root+'appreciate.html');
+  await legacy.reload();
+  assert.equal(await oldBack.innerText(), '上一頁');
+  await oldBack.click();
+  await legacy.waitForURL(root+'home.html');
+  await legacy.close();
   await go('rules.html');
   assert.equal(await back.innerText(), '回首頁');
   await back.click();
@@ -81,6 +104,33 @@ async function check(browser) {
     ...Array.from(document.querySelectorAll('#list .card'), el => [el.textContent, el.querySelector('a.plink')?.href])]);
   const before = await review();
   await p.evaluate(() => { window.originalReviews = [...document.querySelectorAll('#list .card')]; });
+  const summary = p.locator('.club-size summary');
+  const range = p.locator('.club-range');
+  const font = selector => p.locator(selector).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const note = '#list .card .rtext, #list .card .note, #list .card .song';
+  const initialSize = await font(note);
+  const headingSize = await font('.club-back');
+  await menu.click();
+  await summary.click();
+  await range.press('End');
+  assert.equal(await range.inputValue(), '150');
+  assert.equal(await font(note), 1.5 * initialSize);
+  assert.equal(await font('.club-back'), headingSize);
+  await range.press('ArrowLeft');
+  assert.equal(await range.inputValue(), '140');
+  await p.locator('.club-size-step').last().click();
+  assert.equal(await range.inputValue(), '150');
+  await drawer.locator('.club-drawer-close').click();
+  assert.ok(JSON.stringify(before) === JSON.stringify(await review()), 'Sizing reset the review');
+  await p.setViewportSize({width:1280,height:850});
+  await p.locator('.osbar .club-size summary').click();
+  await range.press('Home');
+  assert.equal(await range.inputValue(), '90');
+  await p.locator('.club-size-reset').click();
+  assert.equal(await range.inputValue(), '100');
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({width:390,height:844});
+  assert.equal(await font(note), initialSize);
   for (const style of styles) {
     await choose(style);
     await menu.click();
@@ -263,7 +313,22 @@ async function check(browser) {
   const limit = p.locator('#list > .club-member-limit:first-child');
   assert.equal(await limit.count(), 1);
   assert.match(await limit.innerText(), /最多收 14 人[\s\S]*每月有 200 則[\s\S]*用掉 14 則/);
+  await menu.click();
+  await summary.click();
+  await range.press('End');
+  await drawer.locator('.club-drawer-close').click();
   await p.reload({waitUntil:'load'});
+  for (const style of styles) {
+    await choose(style);
+    assert.equal(await font('.club-member-limit p'), 24);
+    assert.equal(await range.inputValue(), '150');
+  }
+  await menu.click();
+  await summary.click();
+  await drawer.locator('.club-size-reset').click();
+  assert.equal(await font('.club-member-limit p'), 16);
+  await drawer.locator('.club-drawer-close').click();
+  console.log('Text size, persistence, review order and WebView history passed');
   assert.equal(await back.innerText(), '上一頁');
   await back.click();
   await view('home');
@@ -331,6 +396,9 @@ async function check(browser) {
   await go('index.html');
   assert.equal(await picked(), 'garden');
   await choose('dark');
+  await summary.click();
+  await range.press('End');
+  assert.equal(await range.inputValue(), '150');
   assert.deepEqual(failures, []);
   console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, navigation and storage passed');
 }

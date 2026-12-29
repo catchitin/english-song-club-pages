@@ -108,6 +108,7 @@
       choices.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
     }
     function keys(e) {
+      if (e.target.closest('.club-size')) return;
       if (e.key === 'Escape' && !choices.hidden) {
         e.preventDefault();
         e.stopPropagation();
@@ -138,7 +139,110 @@
     window.addEventListener('pageshow', e => {
       if (e.persisted) { close(false); select(stored()); }
     });
-    return {box, inset, hide:() => close(false)};
+    return {box, inset, choices, hide:() => close(false)};
+  }
+
+  // Both the mirrored and themed sheets use pixel type, including in media
+  // queries. Parameterise those sizes once, never measure/rescale individual
+  // cards. Only the reading area defines --reading, so the toolbar stays put.
+  function prepareReadingSizes() {
+    function scale(rules) {
+      for (const rule of rules) {
+        if (rule.cssRules) scale(rule.cssRules);
+        if (!rule.selectorText || !rule.style) continue;
+        const style = rule.style;
+        const name = style.fontSize ? 'font-size' : 'font';
+        const value = style.getPropertyValue(name);
+        const next = value.replace(/(^|\s)(\d+(?:\.\d+)?px)(?=\/|\s|$)/,
+          '$1calc($2 * var(--reading, 1))');
+        if (next !== value) style.setProperty(name, next, style.getPropertyPriority(name));
+      }
+    }
+    const sheets = ['style.css', 'club/themes.css'].map(path => new URL(path, location.href).pathname);
+    for (const sheet of document.styleSheets) {
+      if (!sheet.href) continue;
+      const url = new URL(sheet.href);
+      if (url.origin === location.origin && sheets.includes(url.pathname)) scale(sheet.cssRules);
+    }
+  }
+
+  function readingSize(looks) {
+    const storageKey = 'engsong_club_text_v1';
+    const menu = node('details', 'club-size');
+    const summary = node('summary', '', '字體大小');
+    const value = node('span', 'club-size-value');
+    const mark = node('span', 'club-size-mark', 'Aa');
+    mark.setAttribute('aria-hidden', 'true');
+    summary.prepend(mark);
+    summary.append(value);
+    const panel = node('div', 'club-size-panel');
+    const range = node('input', 'club-range');
+    Object.assign(range, {type:'range', min:90, max:150, step:10, value:100});
+    range.setAttribute('aria-label', '內文字體大小');
+    const down = button('club-size-step', 'A−');
+    const up = button('club-size-step', 'A+');
+    down.setAttribute('aria-label', '縮小文字');
+    up.setAttribute('aria-label', '放大文字');
+    const reset = button('club-size-reset', '還原');
+    reset.setAttribute('aria-label', '還原字體大小為 100%');
+    const sample = node('span', 'club-size-sample', '作品與心得');
+    panel.append(down, range, up, sample, reset);
+    menu.append(summary, panel);
+    let prepared = false;
+    function apply(n, save) {
+      const size = n >= 90 && n <= 150 && n % 10 === 0 ? n : 100;
+      if (size !== 100 && !prepared) { prepareReadingSizes(); prepared = true; }
+      root.style.setProperty('--club-scale', String(size / 100));
+      range.value = String(size);
+      range.setAttribute('aria-valuetext', size + '%');
+      value.textContent = size + '%';
+      down.disabled = size === 90;
+      up.disabled = size === 150;
+      if (!save) return;
+      try {
+        if (size === 100) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, String(size));
+      } catch (_) { /* The current page still works without storage. */ }
+    }
+    function load() {
+      let saved;
+      try { saved = Number(localStorage.getItem(storageKey)); } catch (_) {}
+      apply(saved, false);
+    }
+    range.addEventListener('input', () => apply(range.valueAsNumber, true));
+    down.addEventListener('click', () => apply(range.valueAsNumber - 10, true));
+    up.addEventListener('click', () => apply(range.valueAsNumber + 10, true));
+    reset.addEventListener('click', () => apply(100, true));
+    window.addEventListener('storage', e => { if (!e.key || e.key === storageKey) load(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) load(); });
+    load();
+
+    const small = matchMedia('(max-width: 920px)');
+    const drawer = looks.inset.closest('dialog');
+    function place() {
+      menu.open = false;
+      if (!small.matches) looks.box.prepend(menu);
+      else if (drawer) looks.inset.after(menu);
+      else looks.choices.append(menu);
+    }
+    place();
+    small.addEventListener('change', place);
+    drawer?.addEventListener('close', () => { menu.open = false; });
+    summary.addEventListener('click', () => {
+      if (!menu.open && !looks.choices.contains(menu)) looks.hide();
+    });
+    const dismiss = e => {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    };
+    document.addEventListener('click', dismiss);
+    document.addEventListener('focusin', e => { if (!small.matches) dismiss(e); });
+    menu.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+      menu.open = false;
+      summary.focus();
+    });
   }
 
   // Keys are the existing destinations, independent of link order or language.
@@ -249,7 +353,7 @@
     });
     let start;
     panel.addEventListener('touchstart', e => {
-      start = e.touches.length === 1 ? e.touches[0] : null;
+      start = e.touches.length === 1 && !e.target.closest('.club-size') ? e.touches[0] : null;
     }, {passive:true});
     panel.addEventListener('touchend', e => {
       if (!start) return;
@@ -290,6 +394,15 @@
     // Its own return control also restores the selected sort.
     const ranking = () => root.dataset.clubView === 'board' && document.querySelector('#ctl > button.clr');
     const fromTab = () => history.length === 1 && source && source.pathname !== location.pathname;
+    // A replacement isn't a new step. Don't report the replaced page as a
+    // previous page to in-app browsers that rely on document.referrer.
+    function replace(url) {
+      const policy = document.createElement('meta');
+      policy.name = 'referrer';
+      policy.content = 'no-referrer';
+      document.head.append(policy);
+      location.replace(url);
+    }
     function update() {
       const hasParent = !!(ranking() || previous() || fromTab());
       back.hidden = !hasParent && root.dataset.clubView === 'home';
@@ -298,10 +411,10 @@
     }
     back.addEventListener('click', () => {
       const parent = ranking();
-      if (fromTab()) location.replace(source.pathname + source.search);
+      if (fromTab()) replace(source.pathname + source.search);
       else if (parent) parent.click();
       else if (previous()) history.back();
-      else location.replace(home);
+      else replace(home);
     });
     window.addEventListener('pageshow', update);
     window.addEventListener('hashchange', update);
@@ -526,6 +639,7 @@
     const bar = document.querySelector('.osbar');
     bar.prepend(brand);
     mobileNavigation(bar, nav, looks);
+    readingSize(looks);
     const updateBack = previousPage(nav, looks.box);
     const feature = node('div', 'club-feature');
     const cover = shortcut('songs.html', 'club-cover');
