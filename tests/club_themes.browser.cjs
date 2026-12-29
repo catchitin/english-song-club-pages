@@ -161,8 +161,8 @@ async function check(browser) {
         const el = document.querySelector(selector);
         if (!el) return true;
         const [r,g,b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
-        return r === g && g === b && r > 0 && r <= 72;
-      })), 'Wagtail reading surfaces should be near-black greys');
+        return r === g && g === b && r >= 44 && r <= 96;
+      })), 'Wagtail reading surfaces should be neutral space grey');
     }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
@@ -403,6 +403,40 @@ async function check(browser) {
     if (id === 'berry') assert.ok(await hasArt('#sub','::before','garden.svg'));
     if (id === 'orange') assert.ok(await hasArt('.osbar','::after','forest-rabbit-festoon.svg'));
   }
+  // Verify the controls before Playwright can scroll them into view for a click.
+  await go('songs.html');
+  for (const style of styles) {
+    await choose(style);
+    for (const width of [390,1280]) {
+      await p.setViewportSize({width,height:810});
+      await p.evaluate(() => window.scrollTo(0,850));
+      await p.waitForFunction(() => document.documentElement.classList.contains('club-pinned'));
+      const pinned = await p.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const hit = selector => {
+          const el = document.querySelector(selector);
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= 145 && r.width > 0 &&
+            el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+        };
+        return scrollY > 400 && hit('.club-back') && hit('.club-trigger') &&
+          (innerWidth <= 920 ? hit('.club-menu-button') : hit('#nav a[data-v="home"]') && hit('.osbar .club-size summary'));
+      });
+      assert.ok(pinned, 'Pinned controls in '+style+' at '+width);
+      if (width === 390) {
+        // Locator.click() can auto-scroll a sticky target under scroll-padding.
+        const button = await menu.boundingBox();
+        const y = await p.evaluate(() => scrollY);
+        await p.mouse.click(button.x + button.width/2, button.y + button.height/2);
+        assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+        assert.ok((await menu.boundingBox()).y >= 0, 'Toolbar behind drawer in '+style);
+        await drawer.locator('.club-drawer-close').click();
+        assert.ok(Math.abs(await p.evaluate(() => scrollY) - y) < 3, 'Keep reading position in '+style);
+      }
+    }
+  }
+  await p.locator('#top').click();
+  await p.waitForFunction(() => scrollY < 1 && !document.documentElement.classList.contains('club-pinned'));
   await p.setViewportSize({width:390,height:844});
   await choose('forest');
   const sizes = [320,390,768,1280];

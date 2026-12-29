@@ -427,6 +427,44 @@
     return update;
   }
 
+  // Keep both live toolbars in their original places. The decorative space above
+  // and below the controls may scroll away without changing the page height.
+  function stickyNavigation(bar, nav) {
+    const shade = node('span', 'club-bar-shade');
+    shade.setAttribute('aria-hidden', 'true');
+    bar.append(shade);
+    const top = document.getElementById('top');
+    if (top) {
+      top.setAttribute('aria-label', '回到頁首');
+      top.title = '回到頁首';
+    }
+    let inset = 0;
+    function pin() {
+      root.classList.toggle('club-pinned', window.scrollY > inset);
+    }
+    function measure() {
+      const height = bar.offsetHeight;
+      const art = root.classList.contains('club-art');
+      const tools = art ? Math.min(60, height) : height;
+      inset = Math.floor((height - tools) / 2);
+      root.style.setProperty('--club-bar-trim', inset + 'px');
+      root.style.setProperty('--club-bar-height', tools + 'px');
+      root.style.setProperty('--club-nav-height', nav.offsetHeight + 'px');
+      pin();
+    }
+    measure();
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(measure);
+      observer.observe(bar, {box:'border-box'});
+      observer.observe(nav, {box:'border-box'});
+    } else {
+      window.addEventListener('resize', measure);
+      new MutationObserver(measure).observe(root, {attributes:true, attributeFilter:['data-club']});
+    }
+    window.addEventListener('scroll', pin, {passive:true});
+    window.addEventListener('pageshow', measure);
+  }
+
   // Keep the reading position, random order and expanded notes in the original tab.
   function newTab(link) {
     link.target = '_blank';
@@ -719,6 +757,7 @@
     const player = document.getElementById('npa');
     const artistInPlayer = () => credit(player, /^(★ MVP · )?(.+?)( · .+)$/);
     decorate();
+    stickyNavigation(bar, nav);
     enhance(body);
     artistInPlayer();
     const observer = new MutationObserver(records => {
