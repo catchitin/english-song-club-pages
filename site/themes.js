@@ -118,6 +118,98 @@
     });
   }
 
+  // Only collapse the native links when the browser can provide modal focus and dismissal.
+  function mobileNavigation(bar, nav) {
+    const panel = node('dialog', 'club-drawer');
+    if (!panel.showModal || !nav.querySelector('a[href]')) return;
+    const small = matchMedia('(max-width: 920px)');
+    const trigger = button('club-menu-button');
+    trigger.append(node('span', 'club-bars'));
+    panel.id = 'club-navigation';
+    panel.setAttribute('aria-label', '網站選單');
+    trigger.setAttribute('aria-label', '開啟網站選單');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-expanded', 'false');
+    const head = node('div', 'club-drawer-head');
+    const wordmark = node('b', '', '英唱小幫手');
+    wordmark.append(node('small', '', 'English Song Club'));
+    const close = button('club-drawer-close', '關閉');
+    close.setAttribute('aria-label', '關閉網站選單');
+    head.append(wordmark, close);
+    const links = node('nav', 'club-drawer-links');
+    links.setAttribute('aria-label', '社團網站');
+    panel.append(head, links);
+    const groups = [
+      ['聽歌', ['home', 'songs', 'board', 'appreciate']],
+      ['社團', ['leave', 'themes', 'rules']],
+      ['探索', ['top', 'hall', 'more']]
+    ];
+    function populate() {
+      const remaining = new Set(nav.querySelectorAll('a[href]'));
+      const menu = document.createDocumentFragment();
+      function entry(a) {
+        remaining.delete(a);
+        const link = shortcut(a.getAttribute('href'), '', a.textContent.trim());
+        link.dataset.v = a.dataset.v || '';
+        if (a.target) link.target = a.target;
+        if (a.rel) link.rel = a.rel;
+        if (a.classList.contains('cur')) link.setAttribute('aria-current', 'page');
+        return link;
+      }
+      for (const [title, keys] of groups) {
+        const items = keys.map(key => [...remaining].find(a => a.dataset.v === key)).filter(Boolean);
+        if (!items.length) continue;
+        const section = node('div', 'club-drawer-section');
+        section.append(node('span', '', title), ...items.map(entry));
+        menu.append(section);
+      }
+      // Keep new pages reachable even before they have a group.
+      menu.append(...Array.from(remaining, entry));
+      links.replaceChildren(menu);
+    }
+    function reset() {
+      root.classList.remove('club-drawer-open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+    function dismiss() {
+      if (panel.open) panel.close();
+      reset();
+    }
+    trigger.addEventListener('click', () => {
+      if (!small.matches || panel.open) return;
+      populate();
+      panel.showModal();
+      panel.scrollTop = 0;
+      root.classList.add('club-drawer-open');
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    close.addEventListener('click', dismiss);
+    panel.addEventListener('close', () => { if (!panel.open) reset(); });
+    panel.addEventListener('click', e => {
+      if (e.target === panel && e.clientX >= panel.getBoundingClientRect().right) dismiss();
+    });
+    links.addEventListener('click', e => {
+      if (e.target.closest('a')) dismiss();
+    });
+    let start;
+    panel.addEventListener('touchstart', e => {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, {passive:true});
+    panel.addEventListener('touchend', e => {
+      if (!start) return;
+      const end = e.changedTouches[0];
+      const dx = start.clientX - end.clientX;
+      if (dx > 60 && dx > Math.abs(start.clientY - end.clientY) * 1.5) dismiss();
+      start = null;
+    }, {passive:true});
+    small.addEventListener('change', () => { if (!small.matches) dismiss(); });
+    window.addEventListener('pagehide', dismiss);
+    document.body.append(panel);
+    bar.prepend(trigger);
+    document.body.classList.add('club-has-drawer');
+  }
+
   // Keep the reading position, random order and expanded notes in the original tab.
   function newTab(link) {
     link.target = '_blank';
@@ -319,7 +411,9 @@
     const title = node('span', 'club-wordmark', '英唱小幫手');
     title.append(node('small', '', 'English Song Club'));
     brand.append(title);
-    document.querySelector('.osbar').prepend(brand);
+    const bar = document.querySelector('.osbar');
+    bar.prepend(brand);
+    mobileNavigation(bar, nav);
     const feature = node('div', 'club-feature');
     const cover = shortcut('songs.html', 'club-cover');
     cover.setAttribute('aria-label', '作品集，聽聽大家的翻唱');

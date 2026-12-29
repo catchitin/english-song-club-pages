@@ -36,6 +36,13 @@ async function check(browser) {
   const go = file => p.goto(root + file, {waitUntil:'load',timeout:12000});
   const picked = () => p.evaluate(() => document.documentElement.dataset.club);
   const open = p.locator('.club-trigger');
+  const menu = p.locator('.club-menu-button');
+  const drawer = p.locator('dialog.club-drawer');
+  async function navigate(section) {
+    await menu.click();
+    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    await drawer.locator('a[data-v="'+section+'"]').click();
+  }
   async function choose(style) {
     await open.click();
     await p.locator('.club-option[data-look="'+style+'"]').click();
@@ -69,6 +76,14 @@ async function check(browser) {
   await p.evaluate(() => { window.originalReviews = [...document.querySelectorAll('#list .card')]; });
   for (const style of styles) {
     await choose(style);
+    await menu.click();
+    assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
+    const targets = links => links.map(a => [a.textContent, a.href, a.target, a.dataset.v]).sort();
+    assert.deepEqual(await drawer.locator('a').evaluateAll(targets), await p.locator('#nav a').evaluateAll(targets));
+    assert.ok(await drawer.locator('a').evaluateAll(links => links.every(a => a.offsetHeight >= 44)));
+    await p.keyboard.press('Escape');
+    await drawer.waitFor({state:'hidden'});
+    assert.ok(await menu.evaluate(btn => document.activeElement === btn));
     assert.ok(await p.evaluate(() => window.originalReviews.every((n,i) => n === document.querySelectorAll('#list .card')[i])));
     assert.ok(JSON.stringify(before) === JSON.stringify(await review()), 'Switching reset the review');
   }
@@ -78,6 +93,9 @@ async function check(browser) {
   const term = await p.locator('.song').first().evaluate(el => el.innerText.trim().split(/\s+/)[0]);
   await q.fill(term);
   const count = await p.locator('#list .card').count();
+  await menu.click();
+  await p.mouse.click(382, 210);
+  await drawer.waitFor({state:'hidden'});
   await choose('garden');
   assert.ok(await q.inputValue() === term);
   assert.equal(await p.locator('#list .card').count(), count);
@@ -89,7 +107,7 @@ async function check(browser) {
     assert.ok(await p.locator('.note .exp:checked').count() >= 1);
   }
   for (const section of ['home','songs','home']) {
-    await p.locator('#nav a[data-v="'+section+'"]').click();
+    await navigate(section);
     await p.waitForFunction(v => document.documentElement.dataset.clubView === v, section);
     assert.equal(await p.locator('.club-recent').count(), section === 'home' ? 1 : 0);
   }
@@ -178,7 +196,7 @@ async function check(browser) {
   };
   await go('top.html');
   for (const section of ['songs', 'home', 'appreciate']) {
-    await p.locator('#nav a[data-v="'+section+'"]').click();
+    await navigate(section);
     await view(section);
   }
   await p.reload({waitUntil:'load'});
@@ -201,7 +219,14 @@ async function check(browser) {
   assert.equal(await picked(),'forest-rabbit');
   assert.equal(await p.locator('.club-current').innerText(),'森林合唱團-兔兔');
   const hasArt = (sel,pseudo,name) => p.evaluate(([s,pic,f])=>getComputedStyle(document.querySelector(s),pic).backgroundImage.includes(f),[sel,pseudo,name]);
+  await menu.click();
+  await drawer.locator('.club-drawer-close').click();
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  await menu.click();
   await p.setViewportSize({width:1366,height:850});
+  await drawer.waitFor({state:'hidden'});
+  assert.ok(await p.locator('#nav').isVisible());
+  assert.ok(await menu.isHidden());
   assert.ok(await hasArt('body','::before','forest-boughs.svg'));
   assert.ok(await hasArt('.club-cover',null,'forest-rabbit-band.svg'));
   await p.setViewportSize({width:390,height:844});
@@ -222,7 +247,12 @@ async function check(browser) {
           const rect = document.querySelector('.club-trigger').getBoundingClientRect();
           const root = document.documentElement;
           const panel = document.querySelector('.club-options');
+          const trigger = document.querySelector('.club-menu-button').getBoundingClientRect();
+          const mobile = innerWidth <= 920;
+          const original = document.querySelector('#nav').getBoundingClientRect();
           return window.originalList === document.getElementById('list') && panel.hidden &&
+            (mobile ? trigger.width >= 44 && trigger.height >= 44 && trigger.right <= rect.left &&
+              original.width === 0 : trigger.width === 0 && original.width > 0) &&
             rect.right <= innerWidth + 1 && rect.left > 0 && rect.top < 75 &&
             (!root.classList.contains('club-art') || root.scrollWidth <= innerWidth + 1);
         });
