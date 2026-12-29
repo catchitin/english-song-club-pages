@@ -81,12 +81,29 @@ async function check(browser) {
     const targets = links => links.map(a => [a.textContent, a.href, a.target, a.dataset.v]).sort();
     assert.deepEqual(await drawer.locator('a').evaluateAll(targets), await p.locator('#nav a').evaluateAll(targets));
     assert.ok(await drawer.locator('a').evaluateAll(links => links.every(a => a.offsetHeight >= 44)));
+    assert.equal(await drawer.locator('a svg[aria-hidden=true]').count(), await drawer.locator('a').count());
+    assert.ok(await drawer.evaluate(d => {
+      const active = getComputedStyle(d.querySelector('[aria-current]'));
+      const label = d.querySelector('.club-drawer-head small');
+      return active.backgroundColor !== getComputedStyle(d).backgroundColor &&
+        label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1 && d.scrollWidth <= d.clientWidth;
+    }), 'Drawer selection, title or width failed for '+style);
     await p.keyboard.press('Escape');
     await drawer.waitFor({state:'hidden'});
     assert.ok(await menu.evaluate(btn => document.activeElement === btn));
     assert.ok(await p.evaluate(() => window.originalReviews.every((n,i) => n === document.querySelectorAll('#list .card')[i])));
     assert.ok(JSON.stringify(before) === JSON.stringify(await review()), 'Switching reset the review');
   }
+  await p.setViewportSize({width:320,height:568});
+  await go('more.html');
+  await menu.click();
+  assert.ok(await drawer.locator('a[aria-current=page]').evaluate(a => {
+    const close = document.querySelector('.club-drawer-close').getBoundingClientRect();
+    const row = a.getBoundingClientRect();
+    return close.top >= 0 && close.bottom <= row.top && row.bottom <= innerHeight;
+  }), 'Active destination or close button out of view on short screens');
+  await drawer.locator('.club-drawer-close').click();
+  await p.setViewportSize({width:390,height:844});
   await go('songs.html');
   assert.equal(await picked(),'dark');
   const q = p.locator('#q');

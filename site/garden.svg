@@ -125,4 +125,27 @@
     <use xlink:href="#star" x="506" y="540"/><use xlink:href="#star" x="568" y="872"/>
   </g>
   </g>
+  <!-- Independent, wide view for the lower edge of the mobile navigation. -->
+  <view id="radio" viewBox="0 1280 600 164"/>
+  <g transform="translate(0 1280)">
+    <path fill="#066849" d="M0 60Q70 49 167 137C222 160 304 138 390 107C492 68 568 44 600 47V164H0Z"/>
+    <path fill="#07835c" d="M0 112C185 151 185 183 395 117Q501 89 600 132V164H0Z"/>
+    <use xlink:href="#fern" color="#72c47b" transform="translate(56 174) rotate(11) scale(.74)"/>
+    <use xlink:href="#blade" color="#24b595" transform="translate(89 174) rotate(23) scale(.86)"/>
+    <use xlink:href="#blade" color="#8ac552" transform="translate(146 177) rotate(-22) scale(-.55 .55)"/>
+    <use xlink:href="#poppy" color="#ff6962" transform="translate(36 109) rotate(-19) scale(.72)"/>
+    <use xlink:href="#daisy" color="#ffe8ad" transform="translate(124 139) rotate(22) scale(.36)"/>
+    <use xlink:href="#fern" color="#7fce8b" transform="translate(459 176) rotate(-5) scale(-.62 .62)"/>
+    <use xlink:href="#blade" color="#2ac69c" transform="translate(503 149) rotate(-12) scale(.95)"/>
+    <use xlink:href="#record" transform="translate(475 111) rotate(-23) scale(1.36)"/>
+    <use xlink:href="#blade" color="#8bca4a" transform="translate(457 194) rotate(23) scale(-.67 .67)"/>
+    <use xlink:href="#poppy" color="#c4a4ff" transform="translate(373 137) rotate(17) scale(.39)"/>
+    <use xlink:href="#daisy" color="#ffe8bf" transform="translate(574 115) rotate(-8) scale(.62)"/>
+    <use xlink:href="#bell" color="#f45c86" transform="translate(521 180) rotate(-24) scale(.54)"/>
+    <g color="#ffe790">
+      <use xlink:href="#star" transform="translate(192 72) scale(.62)"/>
+      <use xlink:href="#star" transform="translate(315 106) scale(.48)"/>
+      <use xlink:href="#star" transform="translate(377 34) scale(.82)"/>
+    </g>
+  </g>
 </svg>

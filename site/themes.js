@@ -119,6 +119,31 @@
   }
 
   // Only collapse the native links when the browser can provide modal focus and dismissal.
+  // Keys are the existing destinations, independent of link order or language.
+  const drawerIcons = {
+    home:'M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z',
+    songs:'M9 17V6l11-2v11M9 10l11-2M9 17a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0M20 15a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0',
+    board:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 20c0-4.5 3.5-6 8-6s8 1.5 8 6',
+    appreciate:'M3 14v-2a9 9 0 0 1 18 0v2M3 15a3 3 0 0 1 3-3h1q1 0 1 1v6q0 1-1 1H6a3 3 0 0 1-3-3ZM21 15a3 3 0 0 0-3-3h-1q-1 0-1 1v6q0 1 1 1h1a3 3 0 0 0 3-3Z',
+    leave:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
+    themes:'M12 3a7 7 0 0 0-4 12.75L9 17h6l1-1.25A7 7 0 0 0 12 3ZM10 21h4m-2-4v-5l-2-2m2 2 2-2',
+    rules:'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1ZM12 6v14',
+    top:'M5 20V10m7 10V4m7 16v-7',
+    hall:'M12 2.6 15 9l7 .9-5.1 4.9 1.3 6.6-6.2-3.3-6.2 3.3 1.3-6.6L2 9.9 9 9Z',
+    more:'M3 5q0-2 2-2h3q2 0 2 2v3q0 2-2 2H5q-2 0-2-2ZM14 5q0-2 2-2h3q2 0 2 2v3q0 2-2 2h-3q-2 0-2-2ZM3 16q0-2 2-2h3q2 0 2 2v3q0 2-2 2H5q-2 0-2-2Zm11 1.5h7M17.5 14v7'
+  };
+  function drawerIcon(key) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(ns, 'svg');
+    const path = document.createElementNS(ns, 'path');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    path.setAttribute('d', drawerIcons[key] || drawerIcons.more);
+    icon.append(path);
+    return icon;
+  }
+
   function mobileNavigation(bar, nav) {
     const panel = node('dialog', 'club-drawer');
     if (!panel.showModal || !nav.querySelector('a[href]')) return;
@@ -134,7 +159,7 @@
     const head = node('div', 'club-drawer-head');
     const wordmark = node('b', '', '英唱小幫手');
     wordmark.append(node('small', '', 'English Song Club'));
-    const close = button('club-drawer-close', '關閉');
+    const close = button('club-drawer-close');
     close.setAttribute('aria-label', '關閉網站選單');
     head.append(wordmark, close);
     const links = node('nav', 'club-drawer-links');
@@ -152,6 +177,7 @@
         remaining.delete(a);
         const link = shortcut(a.getAttribute('href'), '', a.textContent.trim());
         link.dataset.v = a.dataset.v || '';
+        link.prepend(drawerIcon(link.dataset.v));
         if (a.target) link.target = a.target;
         if (a.rel) link.rel = a.rel;
         if (a.classList.contains('cur')) link.setAttribute('aria-current', 'page');
@@ -181,6 +207,12 @@
       populate();
       panel.showModal();
       panel.scrollTop = 0;
+      // On shorter screens keep the active link in view without scrolling the page.
+      const current = links.querySelector('[aria-current=page]');
+      if (current) {
+        const edge = current.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+        if (edge > panel.clientHeight) panel.scrollTop = edge - panel.clientHeight + 14;
+      }
       root.classList.add('club-drawer-open');
       trigger.setAttribute('aria-expanded', 'true');
     });

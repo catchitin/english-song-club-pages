@@ -1,4 +1,4 @@
-/* Four looks, one live song list. Only the picker is shared by the two legacy palettes. */
+/* Five looks share one live song list, theme picker and navigation. */
 :root { --club-picker:1 }
 .club-brand,.club-feature,.club-recent {display:none}
 .osbar:has(.club-picker) {display:flex; z-index:10; flex-flow:row nowrap; align-items:center}
@@ -425,7 +425,7 @@ body .mvpwtx a.club-week-link {
    Only the margins are clipped. No stretching on tall windows or narrow tablets. */
 html[data-club=garden] {
   color-scheme:dark;
-  --garden-art:url(garden.svg?v=blooms2);
+  --garden-art:url(garden.svg?v=radio1);
   --orchid:#cdbeff; --melon:#ff997b; --rose:#ffacca; --sea:#7fe2d2;
 }
 [data-club=garden] body {
@@ -935,54 +935,153 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
 
 /* The desktop nav remains the source of every label and URL. */
 body.club-has-drawer {
-  --drawer-bg:var(--paper,#1d1936); --drawer-fg:var(--ink,#fff5e9);
-  --drawer-label:var(--brand,#f8bad1); --drawer-line:var(--edge,#534960);
-  --drawer-current:var(--butter,#ffe498);
+  --drawer-font:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --drawer-bg:#181730; --drawer-fg:#fff7eb; --drawer-label:#ffb6cc;
+  --drawer-line:#504463; --drawer-icon:#b1d7ff; --drawer-active:#d6c3ff; --drawer-on:#302047;
+  --drawer-head:#30254c; --drawer-hover:#312a4e;
 }
-body.club-has-drawer.light {
-  --drawer-bg:#fffcf2; --drawer-fg:#241c33; --drawer-label:#773249; --drawer-line:#dfcfae;
+[data-club=light] body.club-has-drawer {
+  --drawer-bg:#fff9eb; --drawer-fg:#2f2044; --drawer-label:#98344e;
+  --drawer-line:#e4d5be; --drawer-icon:#615283; --drawer-active:#ffdf72; --drawer-on:#281434;
+  --drawer-head:#ffedb8; --drawer-hover:#f9eed7;
+}
+[data-club=garden] body.club-has-drawer {
+  --drawer-bg:#063a32; --drawer-fg:#fff7e9; --drawer-label:#ffda93;
+  --drawer-line:#336454; --drawer-icon:#94dfbe; --drawer-active:#b8edd2; --drawer-on:#073d32;
+  --drawer-head:#006349; --drawer-hover:#135341;
+}
+[data-club|=forest] body.club-has-drawer {
+  --drawer-bg:#fff9ea; --drawer-fg:#492b18; --drawer-label:#9d4818;
+  --drawer-line:#e7d3a7; --drawer-icon:#93551f; --drawer-active:#ffda68; --drawer-on:#452310;
+  --drawer-head:#ffe090; --drawer-hover:#ffefbc;
+}
+[data-club=forest-rabbit] body.club-has-drawer {
+  --drawer-bg:#fffcef; --drawer-label:#216444; --drawer-line:#d6debf; --drawer-icon:#377553;
+  --drawer-active:#186044; --drawer-on:#fffce9; --drawer-head:#fff2c0; --drawer-hover:#edf3d9;
 }
 html.club-drawer-open,html.club-drawer-open body {overflow:hidden; overscroll-behavior:none}
 button.club-menu-button,.club-drawer:not([open]) {display:none}
 button.club-menu-button,button.club-drawer-close {
-  appearance:none; align-items:center; justify-content:center; flex:none; min-width:44px; min-height:44px;
-  color:var(--drawer-fg); font:600 14px/1.2 var(--tc,sans-serif); text-shadow:none; margin:0; cursor:pointer;
-  border:1px solid var(--drawer-line); background:var(--drawer-bg); padding:0; border-radius:12px; box-shadow:none;
+  appearance:none; align-items:center; justify-content:center; flex:none; width:44px; height:44px;
+  color:var(--drawer-fg); text-shadow:none; margin:0; cursor:pointer; padding:0; box-shadow:none;
+  border:1px solid var(--drawer-line); background:var(--drawer-bg); border-radius:14px;
 }
-.club-bars {display:block; width:21px; height:2px; border-radius:2px; background:currentColor;
+.club-bars {display:block; width:20px; height:2px; border-radius:2px; background:currentColor;
   box-shadow:0 6px currentColor,0 -6px currentColor}
 .club-drawer {
-  position:fixed; inset:0 auto 0 0; margin:0; box-sizing:border-box; border:none; max-width:none; width:min(85vw,335px);
+  --head-height:calc(102px + env(safe-area-inset-top));
+  position:fixed; inset:0 auto 0 0; margin:0; box-sizing:border-box; border:none; max-width:none; width:min(86vw,350px);
   height:100%; height:100dvh; max-height:none; overflow-y:auto; overscroll-behavior:contain;
-  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  padding:0 0 env(safe-area-inset-bottom) env(safe-area-inset-left); scrollbar-width:thin;
   color:var(--drawer-fg); background:var(--drawer-bg); text-align:left; text-shadow:none; letter-spacing:normal;
-  font:500 16px/1.4 var(--tc,sans-serif); box-shadow:6px 0 32px #07080c21;
+  font:500 16px/1.4 var(--drawer-font); box-shadow:8px 0 40px #061c2133; scroll-padding-top:var(--head-height);
 }
-.club-drawer::backdrop {background:#0b0b1373}
-.club-drawer-head {display:flex; align-items:center; justify-content:space-between; padding:0 0 17px 6px;
-  border-bottom:1px solid var(--drawer-line)}
-.club-art .club-drawer-head::before {content:""; width:42px; aspect-ratio:1; border-radius:50%;
-  flex:none; margin-right:10px; background:var(--mascot) center/cover}
+.club-drawer::backdrop {background:#0a121781}
+.club-drawer-head {
+  box-sizing:border-box; position:sticky; top:0; z-index:1; overflow:hidden; display:flex; justify-content:space-between;
+  align-items:center; min-height:var(--head-height); padding:env(safe-area-inset-top) 14px 0 24px;
+  background:var(--drawer-head);
+}
+.club-drawer-head b {font-size:21px; min-width:0; text-wrap:balance; font-weight:750; line-height:1.4; letter-spacing:.055em}
+.club-drawer-head small {display:block; color:var(--drawer-label); font:italic 15px/1.5 Georgia,serif; letter-spacing:.015em}
+button.club-drawer-close {
+  position:relative; display:flex; align-self:flex-start; margin-top:11px; border:0; background:none; border-radius:50%;
+}
+.club-drawer-close::before,.club-drawer-close::after {
+  content:""; position:absolute; width:19px; height:2px; background:currentColor; border-radius:1px; transform:rotate(45deg)
+}
+.club-drawer-close::after {transform:rotate(-45deg)}
+[data-club=garden] .club-drawer {
+  background:linear-gradient(165deg,#005544,transparent 53%),var(--drawer-bg);
+}
+
+.club-drawer[open] {display:flex; flex-direction:column}
+.club-drawer-head,.club-drawer-links {flex:none}
+.club-art .club-drawer-head::before {
+  content:""; width:48px; height:48px; flex:none; border-radius:50%; margin-right:13px;
+  background:var(--mascot) center/cover; box-shadow:0 0 0 2px var(--drawer-bg);
+}
 .club-art .club-drawer-head b {margin-right:auto}
-.club-drawer-head b {font-size:19px; line-height:1.35; letter-spacing:.05em}
-.club-drawer-head small {display:block; color:var(--drawer-label); font:italic 15px/1.45 Georgia,serif}
-button.club-drawer-close {display:flex; width:54px}
-.club-drawer-section {display:grid; gap:1px; padding:12px 0; border-bottom:1px solid var(--drawer-line)}
-.club-drawer-section:last-child {border:none}
-.club-drawer-section>span {font-size:13px; font-weight:700; letter-spacing:.15em; padding:2px 12px 6px; color:var(--drawer-label)}
-.club-drawer-links a,.club-drawer-links a:visited {
-  display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; min-height:44px;
-  padding:8px 12px; font:600 16px/1.4 var(--tc,sans-serif); letter-spacing:.04em; border-radius:12px;
-  text-decoration:none; text-shadow:none; color:var(--drawer-fg);
+.club-drawer-head .club-drawer-close {align-self:center; margin:0; background:#ffffff14}
+[data-club=garden] .club-drawer-head {
+  background:linear-gradient(109deg,#005945,#087151);
 }
-.club-drawer-links a[aria-current=page] {background:var(--drawer-current); color:#39231b; font-weight:700}
-.club-drawer-links a[aria-current=page]::after {content:'目前頁面'; font-size:12px; font-weight:500; letter-spacing:.04em}
-.club-drawer-links a:hover:not([aria-current]),.club-drawer-close:hover,.club-menu-button:hover {
-  background:color-mix(in srgb,var(--drawer-label) 11%,var(--drawer-bg))
+[data-club=garden] .club-drawer-head small {color:#ffe0a9}
+[data-club=garden] .club-drawer-head::before {box-shadow:0 0 0 2px #ffc46c}
+[data-club|=forest] .club-drawer-head {
+  background:linear-gradient(125deg,var(--drawer-head),var(--drawer-bg));
+}
+[data-club=forest-rabbit] .club-drawer-head::before {background-image:var(--album-b)}
+[data-club|=forest] .club-drawer-head::after {
+  content:""; width:90px; height:50px; position:absolute; right:0; top:0; z-index:-1;
+  background:url(forest-crown.svg?v=concert1) right top / 300px auto no-repeat;
+}
+.club-art .club-drawer::after {
+  content:""; display:block; margin-top:auto; aspect-ratio:720/196; flex:none; pointer-events:none;
+}
+[data-club|=forest] .club-drawer::after {
+  background:var(--cover) center bottom / 100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(transparent,black 12%);
+  mask-image:linear-gradient(transparent,black 12%);
+}
+[data-club=garden] .club-drawer::after {
+  aspect-ratio:600/164;
+  background:url(garden.svg?v=radio1#radio) center bottom / 100% 100% no-repeat;
+}
+.club-drawer-links {padding:4px 16px 16px}
+.club-drawer-section {display:grid; gap:1px; padding-top:13px}
+.club-drawer-section>span {
+  display:flex; align-items:center; gap:14px; font-size:13px; font-weight:700; letter-spacing:.16em;
+  padding:2px 14px 7px; color:var(--drawer-label)
+}
+.club-drawer-section>span::after {content:""; flex:1; height:1px; background:var(--drawer-line)}
+.club-drawer-links a,.club-drawer-links a:visited {
+  display:flex; gap:17px; align-items:center; box-sizing:border-box; min-height:clamp(44px,5.55vh,52px);
+  padding:8px 17px 8px 15px; font:600 16px/1.4 var(--drawer-font); letter-spacing:.055em; border-radius:13px;
+  text-decoration:none; text-shadow:none; color:var(--drawer-fg); background:transparent;
+}
+.club-drawer-links svg {
+  display:block; flex:none; width:21px; height:21px; fill:none; stroke:var(--drawer-icon); stroke-width:1.75;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.club-drawer-links a[aria-current=page] {background:var(--drawer-active); color:var(--drawer-on); font-weight:700}
+.club-drawer-links a[aria-current=page] svg {stroke:currentColor}
+.club-drawer-links a[aria-current=page]::after {
+  content:""; margin-left:auto; width:11px; height:6px; border:solid currentColor; border-width:0 0 2px 2px;
+  transform:translateY(-2px) rotate(-45deg);
+}
+@media(hover:hover) {
+  .club-drawer-links a:hover:not([aria-current]),.club-drawer-head .club-drawer-close:hover,.club-menu-button:hover {
+    background:var(--drawer-hover)
+  }
 }
 .club-drawer :focus-visible,.club-menu-button:focus-visible {outline:2px solid currentColor; outline-offset:-3px}
 .club-menu-button,.club-drawer button,.club-drawer a {-webkit-tap-highlight-color:transparent}
 .club-menu-button:active,.club-drawer button:active,.club-drawer a:active {filter:brightness(.88)}
+@media(max-height:815px) {
+  .club-drawer {--head-height:calc(86px + env(safe-area-inset-top))}
+  .club-drawer-section {padding-top:8px}
+  .club-drawer-links {padding-block:0 10px}
+}
+@media(max-height:730px) {
+  .club-drawer {--head-height:calc(74px + env(safe-area-inset-top))}
+  .club-drawer-section>span {padding-block:0 4px}
+  [data-club|=forest] .club-drawer-head::after {background-size:218px auto}
+}
+@media(max-height:625px) {
+  .club-drawer {--head-height:calc(66px + env(safe-area-inset-top))}
+  .club-drawer-section {padding-top:3px}
+  .club-drawer-section>span {display:none}
+  .club-drawer-section+.club-drawer-section {margin-top:5px; border-top:1px solid var(--drawer-line)}
+  .club-art .club-drawer-head::before {width:40px; height:40px}
+}
+@media(max-width:359px) {
+  .club-drawer-head {padding-inline:15px 9px}
+  .club-drawer-head b {font-size:17px}
+  .club-art .club-drawer-head::before {width:38px; height:38px; margin-right:10px}
+  .club-drawer-head small {font-size:12px}
+  .club-drawer-links {padding-inline:12px}
+}
 @keyframes club-drawer-in {from{transform:translateX(-100%)} to{transform:none}}
 @media(prefers-reduced-motion:no-preference) {
   .club-drawer[open] {animation:club-drawer-in .2s ease-out}
@@ -1005,9 +1104,6 @@ button.club-drawer-close {display:flex; width:54px}
   body.club-has-drawer .club-trigger::after {grid-column:2}
 }
 @media(max-width:359px) {
-  .club-art .club-drawer-head::before {width:34px; margin-right:8px}
-  .club-drawer-head b {font-size:17px}
-  .club-drawer-head small {font-size:13px}
   body.club-has-drawer .osbar .club-current {display:none}
   body.club-has-drawer .osbar .club-label {display:inline; font-size:14px}
   body.club-has-drawer .osbar .club-trigger {display:flex; gap:8px}
