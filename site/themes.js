@@ -6,11 +6,10 @@
   const themes = [
     ['forest', '蜂狂地瓜'],
     ['garden', '翡翠花園'],
-    ['rock', '岩灰'],
+    ['wagtail', '銀灰黑膠'],
     ['forest-rabbit', '兔然開唱'],
     ['berry', '莓好電台'],
     ['orange', '橙光樂團'],
-    ['wagtail', '黑膠鶺鴒'],
     ['light', '奶油圓點'],
     ['dark', '霓虹星夜']
   ];
@@ -18,7 +17,12 @@
   const key = 'engsong_club_look_v1';
   const valid = value => themes.some(([id]) => id === value);
   function stored() {
-    try { return localStorage.getItem(key); } catch (_) { return null; }
+    let id;
+    try { id = localStorage.getItem(key); } catch (_) { return null; }
+    // Only website preferences are migrated. LINE still offers its own rock style.
+    if (id !== 'rock') return id;
+    try { localStorage.setItem(key, 'wagtail'); } catch (_) { /* Read-only storage. */ }
+    return 'wagtail';
   }
   const prior = stored();
   function paint(id) {

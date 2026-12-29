@@ -26,7 +26,7 @@
 [data-look=forest] .club-swatch {background:#fece67 url(forest-dog.svg?v=honey1) center/cover}
 [data-look=berry] .club-swatch {background:linear-gradient(135deg,#8c205b 48%,#ffadbc 49% 73%,#8ce1ca 74%)}
 [data-look=orange] .club-swatch {background:linear-gradient(135deg,#ac392e 48%,#ffbb7d 49% 73%,#afdc88 74%)}
-[data-look=wagtail] .club-swatch {background:#606060 url(wagtail.svg?v=1) center / 98% auto no-repeat; box-shadow:inset 0 0 0 1px #999}
+[data-look=wagtail] .club-swatch {background:#ececf0 url(wagtail.svg?v=1) center / 92% auto no-repeat; box-shadow:inset 0 0 0 1px #d2d2d7}
 .osbar .club-options {max-height:calc(100vh - 112px); max-height:calc(100dvh - 112px); overflow-y:auto; overscroll-behavior:contain}
 [data-look=light] .club-swatch {background:linear-gradient(135deg,#ffd84a 49%,#fff2c6 50% 70%,#ff5694 71%)}
 [data-look=dark] .club-swatch {background:linear-gradient(135deg,#091332 49%,#26d4f0 50% 70%,#ff2d8e 71%)}
@@ -1430,95 +1430,105 @@ html[data-club=orange]::before {
   .club-concert .club-member-limit h2 {text-wrap:balance}
 }
 
-/* White wagtail. Matte space grey with a darker vinyl sleeve. */
+/* Silver vinyl. Both former grey choices now use the same reading surfaces. */
 html[data-club=wagtail] {
-  color-scheme:dark;
-  --canvas:#484848; --paper:#383838; --ink:#f3f3f3; --muted:#dbdbdb; --faint:#d2d2d2;
-  --bar:#2c2c2c; --brand:#e9e9e9; --butter:#d5d5d5; --spice:#eee; --hot:#e6e6e6;
-  --wash:#494949; --tint:#303030; --glow:#474747; --edge:#626262; --rim:#939393; --shadow:#1616161c;
-  --mascot:url(wagtail.svg?v=1); --radius:12px; --button-radius:8px;
-  --album-a:radial-gradient(circle,#242424 5%,#d8d8d8 6% 26%,#151515 27% 38%,#555 39% 41%,#111 42% 52%,#484848 53% 55%,#111 56%);
-  --album-b:radial-gradient(circle,#eee 5%,#222 6% 27%,#aaa 28% 38%,#777 39% 41%,#aaa 42% 52%,#777 53% 55%,#aaa 56%);
-  --album-c:radial-gradient(circle,#222 5%,#ddd 6% 26%,#535353 27% 38%,#777 39% 41%,#494949 42% 52%,#777 53% 55%,#494949 56%);
+  color-scheme:light;
+  --canvas:#f5f5f7; --paper:#fff; --ink:#1d1d1f; --muted:#515154; --faint:#606065;
+  --bar:#ececf0; --brand:#1d1d1f; --butter:#e7e7ec; --spice:#515154; --hot:#0071e3;
+  --wash:#ececf0; --tint:#f5f5f7; --glow:#fafafc; --edge:#dfdfe4; --rim:#c8c8cd;
+  --shadow:#1d1d1f08; --link:#0066cc; --radius:21px; --button-radius:24px;
+  --mascot:url(wagtail.svg?v=1);
+  --vinyl:radial-gradient(circle,#18181a 0 1%,#f5f5f7 1.2% 18%,#d2d2d7 18.4% 19%,#f5f5f7 19.4% 24%,#18181a 24.4% 27%,transparent 27.4% 68%,#1d1d1f 69%),
+    repeating-radial-gradient(circle,transparent 0 3px,#ffffff13 3.5px 4.2px),
+    conic-gradient(from 20deg,#18181a,#4c4c50 14%,#222225 29%,#111 53%,#555559 68%,#202023 83%,#18181a);
+  --album-a:radial-gradient(circle,#f5f5f7 4%,#1d1d1f 5% 24%,#c2c2c7 25% 28%,#dfdfe4 29% 49%,#c2c2c7 50% 52%,#dfdfe4 53%);
+  --album-b:radial-gradient(circle,#1d1d1f 4%,#fff 5% 25%,#86868b 26% 28%,#aaaab0 29% 49%,#86868b 50% 52%,#aaaab0 53%);
+  --album-c:radial-gradient(circle,#1d1d1f 4%,#f5f5f7 5% 27%,#323234 28% 49%,#68686d 50% 52%,#323234 53%);
 }
 [data-club=wagtail] body {
-  --tc:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --drawer-font:var(--tc); --drawer-bg:#3b3b3b; --drawer-fg:var(--ink); --drawer-label:var(--muted);
-  --drawer-icon:var(--muted); --drawer-head:var(--tint); --drawer-line:var(--edge);
-  --drawer-active:#585858; --drawer-on:var(--ink); --drawer-hover:var(--wash);
-  --gold:#e1e1e1; --red:#eee; --green:#c9c9c9; --lime:#ddd;
-  --leave-now-bg:#505050; --leave-now-cell:#424242; --leave-now-bd:#777;
-  --leave-future-bg:#333; --leave-future-cell:#303030; --leave-future-bd:#666; --leave-medal-bg:#393939;
-  --leave-safe:#dedede; --leave-limit:#e4e4e4; --leave-over:#f2f2f2;
+  --tc:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --drawer-font:var(--tc); --drawer-bg:#fafafc; --drawer-fg:var(--ink); --drawer-label:var(--muted);
+  --drawer-icon:var(--ink); --drawer-head:var(--paper); --drawer-line:var(--edge);
+  --drawer-active:var(--ink); --drawer-on:var(--paper); --drawer-hover:var(--wash);
+  --gold:var(--ink); --red:var(--ink); --green:var(--ink); --lime:var(--muted);
+  --leave-now-bg:#e6e6eb; --leave-now-cell:#f5f5f7; --leave-now-bd:#d2d2d7;
+  --leave-future-bg:#f5f5f7; --leave-future-cell:#fff; --leave-future-bd:#dfdfe4; --leave-medal-bg:#fafafc;
+  --leave-safe:var(--muted); --leave-limit:var(--ink); --leave-over:var(--ink);
 }
-/* The mirror also supplies inline colours and emoji. Keep the picker outside this filter. */
-[data-club=wagtail] :is(.winbody,.player,.top) {filter:grayscale(1)}
-[data-club=wagtail] .club-brand::before,[data-club=wagtail] .club-drawer-head::before {
+[data-club=wagtail] :is(.club-brand,.club-drawer-head)::before {
   background:var(--mascot) center/contain no-repeat; border-radius:0; box-shadow:none;
 }
-[data-club=wagtail] :is(.club-brand,.club-drawer-head,#ttl)::before {
-  filter:drop-shadow(0 0 1px #eee);
-}
-[data-club=wagtail] .club-wordmark {letter-spacing:.06em; font-weight:700}
-[data-club=wagtail] .club-wordmark small {font-weight:400; color:var(--muted)}
+[data-club=wagtail] .club-wordmark {letter-spacing:.03em; font-weight:700}
+[data-club=wagtail] .club-wordmark small {font:500 13px/1.5 var(--tc); color:var(--muted)}
 [data-club=wagtail] .osbar .club-trigger {border:1px solid var(--edge); border-radius:var(--button-radius)}
-[data-club=wagtail] .club-trigger .club-swatch {background:linear-gradient(135deg,#484848 50%,#848484 50% 73%,#d5d5d5 73%)}
-[data-club=wagtail] .club-options {background:var(--paper); color:var(--ink); box-shadow:0 12px 34px #0006}
+[data-club=wagtail] .club-trigger .club-swatch {background:linear-gradient(135deg,#f5f5f7 45%,#bcbcc2 45% 68%,#1d1d1f 68%)}
+[data-club=wagtail] .club-options {background:var(--paper); color:var(--ink); box-shadow:0 12px 34px #0002}
 [data-club=wagtail] .club-picker .club-option:is(:hover,:focus-visible) {background:var(--wash)}
-[data-club=wagtail] .club-options .club-option[aria-pressed=true] {background:var(--drawer-active); color:var(--ink)}
+[data-club=wagtail] .club-options .club-option[aria-pressed=true] {background:var(--drawer-active); color:var(--drawer-on)}
 [data-club=wagtail] .club-drawer::after,[data-club=wagtail] #ttl .club-prefix,
-[data-club=wagtail] #ttl::before,[data-club=wagtail] .club-feature .club-jump::before {display:none}
-[data-club=wagtail] .nav {border-radius:10px; border:1px solid var(--edge)}
-[data-club=wagtail] .nav a {border-radius:6px; font-weight:500; color:var(--muted)}
-[data-club=wagtail] .nav a.cur {color:var(--ink); background:#575757; font-weight:700}
-[data-club=wagtail] #ttl {font-weight:700; letter-spacing:.055em}
+[data-club=wagtail] #ttl::before,[data-club=wagtail] .club-feature .club-jump::before,
+[data-club=wagtail] .club-section h2::before {display:none}
+[data-club=wagtail] .nav {border-radius:16px; background:var(--bar)}
+[data-club=wagtail] .nav a {border-radius:12px; font-weight:500; color:var(--muted)}
+[data-club=wagtail] .nav a:hover {background:#ffffff96}
+[data-club=wagtail] .nav a.cur {color:var(--ink); background:var(--paper); font-weight:650; box-shadow:0 1px 4px #0001}
+[data-club=wagtail] .nav a:focus-visible {outline-color:var(--hot)}
+[data-club=wagtail] #ttl {font-weight:700; letter-spacing:.02em}
+[data-club=wagtail] :is(.stat,.card,.club-recent,.thm,.wkhead) {border:0; box-shadow:0 2px 8px var(--shadow)}
+[data-club=wagtail] :is(.card,.thm,.club-cover,.club-jump):hover {box-shadow:0 4px 16px #1d1d1f0d}
 [data-club=wagtail] .club-feature .club-cover {
-  display:flex; align-items:center; aspect-ratio:2.65; min-height:140px; overflow:hidden; isolation:isolate;
-  background:linear-gradient(110deg,#565656,#393939); color:var(--ink); border:1px solid #777; text-decoration:none; border-radius:var(--radius);
+  display:flex; align-items:center; aspect-ratio:2.55; min-height:146px; overflow:hidden; isolation:isolate;
+  background:linear-gradient(108deg,#fff 28%,#fafafc 56%,#dfdfe4 100%); color:var(--ink); border:0; text-decoration:none;
 }
 [data-club=wagtail] .club-cover::after {
-  content:""; position:absolute; z-index:-1; right:-12%; top:50%; width:61%; aspect-ratio:1;
-  transform:translateY(-50%); border-radius:50%; box-shadow:0 0 0 1px #717171;
-  background:radial-gradient(circle,#222 0 1%,#ddd 1.2% 17%,#a9a9a9 17.3% 17.6%,#ddd 18% 22%,#181818 22.2% 25%,transparent 25.4% 68%,#171717 69%),
-    repeating-radial-gradient(circle,transparent 0 3px,#9992 3.4px 4.3px),
-    conic-gradient(from 30deg,#121212,#3c3c3c 15%,#141414 27%,#101010 52%,#494949 68%,#181818 83%,#121212);
+  content:""; position:absolute; z-index:-1; right:-9%; top:50%; width:57%; aspect-ratio:1;
+  transform:translateY(-50%); border-radius:50%; box-shadow:0 8px 23px #1d1d1f30; background:var(--vinyl);
 }
-[data-club=wagtail] .club-cover-label {display:grid; gap:5px; padding:6% 0 6% 7%; line-height:1.4; font-size:14px; letter-spacing:.05em}
-[data-club=wagtail] .club-cover-label i {color:#d6d6d6; font:italic 18px/1.3 Georgia,serif}
-[data-club=wagtail] .club-cover-label strong {font-weight:600; font-size:clamp(26px,6vw,36px); letter-spacing:.12em}
+[data-club=wagtail] .club-cover-label {display:grid; gap:5px; padding:6% 0 6% 7%; line-height:1.4; font-size:14px; color:var(--muted)}
+[data-club=wagtail] .club-cover-label i {color:var(--muted); font:600 12px/1.4 var(--tc); letter-spacing:.11em; text-transform:uppercase}
+[data-club=wagtail] .club-cover-label strong {font-size:clamp(28px,6vw,38px); font-weight:700; color:var(--ink); letter-spacing:.04em}
 [data-club=wagtail][data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
-[data-club=wagtail] .club-feature .club-jump {display:flex; background:var(--paper); padding:9px 2px; text-wrap:balance; min-width:0}
-[data-club=wagtail] .club-feature .club-judge {background:var(--butter); color:var(--bar)}
-[data-club=wagtail] .wktab:is(.last,.live).on {color:var(--ink); background:#565656; border-color:var(--rim)}
+[data-club=wagtail] .club-feature .club-jump {
+  display:flex; background:var(--paper); padding:9px 2px; min-height:46px; min-width:0; border:0; font-weight:600; font-size:15px;
+}
+[data-club=wagtail] .club-feature .club-judge,[data-club=wagtail] .wktab:is(.last,.live).on,
+[data-club=wagtail] .player a.plink,[data-club=wagtail] .top {background:var(--ink); color:var(--paper); border-color:var(--ink)}
 [data-club=wagtail] .wktab:is(.last,.live).on :is(.wt1,.wt2) {color:inherit}
-[data-club=wagtail] .club-section h2::before {display:none}
 [data-club=wagtail] .club-week.stat {background:var(--paper)}
-[data-club=wagtail] .club-play {background:#565656; color:var(--ink)}
-[data-club=wagtail] .club-face::before {box-shadow:0 0 0 1px #535353}
+[data-club=wagtail] .club-play {background:var(--wash); color:var(--ink)}
+[data-club=wagtail] .club-face::before {box-shadow:0 0 0 1px var(--edge)}
 [data-club=wagtail][data-club-view=top] .thm>.cnt:first-child {color:var(--ink)!important}
 [data-club=wagtail] .club-track-info .club-artist {color:var(--muted)}
+[data-club=wagtail] .club-section a.club-all,[data-club=wagtail] .note .more {
+  color:var(--link); background:transparent; border:0; font-weight:500; padding-inline:6px;
+}
+[data-club=wagtail] .club-section a.club-all:hover,[data-club=wagtail] .note .more:hover {text-decoration:underline}
 [data-club=wagtail] .card.rv a.plink {width:100%; justify-content:center}
-[data-club=wagtail] .card a.plink,[data-club=wagtail] .player a.plink,[data-club=wagtail] a.club-all,
-[data-club=wagtail] a.club-all:visited {color:var(--ink); background:#4a4a4a; border:1px solid #868686}
-[data-club=wagtail] .card a.plink :is(.ptx,.ptx b),[data-club=wagtail] .player a.plink .ptx,
-[data-club=wagtail] .player :is(.pt,.pa,.psh) {color:var(--ink)}
-[data-club=wagtail] .card a.plink .pbtn,[data-club=wagtail] .player a.plink .pbtn,
-[data-club=wagtail] .player .psh:hover,[data-club=wagtail] .top {background:var(--butter); color:var(--bar)}
-[data-club=wagtail] .card a.plink:hover,[data-club=wagtail] .player a.plink:hover,
-[data-club=wagtail] a.club-all:hover {background:#5a5a5a}
-[data-club=wagtail] .card .note {border-radius:8px}
-[data-club=wagtail] .card :is(.song,.rvname),[data-club=wagtail] .club-record {font-weight:600}
+[data-club=wagtail] .card a.plink {background:var(--link); color:var(--paper)}
+[data-club=wagtail] .card a.plink:hover {background:#004f9f}
+[data-club=wagtail] .card a.plink .pbtn,[data-club=wagtail] .player a.plink .pbtn {background:var(--paper); color:var(--ink)}
+[data-club=wagtail] .card a.plink .pbtn {color:var(--link)}
+[data-club=wagtail] :is(.wkhead,.wktab,.meta,.thm0,.wkbig) {filter:grayscale(1)}
+[data-club=wagtail] .card .note {border-radius:14px; padding:14px; border:0}
+[data-club=wagtail] .card .note :is(.nlbl,.rtext),[data-club=wagtail] :is(.tag,mark) {color:var(--ink)}
+[data-club=wagtail] .card :is(.song,.rvname),[data-club=wagtail] .club-record {color:var(--ink); font-weight:650}
+[data-club=wagtail] .player {background:#fafafcf5; box-shadow:0 -1px 0 #0001; backdrop-filter:blur(18px); color:var(--ink)}
+[data-club=wagtail] .player :is(.pt,.pa,.psh,.club-artist) {color:var(--ink)}
+[data-club=wagtail] .player a.plink .ptx {color:var(--paper)}
+[data-club=wagtail] .player .psh {background:var(--wash); border:0}
 [data-club=wagtail] .player .pic {border-radius:50%}
 [data-club=wagtail] #q::placeholder {color:var(--faint)}
+[data-club=wagtail].club-pinned .club-bar-shade {background:#fafafcf5; backdrop-filter:blur(18px); box-shadow:0 1px 0 #0001}
 @media(max-width:920px) {
   html.club-art[data-club=wagtail] #ttl::before {
     display:block; width:46px; height:30px; border-radius:0; background:var(--mascot) center/contain no-repeat;
   }
   [data-club=wagtail] .club-cover::before {
-    content:""; position:absolute; left:81.5%; top:50%; transform:translate(-50%,-50%);
-    width:13%; aspect-ratio:144/90; background:var(--mascot) center/contain no-repeat;
+    content:""; position:absolute; left:80.5%; top:50%; transform:translate(-50%,-50%);
+    width:14%; aspect-ratio:144/90; background:var(--mascot) center/contain no-repeat;
   }
 }
+
 
 /* Large type: keep art labels in the sleeve, let reading text reflow at full size. */
 .winbody .club-cover-label {--reading:1}
@@ -1615,73 +1625,3 @@ html[data-club=wagtail] {
   html.club-pinned:not(.club-art) #nav a:hover {text-decoration:underline}
   :root.club-pinned:not(.club-art) {scroll-padding-top:calc(var(--club-safe-top) + var(--club-bar-height) + var(--club-nav-height) + 34px)}
 }
-
-/* 岩灰 shares its eight neutral tones with the LINE tabs and task cards. */
-[data-look=rock] .club-swatch,.club-art[data-club=rock] .club-trigger .club-swatch {
-  background:linear-gradient(135deg,#323232 45%,#a8a8a8 45% 75%,#d2d2d2 75%);
-  box-shadow:inset 0 0 0 1px #858585
-}
-html[data-club=rock] {
-  color-scheme:light;
-  --canvas:#858585; --paper:#a8a8a8; --ink:#101010; --muted:#1c1c1c; --faint:#1c1c1c;
-  --bar:#323232; --brand:#101010; --butter:#d2d2d2; --spice:#1c1c1c; --hot:#101010;
-  --wash:#d2d2d2; --tint:#a8a8a8; --glow:#a8a8a8; --edge:#555; --rim:#323232; --shadow:transparent;
-  --radius:16px; --button-radius:11px; --cover:none; --album-a:none; --album-b:none; --album-c:none; --mascot:none;
-}
-[data-club=rock] body {
-  --tc:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --drawer-font:var(--tc); --drawer-bg:#a8a8a8; --drawer-fg:#101010; --drawer-label:#1c1c1c;
-  --drawer-icon:#101010; --drawer-head:#a8a8a8; --drawer-line:#555;
-  --drawer-active:#323232; --drawer-on:#f6f6f6; --drawer-hover:#d2d2d2;
-  --gold:#101010; --red:#101010; --green:#1c1c1c; --lime:#1c1c1c;
-  --leave-now-bg:#a8a8a8; --leave-now-cell:#d2d2d2; --leave-now-bd:#555;
-  --leave-future-bg:#a8a8a8; --leave-future-cell:#a8a8a8; --leave-future-bd:#555;
-  --leave-medal-bg:#d2d2d2; --leave-safe:#101010; --leave-limit:#101010; --leave-over:#101010;
-}
-[data-club=rock] :is(.winbody,.player,.top) {filter:grayscale(1)}
-[data-club=rock] :is(.club-brand,.club-drawer-head,#ttl,.club-jump,.club-track,.club-face,.club-section h2)::before,
-[data-club=rock] :is(.club-prefix,.club-pair),[data-club=rock] .club-drawer::after {display:none}
-[data-club=rock] .club-wordmark {letter-spacing:.06em;font-weight:700}
-[data-club=rock] .club-wordmark small {color:var(--ink);font:500 12px/1.45 var(--tc);letter-spacing:.06em}
-[data-club=rock] .club-options {background:var(--paper);color:var(--ink);box-shadow:0 6px 22px #10101033}
-[data-club=rock] .club-option:is(:hover,:focus-visible) {background:var(--wash)}
-[data-club=rock] .club-options .club-option[aria-pressed=true] {background:var(--bar);color:#f6f6f6}
-[data-club=rock] .nav {border-radius:14px 14px 0 0;padding:7px 5px 0}
-[data-club=rock] .nav a {color:#d2d2d2;font-weight:550;border-radius:12px 12px 0 0}
-[data-club=rock] .nav a.cur {background:#a8a8a8;color:#101010;font-weight:750}
-[data-club=rock] #ttl {font-weight:700;letter-spacing:.05em}
-[data-club=rock][data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-[data-club=rock] .club-feature .club-cover {
-  display:flex;align-items:center;aspect-ratio:auto;min-height:132px;background:#323232;
-  color:#f6f6f6;border:none;box-shadow:none;text-decoration:none;padding:19px 22px;
-}
-[data-club=rock] .club-cover-label {display:grid;gap:4px;line-height:1.35;font-size:15px;color:#d2d2d2}
-[data-club=rock] .club-cover-label i {font:600 12px/1.4 var(--tc);letter-spacing:.13em;color:#d2d2d2;text-transform:uppercase}
-[data-club=rock] .club-cover-label strong {font-size:29px;font-weight:700;letter-spacing:.06em;color:#f6f6f6}
-[data-club=rock] .club-feature .club-jump {display:flex;min-height:48px;text-align:center;background:#a8a8a8;color:var(--ink);padding:6px 2px;box-shadow:none;font-size:15px}
-[data-club=rock] .club-feature .club-judge {background:#1c1c1c;color:#f6f6f6}
-[data-club=rock] :is(.card,.stat,.club-recent,.thm) {box-shadow:none;border:none}
-[data-club=rock] .club-week.stat {background:var(--paper)}
-[data-club=rock] .club-record,[data-club=rock] .card :is(.song,.rvname) {font-weight:650;color:var(--ink)}
-[data-club=rock] .club-track-info .club-artist {font-weight:550}
-[data-club=rock] .club-play,[data-club=rock] .card a.plink,[data-club=rock] .player a.plink,
-[data-club=rock] .club-section a.club-all,[data-club=rock] a.club-all:visited,
-[data-club=rock] .wktab:is(.last,.live).on,[data-club=rock] .top {
-  background:#1c1c1c;color:#f6f6f6;border-color:#1c1c1c;box-shadow:none
-}
-[data-club=rock] :is(.card,.player) a.plink :is(.ptx,.ptx b),[data-club=rock] .wktab:is(.last,.live).on :is(.wt1,.wt2){color:inherit}
-[data-club=rock] .card.rv .song {background:#323232;color:#f6f6f6;border-radius:12px;padding:14px}
-[data-club=rock] .card.rv a.plink {width:100%;justify-content:center}
-[data-club=rock] .card .note {border:1px solid #555;border-radius:10px;background:var(--paper);color:var(--ink)}
-[data-club=rock] .card .note .rtext {color:var(--ink)}
-[data-club=rock] .card .note .more {color:var(--ink);background:var(--wash)}
-[data-club=rock] :is(.card,.player) a.plink .pbtn {background:#d2d2d2;color:#1c1c1c}
-[data-club=rock] #q::placeholder {color:#323232}
-[data-club=rock] .player :is(.pt,.pa,.psh,.club-artist) {color:#f6f6f6}
-[data-club=rock] .player .psh:hover {color:var(--ink)}
-[data-club=rock] .player .pic {display:none}
-@media(max-width:719px) {
-  [data-club=rock] .club-track {grid-template-columns:0 minmax(0,1fr) auto 32px;column-gap:6px}
-}
-[data-club=rock] .club-ballot .club-preview {grid-template-columns:1fr auto}
-@media(max-width:420px){[data-club=rock] .club-ballot .club-preview{grid-template-columns:1fr}}
