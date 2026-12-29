@@ -4,14 +4,14 @@
   const root = document.documentElement;
   if (getComputedStyle(root).getPropertyValue('--club-picker').trim() !== '1') return;
   const themes = [
-    ['forest', '森林合唱團'],
-    ['garden', '花園電台'],
-    ['forest-rabbit', '森林合唱團-兔兔'],
-    ['berry', '花園電台-莓紅'],
-    ['orange', '森林合唱團-橙紅'],
-    ['wagtail', '白鶺鴒'],
-    ['light', '原版亮色'],
-    ['dark', '原版暗色']
+    ['forest', '蜂狂地瓜'],
+    ['garden', '翡翠花園'],
+    ['forest-rabbit', '兔然開唱'],
+    ['berry', '莓好電台'],
+    ['orange', '橙光樂團'],
+    ['wagtail', '黑膠鶺鴒'],
+    ['light', '奶油圓點'],
+    ['dark', '霓虹星夜']
   ];
   // Old review links contain theme=light, not a choice made by the reader.
   const key = 'engsong_club_look_v1';

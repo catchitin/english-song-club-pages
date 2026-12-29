@@ -8,7 +8,7 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '花園電台-莓紅', '森林合唱團-橙紅', '白鶺鴒', '原版亮色', '原版暗色'];
+const names = ['蜂狂地瓜', '翡翠花園', '兔然開唱', '莓好電台', '橙光樂團', '黑膠鶺鴒', '奶油圓點', '霓虹星夜'];
 const styles = ['garden', 'forest', 'forest-rabbit', 'berry', 'orange', 'wagtail', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
@@ -100,6 +100,8 @@ async function check(browser) {
   const hash = previousWeek ? '#' + encodeURIComponent(previousWeek) : '';
   await go('appreciate.html?theme=light' + hash);
   assert.equal(await picked(), 'forest');
+  assert.equal(await p.locator('.club-current').textContent(), '蜂狂地瓜');
+  assert.equal(await p.locator('.club-look-name').textContent(), '蜂狂地瓜');
   const review = () => p.evaluate(() => [location.hash, document.querySelector('#ctl select')?.value,
     ...Array.from(document.querySelectorAll('#list .card'), el => [el.textContent, el.querySelector('a.plink')?.href])]);
   const before = await review();
@@ -143,7 +145,7 @@ async function check(browser) {
       assert.ok(await p.evaluate(id => {
         const art = getComputedStyle(document.querySelector('#ttl'), '::after').backgroundImage;
         const family = id === 'berry' ? 'garden' : 'forest';
-        const colors = id === 'berry' ? ['rgb(101, 43, 65)', 'rgb(234, 181, 175)'] : ['rgb(128, 61, 42)', 'rgb(234, 188, 148)'];
+        const colors = id === 'berry' ? ['rgb(140, 32, 91)', 'rgb(255, 173, 188)'] : ['rgb(172, 57, 46)', 'rgb(255, 187, 125)'];
         const decoration = getComputedStyle(document.querySelector(id === 'berry' ? '#sub' : '.osbar'),
           id === 'berry' ? '::after' : '::before').backgroundImage;
         return art.includes('/'+family+'/symbol-15.svg') && art.includes('/'+family+'/symbol-16.svg') &&
@@ -155,6 +157,12 @@ async function check(browser) {
     }
     if (style === 'wagtail') {
       assert.ok(await p.locator('#ttl').evaluate(e => getComputedStyle(e, '::before').backgroundImage.includes('wagtail.svg')));
+      assert.ok(await p.evaluate(() => ['body', '.card.rv', '.note', '.wkhead', '.wktab.on'].every(selector => {
+        const el = document.querySelector(selector);
+        if (!el) return true;
+        const [r,g,b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
+        return r === g && g === b && r > 0 && r <= 72;
+      })), 'Wagtail reading surfaces should be near-black greys');
     }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
@@ -371,7 +379,7 @@ async function check(browser) {
   await choose('forest-rabbit');
   await p.reload({waitUntil:'load'});
   assert.equal(await picked(),'forest-rabbit');
-  assert.equal(await p.locator('.club-current').innerText(),'森林合唱團-兔兔');
+  assert.equal(await p.locator('.club-current').innerText(),'兔然開唱');
   const hasArt = (sel,pseudo,name) => p.evaluate(([s,pic,f])=>getComputedStyle(document.querySelector(s),pic).backgroundImage.includes(f),[sel,pseudo,name]);
   await menu.click();
   await drawer.locator('.club-drawer-close').click();

@@ -24,9 +24,9 @@
 [data-look=garden] .club-swatch {background:#005f41 url(../looks/img/garden/avatar.webp) center/cover}
 [data-look=forest-rabbit] .club-swatch {background:#ffefba url(../looks/img/forest/item-1.webp) center/cover}
 [data-look=forest] .club-swatch {background:#fece67 url(forest-dog.svg?v=honey1) center/cover}
-[data-look=berry] .club-swatch {background:linear-gradient(135deg,#652b41 48%,#eab5af 49% 73%,#ca6d7d 74%)}
-[data-look=orange] .club-swatch {background:linear-gradient(135deg,#803d2a 48%,#edc499 49% 73%,#d47b55 74%)}
-[data-look=wagtail] .club-swatch {background:#ececeb url(wagtail.svg?v=1) center / 98% auto no-repeat}
+[data-look=berry] .club-swatch {background:linear-gradient(135deg,#8c205b 48%,#ffadbc 49% 73%,#8ce1ca 74%)}
+[data-look=orange] .club-swatch {background:linear-gradient(135deg,#ac392e 48%,#ffbb7d 49% 73%,#afdc88 74%)}
+[data-look=wagtail] .club-swatch {background:#282828 url(wagtail.svg?v=1) center / 98% auto no-repeat; box-shadow:inset 0 0 0 1px #888}
 .osbar .club-options {max-height:calc(100vh - 112px); max-height:calc(100dvh - 112px); overflow-y:auto; overscroll-behavior:contain}
 [data-look=light] .club-swatch {background:linear-gradient(135deg,#ffd84a 49%,#fff2c6 50% 70%,#ff5694 71%)}
 [data-look=dark] .club-swatch {background:linear-gradient(135deg,#091332 49%,#26d4f0 50% 70%,#ff2d8e 71%)}
@@ -1239,39 +1239,39 @@ button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#
   .club-size summary {min-height:44px}
 }
 
-/* The concert editions keep the original illustrations against wine and terracotta. */
+/* Flower and leaf accents echo the original artwork. Reading panels stay dark. */
 html[data-club=berry] {
-  --canvas:#301b28; --paper:#402535; --tint:#311d2b; --wash:#632e44; --bar:#432032;
-  --edge:#805064; --rim:#bf7c87; --glow:#61314b; --shadow:#25152266;
-  --ink:#f7ede7; --muted:#e9d5d7; --faint:#decbd1; --brand:#f2b8ba; --spice:#f0c6a3;
-  --hot:#e7a4aa; --butter:#edc3a6; --beat:#df9aa3; --label:#eab5af; --letters:#381424; --signature:#631a38;
-  --track-b:#dfa5b0; --track-c:#e8c1af; --garden-art:url(garden.svg?v=radio1);
+  --canvas:#301733; --paper:#471c41; --tint:#33142f; --wash:#782151; --bar:#4e143e;
+  --edge:#90456c; --rim:#dc7499; --glow:#63245c; --shadow:#260d2566;
+  --ink:#fff4f0; --muted:#f2d5e8; --faint:#efccdf; --brand:#ffb3ca; --spice:#ffd38a;
+  --hot:#8ce1ca; --butter:#ffca8b; --beat:#ff99ab; --label:#ffadbc; --letters:#39102b; --signature:#711437;
+  --track-b:#ffc396; --track-c:#d6b8fb; --garden-art:url(garden.svg?v=radio1);
   --radius:21px; --button-radius:15px; --label-radius:14px 14px 5px 5px;
-  --concert-bg:linear-gradient(160deg,#652b41 0,#502235 320px,#3f1f30 580px,var(--canvas) 960px);
-  --stage:radial-gradient(ellipse 51% 25% at 14% 119%,#b34d64 98%,#eac195 99% 112%,transparent 113%),
-    linear-gradient(112deg,#eec2b4,#e5a3a4 52%,#c05c76);
+  --concert-bg:linear-gradient(155deg,#8c205b 0,#721648 300px,#531c4b 570px,var(--canvas) 980px);
+  --stage:radial-gradient(ellipse 51% 25% at 14% 119%,#e84868 98%,#ffd28b 99% 112%,transparent 113%),
+    linear-gradient(112deg,#ffc4aa,#ff93aa 52%,#d73368);
   --players:url(../looks/img/garden/symbol-15.svg) right 0 bottom 4% / auto 64% no-repeat,
     url(../looks/img/garden/symbol-16.svg) right 53% bottom 6% / auto 96% no-repeat;
-  --backdrop:radial-gradient(circle farthest-side at 50% 71%,#eab887 0 16%,#471d34 16.5% 39%,#9e536c 39.5% 40%,
-      #51203a 40.5% 57%,#aa6079 57.5% 58%,#66203c 58.5% 75%,#b45b72 75.5% 76%,#832d50 76.5% 99%,transparent 100%);
+  --backdrop:radial-gradient(circle farthest-side at 50% 71%,#ffca77 0 16%,#401236 16.5% 39%,#ae4777 39.5% 40%,
+      #4e153b 40.5% 57%,#c94f89 57.5% 58%,#701448 58.5% 75%,#e3628a 75.5% 76%,#971f56 76.5% 99%,transparent 100%);
   --mascot:url(../looks/img/garden/avatar.webp);
   --album-a:url(../looks/img/garden/item-0.webp); --album-b:url(../looks/img/garden/item-1.webp); --album-c:url(../looks/img/garden/item-2.webp);
 }
 html[data-club=orange] {
-  --canvas:#302121; --paper:#402b29; --tint:#31201f; --wash:#6b382c; --bar:#46251f;
-  --edge:#875948; --rim:#c4896b; --glow:#643428; --shadow:#23161866;
-  --ink:#f9eee5; --muted:#ecd8cb; --faint:#e2cbc0; --brand:#f1b589; --spice:#efc695;
-  --hot:#eaa887; --butter:#edc998; --beat:#e59876; --label:#eabc94; --letters:#381b13; --signature:#642613;
-  --track-b:#e5aa8c; --track-c:#eac6a4; --cover:url(forest-rabbit-band.svg?v=r1);
+  --canvas:#391b29; --paper:#50232b; --tint:#391824; --wash:#8a3029; --bar:#631d27;
+  --edge:#9f5147; --rim:#e78261; --glow:#7b2e37; --shadow:#290b1766;
+  --ink:#fff5e8; --muted:#ffe0c6; --faint:#f8d4c6; --brand:#ffbe8c; --spice:#ffd58b;
+  --hot:#afdc88; --butter:#ffd183; --beat:#ff986d; --label:#ffbb7d; --letters:#401516; --signature:#722017;
+  --track-b:#ffa687; --track-c:#ffd295; --cover:url(forest-rabbit-band.svg?v=r1);
   --radius:14px; --button-radius:10px; --label-radius:7px 12px 7px 4px;
-  --concert-bg:linear-gradient(160deg,#803d2a 0,#633024 280px,#462626 555px,var(--canvas) 945px);
-  --stage:linear-gradient(112deg,#f1cfaa 8%,#edaf80 54%,#cb6545 98%);
+  --concert-bg:linear-gradient(155deg,#ac392e 0,#952b2c 280px,#6a202c 550px,var(--canvas) 960px);
+  --stage:linear-gradient(112deg,#ffdb9c 8%,#ffaf68 54%,#f55a40 98%);
   --players:url(../looks/img/forest/symbol-15.svg) 48% bottom / auto 96% no-repeat,
     url(../looks/img/forest/symbol-16.svg) left bottom / auto 70% no-repeat,
     url(../looks/img/forest/symbol-17.svg) right bottom / auto 71% no-repeat;
-  --backdrop:radial-gradient(ellipse 64% 37% at 75% 114%,#73864c 98%,transparent 100%),
-    radial-gradient(ellipse 49% 34% at 51% 117%,#b0b864 98%,transparent 100%),
-    radial-gradient(circle farthest-side at 54% 57%,#f6d18f 0 68%,transparent 69%);
+  --backdrop:radial-gradient(ellipse 64% 37% at 75% 114%,#6daf49 98%,transparent 100%),
+    radial-gradient(ellipse 49% 34% at 51% 117%,#bcdc68 98%,transparent 100%),
+    radial-gradient(circle farthest-side at 54% 57%,#ffdb88 0 68%,transparent 69%);
   --mascot:url(../looks/img/forest/avatar.webp);
   --album-a:url(../looks/img/forest/item-0.webp); --album-b:url(../looks/img/forest/item-1.webp); --album-c:url(../looks/img/forest/item-2.webp);
 }
@@ -1283,7 +1283,6 @@ html[data-club=orange] {
   --leave-now-bg:#274c46; --leave-now-cell:#1e3c39; --leave-now-bd:#559681;
   --leave-future-bg:var(--wash); --leave-future-cell:var(--bar); --leave-future-bd:var(--rim); --leave-medal-bg:#563622;
 }
-[data-club=berry] body::before,[data-club=berry] body::after {filter:saturate(.78)}
 [data-club=berry]:not([data-club-view=home]) #sub {position:relative; padding-right:min(26%,125px); min-height:clamp(42px,12vw,57px)}
 [data-club=berry]:not([data-club-view=home]) #sub::after {
   content:""; position:absolute; right:0; top:0; width:min(25%,112px); aspect-ratio:150/76;
@@ -1294,11 +1293,8 @@ html[data-club=orange] {
 html[data-club=orange]::before {
   content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
   background:url(forest-meadow.svg?v=field1) center bottom/100% auto no-repeat;
-  filter:sepia(.66) hue-rotate(-35deg) saturate(1.3); opacity:.43;
+  opacity:.33;
   mask-image:linear-gradient(transparent 63%,black);
-}
-[data-club=orange] body::before,[data-club=orange] body::after,[data-club=orange] .club-drawer-head::after {
-  filter:sepia(.58) hue-rotate(-40deg) saturate(1.3);
 }
 [data-club=orange] .stat.wkhead {position:relative; overflow:hidden; padding-right:31%; min-height:130px}
 [data-club=orange] #ttl>span::before {
@@ -1376,7 +1372,7 @@ html[data-club=orange]::before {
 .club-concert .chip.on,.club-concert .ctlrow .chip.on {color:var(--letters); background:var(--butter); border-color:var(--butter)}
 .club-concert .top {color:var(--letters)}
 .club-concert .wktab {background:var(--bar); border:1px solid var(--edge)}
-.club-concert :is(.wktab,.card,.note .more) {transition:none}
+:is(.club-concert,[data-club=wagtail]) :is(.wktab,.card,.note .more) {transition:none}
 .club-concert .wktab:is(.last,.live).on {background:var(--wash); color:var(--ink); border-color:var(--rim)}
 .club-concert .wktab:is(.last,.live).on .wt1 {color:var(--label)}
 .club-concert .wktab:is(.last,.live).on .wt2 {color:var(--muted)}
@@ -1432,46 +1428,51 @@ html[data-club=orange]::before {
   .club-concert .club-member-limit h2 {text-wrap:balance}
 }
 
-/* White wagtail. A single small bird, an ink masthead and a cut vinyl sleeve. */
+/* White wagtail. Charcoal surfaces, silver type and a cut vinyl sleeve. */
 html[data-club=wagtail] {
-  --canvas:#e7e7e7; --paper:#fafafa; --ink:#202020; --muted:#424242; --faint:#535353;
-  --bar:#222; --brand:#292929; --butter:#dedede; --spice:#353535; --hot:#393939;
-  --wash:#e4e4e4; --tint:#efefef; --glow:#f4f4f4; --edge:#ccc; --rim:#777; --shadow:transparent;
+  color-scheme:dark;
+  --canvas:#181818; --paper:#222; --ink:#eaeaea; --muted:#c9c9c9; --faint:#bcbcbc;
+  --bar:#121212; --brand:#dedede; --butter:#c5c5c5; --spice:#dedede; --hot:#d4d4d4;
+  --wash:#303030; --tint:#1b1b1b; --glow:#343434; --edge:#424242; --rim:#777; --shadow:transparent;
   --mascot:url(wagtail.svg?v=1); --radius:12px; --button-radius:8px;
-  --album-a:radial-gradient(circle,#242424 5%,#e8e8e8 6% 26%,#252525 27% 38%,#454545 39% 41%,#262626 42% 52%,#404040 53% 55%,#202020 56%);
-  --album-b:radial-gradient(circle,#eee 5%,#303030 6% 27%,#ccc 28% 38%,#999 39% 41%,#ccc 42% 52%,#999 53% 55%,#ccc 56%);
-  --album-c:radial-gradient(circle,#222 5%,#eee 6% 26%,#646464 27% 38%,#888 39% 41%,#565656 42% 52%,#888 53% 55%,#555 56%);
+  --album-a:radial-gradient(circle,#242424 5%,#d8d8d8 6% 26%,#151515 27% 38%,#555 39% 41%,#111 42% 52%,#484848 53% 55%,#111 56%);
+  --album-b:radial-gradient(circle,#eee 5%,#222 6% 27%,#aaa 28% 38%,#777 39% 41%,#aaa 42% 52%,#777 53% 55%,#aaa 56%);
+  --album-c:radial-gradient(circle,#222 5%,#ddd 6% 26%,#535353 27% 38%,#777 39% 41%,#494949 42% 52%,#777 53% 55%,#494949 56%);
 }
 [data-club=wagtail] body {
   --tc:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --drawer-font:var(--tc); --drawer-bg:#f3f3f3; --drawer-fg:var(--ink); --drawer-label:#464646;
-  --drawer-icon:#434343; --drawer-head:var(--paper); --drawer-line:var(--edge);
-  --drawer-active:#252525; --drawer-on:var(--paper); --drawer-hover:var(--wash);
-  --gold:#333; --red:#181818; --green:#3a3a3a; --lime:#444;
-  --leave-now-bg:#ddd; --leave-now-cell:#efefef; --leave-now-bd:#999;
-  --leave-future-bg:#eee; --leave-future-cell:#fafafa; --leave-future-bd:#999; --leave-medal-bg:#ddd;
-  --leave-safe:#3e3e3e; --leave-limit:#282828; --leave-over:#161616;
+  --drawer-font:var(--tc); --drawer-bg:#1e1e1e; --drawer-fg:var(--ink); --drawer-label:var(--muted);
+  --drawer-icon:var(--muted); --drawer-head:var(--canvas); --drawer-line:var(--edge);
+  --drawer-active:#454545; --drawer-on:var(--ink); --drawer-hover:var(--wash);
+  --gold:#e1e1e1; --red:#eee; --green:#c9c9c9; --lime:#ddd;
+  --leave-now-bg:#3a3a3a; --leave-now-cell:#303030; --leave-now-bd:#666;
+  --leave-future-bg:#282828; --leave-future-cell:#1c1c1c; --leave-future-bd:#555; --leave-medal-bg:#2a2a2a;
+  --leave-safe:#c5c5c5; --leave-limit:#ddd; --leave-over:#eee;
 }
 /* The mirror also supplies inline colours and emoji. Keep the picker outside this filter. */
 [data-club=wagtail] :is(.winbody,.player,.top) {filter:grayscale(1)}
 [data-club=wagtail] .club-brand::before,[data-club=wagtail] .club-drawer-head::before {
   background:var(--mascot) center/contain no-repeat; border-radius:0; box-shadow:none;
 }
+[data-club=wagtail] :is(.club-brand,.club-drawer-head,#ttl)::before {
+  filter:drop-shadow(0 0 1px #eee);
+}
 [data-club=wagtail] .club-wordmark {letter-spacing:.06em; font-weight:700}
 [data-club=wagtail] .club-wordmark small {font-weight:400; color:var(--muted)}
 [data-club=wagtail] .osbar .club-trigger {border:1px solid var(--edge); border-radius:var(--button-radius)}
-[data-club=wagtail] .club-trigger .club-swatch {background:linear-gradient(135deg,#222 50%,#aaa 50% 73%,#eee 73%)}
-[data-club=wagtail] .club-picker .club-option:is(:hover,:focus-visible) {background:#e0e0e0}
-[data-club=wagtail] .club-option[aria-pressed=true] {background:var(--bar); color:var(--paper)}
+[data-club=wagtail] .club-trigger .club-swatch {background:linear-gradient(135deg,#191919 50%,#626262 50% 73%,#cdcdcd 73%)}
+[data-club=wagtail] .club-options {background:var(--paper); color:var(--ink); box-shadow:0 12px 34px #0006}
+[data-club=wagtail] .club-picker .club-option:is(:hover,:focus-visible) {background:var(--wash)}
+[data-club=wagtail] .club-options .club-option[aria-pressed=true] {background:var(--drawer-active); color:var(--ink)}
 [data-club=wagtail] .club-drawer::after,[data-club=wagtail] #ttl .club-prefix,
 [data-club=wagtail] #ttl::before,[data-club=wagtail] .club-feature .club-jump::before {display:none}
-[data-club=wagtail] .nav {border-radius:10px}
-[data-club=wagtail] .nav a {border-radius:6px; font-weight:500}
-[data-club=wagtail] .nav a.cur {color:var(--ink); background:#f1f1f1; font-weight:700}
+[data-club=wagtail] .nav {border-radius:10px; border:1px solid var(--edge)}
+[data-club=wagtail] .nav a {border-radius:6px; font-weight:500; color:var(--muted)}
+[data-club=wagtail] .nav a.cur {color:var(--ink); background:#444; font-weight:700}
 [data-club=wagtail] #ttl {font-weight:700; letter-spacing:.055em}
 [data-club=wagtail] .club-feature .club-cover {
   display:flex; align-items:center; aspect-ratio:2.65; min-height:140px; overflow:hidden; isolation:isolate;
-  background:#282828; color:#f2f2f2; border:0; text-decoration:none; border-radius:var(--radius);
+  background:linear-gradient(110deg,#303030,#242424); color:var(--ink); border:1px solid var(--edge); text-decoration:none; border-radius:var(--radius);
 }
 [data-club=wagtail] .club-cover::after {
   content:""; position:absolute; z-index:-1; right:-12%; top:50%; width:61%; aspect-ratio:1;
@@ -1485,17 +1486,24 @@ html[data-club=wagtail] {
 [data-club=wagtail] .club-cover-label strong {font-weight:600; font-size:clamp(26px,6vw,36px); letter-spacing:.12em}
 [data-club=wagtail][data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
 [data-club=wagtail] .club-feature .club-jump {display:flex; background:var(--paper); padding:9px 2px; text-wrap:balance; min-width:0}
-[data-club=wagtail] .club-feature .club-judge,[data-club=wagtail] .wktab:is(.last,.live).on {
-  color:var(--paper); background:var(--bar); border-color:var(--bar);
-}
+[data-club=wagtail] .club-feature .club-judge {background:var(--butter); color:var(--bar)}
+[data-club=wagtail] .wktab:is(.last,.live).on {color:var(--ink); background:#383838; border-color:var(--rim)}
 [data-club=wagtail] .wktab:is(.last,.live).on :is(.wt1,.wt2) {color:inherit}
 [data-club=wagtail] .club-section h2::before {display:none}
 [data-club=wagtail] .club-week.stat {background:var(--paper)}
-[data-club=wagtail] .club-play {background:var(--ink); color:var(--paper)}
-[data-club=wagtail] .club-face::before {box-shadow:none}
+[data-club=wagtail] .club-play {background:#393939; color:var(--ink)}
+[data-club=wagtail] .club-face::before {box-shadow:0 0 0 1px #535353}
 [data-club=wagtail][data-club-view=top] .thm>.cnt:first-child {color:var(--ink)!important}
 [data-club=wagtail] .club-track-info .club-artist {color:var(--muted)}
 [data-club=wagtail] .card.rv a.plink {width:100%; justify-content:center}
+[data-club=wagtail] .card a.plink,[data-club=wagtail] .player a.plink,[data-club=wagtail] a.club-all,
+[data-club=wagtail] a.club-all:visited {color:var(--ink); background:#383838; border:1px solid #606060}
+[data-club=wagtail] .card a.plink :is(.ptx,.ptx b),[data-club=wagtail] .player a.plink .ptx,
+[data-club=wagtail] .player :is(.pt,.pa,.psh) {color:var(--ink)}
+[data-club=wagtail] .card a.plink .pbtn,[data-club=wagtail] .player a.plink .pbtn,
+[data-club=wagtail] .player .psh:hover,[data-club=wagtail] .top {background:var(--butter); color:var(--bar)}
+[data-club=wagtail] .card a.plink:hover,[data-club=wagtail] .player a.plink:hover,
+[data-club=wagtail] a.club-all:hover {background:#4a4a4a}
 [data-club=wagtail] .card .note {border-radius:8px}
 [data-club=wagtail] .card :is(.song,.rvname),[data-club=wagtail] .club-record {font-weight:600}
 [data-club=wagtail] .player .pic {border-radius:50%}
