@@ -8,8 +8,8 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '花園電台-莓紅', '森林合唱團-橙紅', '原版亮色', '原版暗色'];
-const styles = ['garden', 'forest', 'forest-rabbit', 'berry', 'orange', 'light', 'dark'];
+const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '花園電台-莓紅', '森林合唱團-橙紅', '白鶺鴒', '原版亮色', '原版暗色'];
+const styles = ['garden', 'forest', 'forest-rabbit', 'berry', 'orange', 'wagtail', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
 async function check(browser) {
@@ -113,21 +113,27 @@ async function check(browser) {
   await menu.click();
   await summary.click();
   await range.press('End');
-  assert.equal(await range.inputValue(), '150');
-  assert.equal(await font(note), 1.5 * initialSize);
+  assert.equal(await range.inputValue(), '200');
+  assert.equal(await font(note), 2 * initialSize);
   assert.equal(await font('.club-back'), headingSize);
+  assert.ok(await p.locator('.club-size-step').last().isDisabled());
   await range.press('ArrowLeft');
-  assert.equal(await range.inputValue(), '140');
+  assert.equal(await range.inputValue(), '195');
   await p.locator('.club-size-step').last().click();
-  assert.equal(await range.inputValue(), '150');
+  assert.equal(await range.inputValue(), '200');
   await drawer.locator('.club-drawer-close').click();
   assert.ok(JSON.stringify(before) === JSON.stringify(await review()), 'Sizing reset the review');
   await p.setViewportSize({width:1280,height:850});
   await p.locator('.osbar .club-size summary').click();
   await range.press('Home');
-  assert.equal(await range.inputValue(), '90');
+  assert.equal(await range.inputValue(), '60');
+  assert.ok(await p.locator('.club-size-step').first().isDisabled());
+  const smallDesktopText = await font(note);
+  await range.press('ArrowRight');
+  assert.equal(await range.inputValue(), '65');
   await p.locator('.club-size-reset').click();
   assert.equal(await range.inputValue(), '100');
+  assert.ok(Math.abs(smallDesktopText - .6 * await font(note)) < .05);
   await p.keyboard.press('Escape');
   await p.setViewportSize({width:390,height:844});
   assert.equal(await font(note), initialSize);
@@ -137,12 +143,18 @@ async function check(browser) {
       assert.ok(await p.evaluate(id => {
         const art = getComputedStyle(document.querySelector('#ttl'), '::after').backgroundImage;
         const family = id === 'berry' ? 'garden' : 'forest';
-        const colors = id === 'berry' ? ['rgb(147, 36, 81)', 'rgb(255, 194, 126)'] : ['rgb(195, 73, 27)', 'rgb(255, 207, 110)'];
+        const colors = id === 'berry' ? ['rgb(101, 43, 65)', 'rgb(234, 181, 175)'] : ['rgb(128, 61, 42)', 'rgb(234, 188, 148)'];
+        const decoration = getComputedStyle(document.querySelector(id === 'berry' ? '#sub' : '.osbar'),
+          id === 'berry' ? '::after' : '::before').backgroundImage;
         return art.includes('/'+family+'/symbol-15.svg') && art.includes('/'+family+'/symbol-16.svg') &&
+          decoration.includes(id === 'berry' ? 'garden.svg' : 'forest-wagtail.svg') &&
           getComputedStyle(document.body).backgroundImage.includes(colors[0]) &&
           getComputedStyle(document.querySelector('.card.rv .song')).backgroundColor === colors[1];
       }, style), 'Review artwork or label missing in '+style);
       if (previousWeek) assert.equal(await p.locator('#ttl').getAttribute('data-edition'),previousWeek.replace('Q',' Q').replace('-',' · '));
+    }
+    if (style === 'wagtail') {
+      assert.ok(await p.locator('#ttl').evaluate(e => getComputedStyle(e, '::before').backgroundImage.includes('wagtail.svg')));
     }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
@@ -196,7 +208,7 @@ async function check(browser) {
   await menu.click();
   await p.mouse.click(382, 210);
   await drawer.waitFor({state:'hidden'});
-  for (const style of ['berry','orange','garden']) {
+  for (const style of ['berry','orange','wagtail','garden']) {
     await choose(style);
     assert.ok(await q.inputValue() === term);
     assert.equal(await p.locator('#list .card').count(), count);
@@ -205,7 +217,7 @@ async function check(browser) {
   const more = p.locator('.note .more').first();
   if (await more.count()) {
     await more.click();
-    for (const style of ['berry','orange','forest']) {
+    for (const style of ['berry','orange','wagtail','forest']) {
       await choose(style);
       assert.ok(await p.locator('.note .exp:checked').count() >= 1);
     }
@@ -335,8 +347,8 @@ async function check(browser) {
   await p.reload({waitUntil:'load'});
   for (const style of styles) {
     await choose(style);
-    assert.equal(await font('.club-member-limit p'), 24);
-    assert.equal(await range.inputValue(), '150');
+    assert.equal(await font('.club-member-limit p'), 32);
+    assert.equal(await range.inputValue(), '200');
   }
   await menu.click();
   await summary.click();
@@ -373,6 +385,17 @@ async function check(browser) {
   assert.ok(await hasArt('.club-cover',null,'forest-rabbit-band.svg'));
   await p.setViewportSize({width:390,height:844});
   assert.ok(await hasArt('.osbar','::before','forest-wagtail.svg'));
+  await choose('wagtail');
+  assert.ok(await hasArt('.club-cover','::before','wagtail.svg'));
+  await p.setViewportSize({width:1440,height:850});
+  assert.ok(await hasArt('.club-brand','::before','wagtail.svg'));
+  for (const [id, picture] of [['berry','garden.svg'],['orange','forest-stage.svg']]) {
+    await choose(id);
+    for (const side of ['::before','::after']) assert.ok(await hasArt('body',side,picture));
+    if (id === 'berry') assert.ok(await hasArt('#sub','::before','garden.svg'));
+    if (id === 'orange') assert.ok(await hasArt('.osbar','::after','forest-rabbit-festoon.svg'));
+  }
+  await p.setViewportSize({width:390,height:844});
   await choose('forest');
   const sizes = [320,390,768,1280];
   let checks = 0;
@@ -407,13 +430,33 @@ async function check(browser) {
       }
     }
   }
+  await p.setViewportSize({width:320,height:780});
+  await go('home.html');
+  await p.locator('.club-range').evaluate(el => {
+    el.value = '200';
+    el.dispatchEvent(new Event('input'));
+  });
+  for (const file of ['home','appreciate','board','leave','songs']) {
+    await go(file+'.html');
+    for (const style of ['orange','berry','wagtail']) {
+      await choose(style);
+      assert.equal(await range.inputValue(), '200');
+      const fits = await p.evaluate(() => {
+        const targets = '.club-jump, .card a.plink, .club-track, .leave-ledger :is(th,td), #list>table :is(th,td)';
+        return document.documentElement.scrollWidth <= innerWidth + 1 &&
+          [...document.querySelectorAll(targets)].every(el => !el.clientWidth || el.scrollWidth <= el.clientWidth + 2);
+      });
+      assert.ok(fits, 'Large type overflow on '+file+' '+style);
+    }
+  }
+  await p.setViewportSize({width:1280,height:850});
   await p.addInitScript(() => Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked');}}));
   await go('index.html');
   assert.equal(await picked(), 'garden');
   await choose('dark');
   await summary.click();
   await range.press('End');
-  assert.equal(await range.inputValue(), '150');
+  assert.equal(await range.inputValue(), '200');
   assert.deepEqual(failures, []);
   console.log(files.length+' pages, '+checks+' theme/width checks, review, filters, navigation and storage passed');
 }

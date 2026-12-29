@@ -61,7 +61,7 @@ class ClubThemesTest(unittest.TestCase):
         for art in ('garden', 'forest-boughs', 'forest-stage', 'forest-festoon',
                     'forest-crown', 'forest-band', 'forest-listen', 'forest-meadow',
                     'forest-dog', 'forest-heron', 'forest-cat', 'forest-wagtail',
-                    'forest-rabbit-band', 'forest-rabbit-listen', 'forest-rabbit-festoon'):
+                    'forest-rabbit-band', 'forest-rabbit-listen', 'forest-rabbit-festoon', 'wagtail'):
             self.assertTrue((self.out / 'club' / (art + '.svg')).is_file())
 
     def test_export_uses_native_links_without_changing_member_text(self):

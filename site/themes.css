@@ -24,8 +24,9 @@
 [data-look=garden] .club-swatch {background:#005f41 url(../looks/img/garden/avatar.webp) center/cover}
 [data-look=forest-rabbit] .club-swatch {background:#ffefba url(../looks/img/forest/item-1.webp) center/cover}
 [data-look=forest] .club-swatch {background:#fece67 url(forest-dog.svg?v=honey1) center/cover}
-[data-look=berry] .club-swatch {background:linear-gradient(135deg,#81214b 48%,#ffbe55 49% 73%,#ff9353 74%)}
-[data-look=orange] .club-swatch {background:linear-gradient(135deg,#b73919 48%,#ffda58 49% 73%,#9bdbb3 74%)}
+[data-look=berry] .club-swatch {background:linear-gradient(135deg,#652b41 48%,#eab5af 49% 73%,#ca6d7d 74%)}
+[data-look=orange] .club-swatch {background:linear-gradient(135deg,#803d2a 48%,#edc499 49% 73%,#d47b55 74%)}
+[data-look=wagtail] .club-swatch {background:#ececeb url(wagtail.svg?v=1) center / 98% auto no-repeat}
 .osbar .club-options {max-height:calc(100vh - 112px); max-height:calc(100dvh - 112px); overflow-y:auto; overscroll-behavior:contain}
 [data-look=light] .club-swatch {background:linear-gradient(135deg,#ffd84a 49%,#fff2c6 50% 70%,#ff5694 71%)}
 [data-look=dark] .club-swatch {background:linear-gradient(135deg,#091332 49%,#26d4f0 50% 70%,#ff2d8e 71%)}
@@ -438,12 +439,12 @@ html[data-club=garden] {
   background:linear-gradient(#185447, var(--canvas) 800px);
   min-height:100vh;
 }
-[data-club=garden] body::before,[data-club=garden] body::after {
+:is([data-club=garden],[data-club=berry]) body::before,:is([data-club=garden],[data-club=berry]) body::after {
   content:""; display:block; position:fixed; pointer-events:none; inset:0 auto 0 0; height:100%;
   width:clamp(0px,calc(50vw - 546px),312px); opacity:1; z-index:0; transform:none; animation:none;
   background:var(--garden-art) left top / min(266%,828px) auto repeat-y;
 }
-[data-club=garden] body::after {left:auto; right:0; background-position:right top}
+:is([data-club=garden],[data-club=berry]) body::after {left:auto; right:0; background-position:right top}
 [data-club=garden] .club-brand::before {box-shadow:0 0 0 2px var(--melon)}
 [data-club=garden] .club-wordmark small {color:#ffd1b6}
 [data-club=garden] .flabel,[data-club=garden] .club-stats .c {color:var(--rose)}
@@ -479,23 +480,23 @@ html[data-club=garden] {
 [data-club=garden] .club-picker .club-trigger {color:var(--ink); border-color:var(--rim); background:var(--paper)}
 [data-club=garden] .club-options {color:var(--ink); background:var(--bar)}
 [data-club=garden] .club-option:hover,[data-club=garden] .club-option:focus-visible {background:var(--tint)}
-[data-club=garden] #ttl::after,[data-club=garden][data-club-view=home] #sub::before,
-[data-club=garden][data-club-view=home] #sub::after {
+[data-club=garden] #ttl::after,:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub::before,
+:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub::after {
   content:""; display:block; width:clamp(98px,24vw,168px); aspect-ratio:150/76; pointer-events:none;
   margin:0 0 0 auto; background:var(--garden-art) center top / 400% auto no-repeat;
 }
 [data-club=garden]:is([data-club-view=songs],[data-club-view=board],[data-club-view=more]) #ttl::after {background-position:50% 14.625%}
 [data-club=garden]:is([data-club-view=appreciate],[data-club-view=hall],[data-club-view=top]) #ttl::after {background-position:50% 29.25%}
-[data-club=garden][data-club-view=home] #sub {display:flex; align-items:center; justify-content:center; gap:16px; margin:-16px 0 6px}
-[data-club=garden][data-club-view=home] #sub .count {margin:0}
-[data-club=garden][data-club-view=home] #sub::before {margin:0; background-position:50% 14.625%}
-[data-club=garden][data-club-view=home] #sub::after {margin:0; background-position:50% 29.25%}
+:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub {display:flex; align-items:center; justify-content:center; gap:16px; margin:-16px 0 6px}
+:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub .count {margin:0}
+:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub::before {margin:0; background-position:50% 14.625%}
+:is([data-club=garden],[data-club=berry])[data-club-view=home] #sub::after {margin:0; background-position:50% 29.25%}
 @media(max-width:1210px) {
-  [data-club=garden] body::before,[data-club=garden] body::after {display:none}
+  :is([data-club=garden],[data-club=berry]) body::before,:is([data-club=garden],[data-club=berry]) body::after {display:none}
 }
 @media(max-width:680px) {
-  [data-club=garden][data-club-view=home] #sub {gap:4px; margin:-6px 0 8px}
-  [data-club=garden] #sub::before,[data-club=garden] #sub::after {max-width:23%}
+  :is([data-club=garden],[data-club=berry])[data-club-view=home] #sub {gap:4px; margin:-6px 0 8px}
+  :is([data-club=garden],[data-club=berry]) #sub::before,:is([data-club=garden],[data-club=berry]) #sub::after {max-width:23%}
 }
 [data-club=garden] .club-jump {background:#722d54; border-color:#b66285}
 [data-club=garden] .club-jump:last-child {background:#443671; border-color:#8a79be}
@@ -539,18 +540,18 @@ html[data-club|=forest]::before {
     url(forest-meadow.svg?v=field1) center bottom / 100% auto no-repeat,
     linear-gradient(#ffdf8b 0%, #fff3c1 26%, #fffad9 60%);
 }
-[data-club|=forest] body::before,[data-club|=forest] body::after {
+:is([data-club|=forest],[data-club=orange]) body::before,:is([data-club|=forest],[data-club=orange]) body::after {
   content:""; display:block; position:fixed; inset:0 auto 42px 0; pointer-events:none; z-index:0;
   width:min(27vh, max(9.8vw, 50vw - 519px)); transform:none; opacity:1; animation:none;
   background:url(forest-stage.svg?v=field1) left bottom/200% auto no-repeat,
     url(forest-boughs.svg?v=honey1) left top/200% auto no-repeat;
 }
-[data-club|=forest] body::after {left:auto;right:0;background-position:right bottom,right top}
-[data-club|=forest] body:is(.appr,.view-leave)::before,[data-club|=forest] body:is(.appr,.view-leave)::after,
-[data-club|=forest] body:not(:has(.player))::before,[data-club|=forest] body:not(:has(.player))::after {bottom:0}
+:is([data-club|=forest],[data-club=orange]) body::after {left:auto;right:0;background-position:right bottom,right top}
+:is([data-club|=forest],[data-club=orange]) body:is(.appr,.view-leave)::before,:is([data-club|=forest],[data-club=orange]) body:is(.appr,.view-leave)::after,
+:is([data-club|=forest],[data-club=orange]) body:not(:has(.player))::before,:is([data-club|=forest],[data-club=orange]) body:not(:has(.player))::after {bottom:0}
 @media(min-width:1090px) {
-  [data-club|=forest] .wrap {width:83vw; max-width:1120px; padding-inline:18px}
-  [data-club|=forest] .osbar {margin-inline:12px}
+  :is([data-club|=forest],[data-club=orange]) .wrap {width:83vw; max-width:1120px; padding-inline:18px}
+  :is([data-club|=forest],[data-club=orange]) .osbar {margin-inline:12px}
 }
 [data-club|=forest] .osbar {padding:17px 0}
 [data-club|=forest] .club-brand {gap:12px; padding-left:2px}
@@ -561,7 +562,7 @@ html[data-club|=forest]::before {
   content:""; pointer-events:none; position:absolute; left:232px;right:219px;top:10px;height:64px;
   background:url(forest-festoon.svg?v=honey1) center / contain no-repeat;
 }
-[data-club=forest-rabbit] .osbar::after {
+:is([data-club=forest-rabbit],[data-club=orange]) .osbar::after {
   content:""; pointer-events:none; position:absolute; left:232px;right:219px;top:10px;height:64px;
   background:url(forest-rabbit-festoon.svg?v=r1) center / contain no-repeat;
 }
@@ -580,13 +581,13 @@ html[data-club|=forest]::before {
 [data-club|=forest] #ttl .club-prefix {display:none}
 [data-club|=forest] #ttl {font-size:24px; line-height:1.3; color:#482719; letter-spacing:.03em}
 html.club-art[data-club|=forest] #ttl::before {width:32px; height:32px; border-radius:0; background:var(--section-art,url(../looks/img/forest/symbol-1.svg)) center/contain no-repeat}
-[data-club|=forest][data-club-view=board] {--section-art:url(../looks/img/forest/symbol-9.svg)}
-[data-club|=forest][data-club-view=leave] {--section-art:url(../looks/img/forest/symbol-5.svg)}
-[data-club|=forest][data-club-view=appreciate] {--section-art:url(../looks/img/forest/symbol-4.svg)}
-[data-club|=forest][data-club-view=hall] {--section-art:url(../looks/img/forest/symbol-6.svg)}
-[data-club|=forest][data-club-view=themes] {--section-art:url(../looks/img/forest/symbol-8.svg)}
-[data-club|=forest][data-club-view=rules] {--section-art:url(../looks/img/forest/symbol-11.svg)}
-[data-club|=forest][data-club-view=more] {--section-art:url(../looks/img/forest/symbol-12.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=board] {--section-art:url(../looks/img/forest/symbol-9.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=leave] {--section-art:url(../looks/img/forest/symbol-5.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=appreciate] {--section-art:url(../looks/img/forest/symbol-4.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=hall] {--section-art:url(../looks/img/forest/symbol-6.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=themes] {--section-art:url(../looks/img/forest/symbol-8.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=rules] {--section-art:url(../looks/img/forest/symbol-11.svg)}
+:is([data-club|=forest],[data-club=orange])[data-club-view=more] {--section-art:url(../looks/img/forest/symbol-12.svg)}
 [data-club|=forest] #sub {display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin:5px 0 16px; color:#62412a}
 html.club-art[data-club|=forest] #sub .count {margin:0}
 [data-club=forest] .count {color:#604224; font-weight:600}
@@ -622,11 +623,11 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
 [data-club|=forest] .club-feature .club-jump+.club-jump {border-top:1px solid var(--edge)}
 [data-club=forest] .club-feature a.club-judge {background:#ffdf77; color:#572707}
 [data-club=forest-rabbit] .club-feature a.club-judge {background:#fff0ba; color:#68321a}
-[data-club|=forest] .club-feature a.club-jump::before {
+:is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump::before {
   width:32px; height:32px; border-radius:0; background:center/contain no-repeat url(../looks/img/forest/symbol-4.svg)
 }
-[data-club|=forest] .club-feature a.club-jump:nth-last-child(2)::before {background-image:url(../looks/img/forest/symbol-6.svg)}
-[data-club|=forest] .club-feature a.club-jump:last-child::before {background-image:url(../looks/img/forest/symbol-11.svg)}
+:is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump:nth-last-child(2)::before {background-image:url(../looks/img/forest/symbol-6.svg)}
+:is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump:last-child::before {background-image:url(../looks/img/forest/symbol-11.svg)}
 [data-club=forest] .club-feature a.club-jump:hover {background:var(--honey); color:#411f0f}
 [data-club=forest-rabbit] .club-feature a.club-jump:hover {background:var(--glow); color:#104626}
 [data-club|=forest] .club-feature .club-cover:hover {filter:saturate(1.12)}
@@ -752,7 +753,7 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
   content:""; position:absolute; inset:0 0 0 auto; width:30%; pointer-events:none;
   background:url(forest-listen.svg?v=honey1) right bottom / contain no-repeat;
 }
-[data-club=forest-rabbit] .stat.wkhead::after {
+:is([data-club=forest-rabbit],[data-club=orange]) .stat.wkhead::after {
   content:""; position:absolute; inset:0 0 0 auto; width:30%; pointer-events:none;
   background:url(forest-rabbit-listen.svg?v=r1) right bottom / contain no-repeat;
 }
@@ -845,14 +846,14 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
       url(forest-meadow.svg?v=field1) center top calc(var(--horizon) - 14vw) / 100% auto no-repeat,
       linear-gradient(#fff0b2,#fffbdf 128px);
   }
-  [data-club|=forest] body::before,[data-club|=forest] body::after {
+  :is([data-club|=forest],[data-club=orange]) body::before,:is([data-club|=forest],[data-club=orange]) body::after {
     position:absolute; inset:0 auto auto 0; width:min(50%,234px); height:90px;
     background:url(forest-crown.svg?v=concert1) left top / 200% auto no-repeat;
   }
-  [data-club|=forest] body::after {left:auto; right:0; background-position:right top}
-  [data-club|=forest] .osbar {padding-block:40px 42px}
-  [data-club|=forest] .osbar::after {top:24px;left:224px;right:208px}
-  [data-club|=forest] .osbar::before {
+  :is([data-club|=forest],[data-club=orange]) body::after {left:auto; right:0; background-position:right top}
+  :is([data-club|=forest],[data-club=orange]) .osbar {padding-block:40px 42px}
+  :is([data-club|=forest],[data-club=orange]) .osbar::after {top:24px;left:224px;right:208px}
+  :is([data-club|=forest],[data-club=orange]) .osbar::before {
     content:""; position:absolute; pointer-events:none; bottom:0; left:51%; width:68px; height:35px;
     background:url(forest-wagtail.svg?v=honey1) center/contain no-repeat;
   }
@@ -862,12 +863,12 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
   [data-club|=forest] .club-feature .club-cover {grid-column:1/-1;grid-row:1}
   [data-club|=forest] .club-feature a.club-jump {border-top:1px solid #e5d2a7; padding:8px 3px;justify-content:center;gap:8px;font-size:15px}
   [data-club|=forest] .club-feature a.club-judge {border-left:0}
-  [data-club|=forest] .club-feature a.club-jump::before {width:24px; height:24px}
+  :is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump::before {width:24px; height:24px}
 }
 @media(max-width:719px) {
   [data-club|=forest] body {--horizon:84px}
-  [data-club|=forest] .osbar {padding-block:35px 39px}
-  [data-club|=forest] .osbar::after {display:none}
+  :is([data-club|=forest],[data-club=orange]) .osbar {padding-block:35px 39px}
+  :is([data-club|=forest],[data-club=orange]) .osbar::after {display:none}
   [data-club|=forest] .club-brand {gap:9px}
   [data-club|=forest] .club-brand::before {width:41px}
   [data-club|=forest] .club-wordmark {font-size:19px}
@@ -880,7 +881,7 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
   [data-club|=forest] #sub .count {font-size:13px}
   [data-club|=forest][data-club-view=home] #sub {margin:-4px auto 11px}
   [data-club|=forest] .club-feature a.club-jump {font-size:14px;gap:5px; padding:9px 1px; min-height:48px}
-  [data-club|=forest] .club-feature a.club-jump::before {width:21px;height:21px}
+  :is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump::before {width:21px;height:21px}
   [data-club|=forest] .club-cover-label {font-size:max(11px,2.4cqw)}
   .club-cover-label strong {font-size:max(22px,5.6cqw)}
   .club-cover-label i {font-size:max(13px,3cqw)}
@@ -916,19 +917,19 @@ html.club-art[data-club|=forest] #sub .count {margin:0}
   [data-club|=forest] .leave-ledger th:not(.leave-col-now,.leave-col-future) {font-size:12px;word-break:keep-all}
 }
 @media(max-width:374px) {
-  [data-club|=forest] .osbar::before {left:44%; width:62px; height:32px}
+  :is([data-club|=forest],[data-club=orange]) .osbar::before {left:44%; width:62px; height:32px}
   [data-club|=forest] .club-brand {gap:7px}
   [data-club|=forest] .club-brand::before {width:36px}
   [data-club|=forest] .club-wordmark {font-size:17px}
   [data-club|=forest] .club-wordmark small {font-size:11px}
   [data-club|=forest] .club-feature a.club-jump {font-size:13px;gap:3px}
-  [data-club|=forest] .club-feature a.club-jump::before {width:18px;height:18px}
+  :is([data-club|=forest],[data-club=orange]) .club-feature a.club-jump::before {width:18px;height:18px}
   [data-club|=forest] .club-track {column-gap:7px}
 }
 
 /* Leave room for the longer theme name next to the wordmark. */
 @media(min-width:720px){
-  [data-club=forest-rabbit] .osbar::after {right:254px}
+  :is([data-club=forest-rabbit],[data-club=orange]) .osbar::after {right:254px}
 }
 @media(max-width:400px){
   [data-club=forest-rabbit] .club-picker .club-trigger {font-size:12px;gap:4px;padding-inline:7px}
@@ -1006,20 +1007,20 @@ button.club-drawer-close {
 [data-club|=forest] .club-drawer-head {
   background:linear-gradient(125deg,var(--drawer-head),var(--drawer-bg));
 }
-[data-club=forest-rabbit] .club-drawer-head::before {background-image:var(--album-b)}
-[data-club|=forest] .club-drawer-head::after {
+:is([data-club=forest-rabbit],[data-club=orange]) .club-drawer-head::before {background-image:var(--album-b)}
+:is([data-club|=forest],[data-club=orange]) .club-drawer-head::after {
   content:""; width:90px; height:50px; position:absolute; right:0; top:0; z-index:-1;
   background:url(forest-crown.svg?v=concert1) right top / 300px auto no-repeat;
 }
 .club-art .club-drawer::after {
   content:""; display:block; margin-top:auto; aspect-ratio:720/196; flex:none; pointer-events:none;
 }
-[data-club|=forest] .club-drawer::after {
+:is([data-club|=forest],[data-club=orange]) .club-drawer::after {
   background:var(--cover) center bottom / 100% auto no-repeat;
   -webkit-mask-image:linear-gradient(transparent,black 12%);
   mask-image:linear-gradient(transparent,black 12%);
 }
-[data-club=garden] .club-drawer::after {
+:is([data-club=garden],[data-club=berry]) .club-drawer::after {
   aspect-ratio:600/164;
   background:url(garden.svg?v=radio1#radio) center bottom / 100% 100% no-repeat;
 }
@@ -1060,7 +1061,7 @@ button.club-drawer-close {
 @media(max-height:730px) {
   .club-drawer {--head-height:calc(74px + env(safe-area-inset-top))}
   .club-drawer-section>span {padding-block:0 4px}
-  [data-club|=forest] .club-drawer-head::after {background-size:218px auto}
+  :is([data-club|=forest],[data-club=orange]) .club-drawer-head::after {background-size:218px auto}
 }
 @media(max-height:625px) {
   .club-drawer {--head-height:calc(66px + env(safe-area-inset-top))}
@@ -1141,7 +1142,7 @@ button.club-back:not([hidden]) {
 .club-back:not([hidden])+.club-picker {margin-left:10px}
 button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#453755))}
 .club-back:focus-visible {outline:2px solid currentColor; outline-offset:-3px}
-[data-club|=forest] .osbar:has(.club-back:not([hidden]))::after {right:340px}
+:is([data-club|=forest],[data-club=orange]) .osbar:has(.club-back:not([hidden]))::after {right:340px}
 @media(max-width:920px) {
   .club-back:not([hidden])+.club-picker {margin-left:0}
 }
@@ -1176,7 +1177,7 @@ button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#
 /* Size the text independently of the navigation, album art and touch targets. */
 .winbody {--reading:var(--club-scale,1); font-size:calc(1em * var(--reading))}
 .winbody #nav {--reading:1}
-.winbody #ttl {text-wrap:balance}
+.winbody #ttl {text-wrap:balance; --reading:min(1.35,var(--club-scale,1))}
 .winbody #q {font-size:max(16px,calc(16px * var(--reading)))}
 .club-size {flex:none; color:var(--drawer-fg); font:600 16px/1.4 var(--drawer-font,var(--tc,sans-serif))}
 .club-drawer .club-size {margin:6px 16px 0; border-radius:13px; background:var(--drawer-hover)}
@@ -1222,8 +1223,8 @@ button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#
     background:var(--drawer-bg); padding:10px 13px; box-shadow:0 12px 34px #14142238;
     border-radius:16px; border:1px solid var(--drawer-line);
   }
-  [data-club|=forest] .osbar::after {right:404px}
-  [data-club|=forest] .osbar:has(.club-back:not([hidden]))::after {right:500px}
+  :is([data-club|=forest],[data-club=orange]) .osbar::after {right:404px}
+  :is([data-club|=forest],[data-club=orange]) .osbar:has(.club-back:not([hidden]))::after {right:500px}
 }
 @media(max-width:920px) {
   .osbar .club-picker>.club-size {display:none}
@@ -1238,52 +1239,90 @@ button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#
   .club-size summary {min-height:44px}
 }
 
-/* The two concert palettes follow looks/#review. Their artwork stays in looks/img. */
+/* The concert editions keep the original illustrations against wine and terracotta. */
 html[data-club=berry] {
-  --canvas:#301525; --paper:#431d32; --tint:#331128; --wash:#732341; --bar:#5d1135;
-  --edge:#984868; --rim:#d86c85; --glow:#8e234d; --shadow:#251622;
-  --ink:#fff1dc; --muted:#ffe0d5; --faint:#f0dccf; --brand:#ffb579; --spice:#ffca4f;
-  --hot:#ff9c9c; --butter:#ffca4f; --beat:#ff9353; --label:#ffc27e; --letters:#591636; --signature:#922247;
+  --canvas:#301b28; --paper:#402535; --tint:#311d2b; --wash:#632e44; --bar:#432032;
+  --edge:#805064; --rim:#bf7c87; --glow:#61314b; --shadow:#25152266;
+  --ink:#f7ede7; --muted:#e9d5d7; --faint:#decbd1; --brand:#f2b8ba; --spice:#f0c6a3;
+  --hot:#e7a4aa; --butter:#edc3a6; --beat:#df9aa3; --label:#eab5af; --letters:#381424; --signature:#631a38;
+  --track-b:#dfa5b0; --track-c:#e8c1af; --garden-art:url(garden.svg?v=radio1);
   --radius:21px; --button-radius:15px; --label-radius:14px 14px 5px 5px;
-  --concert-bg:linear-gradient(160deg,#932451 0,#73153f 295px,#42132d 625px,var(--canvas) 970px);
-  --stage:radial-gradient(ellipse 51% 25% at 14% 119%,#ed4e31 98%,#ffd94e 99% 112%,transparent 113%),
-    linear-gradient(114deg,#ff9937 0%,#ffb32e 45%,#ff7340 80%);
+  --concert-bg:linear-gradient(160deg,#652b41 0,#502235 320px,#3f1f30 580px,var(--canvas) 960px);
+  --stage:radial-gradient(ellipse 51% 25% at 14% 119%,#b34d64 98%,#eac195 99% 112%,transparent 113%),
+    linear-gradient(112deg,#eec2b4,#e5a3a4 52%,#c05c76);
   --players:url(../looks/img/garden/symbol-15.svg) right 0 bottom 4% / auto 64% no-repeat,
     url(../looks/img/garden/symbol-16.svg) right 53% bottom 6% / auto 96% no-repeat;
-  --backdrop:radial-gradient(circle farthest-side at 50% 71%,#ffd849 0 16%,#5a1c3d 16.5% 39%,#ac4463 39.5% 40%,
-      #5a1c3d 40.5% 57%,#b34761 57.5% 58%,#701545 58.5% 75%,#a54064 75.5% 76%,#891c47 76.5% 99%,transparent 100%);
+  --backdrop:radial-gradient(circle farthest-side at 50% 71%,#eab887 0 16%,#471d34 16.5% 39%,#9e536c 39.5% 40%,
+      #51203a 40.5% 57%,#aa6079 57.5% 58%,#66203c 58.5% 75%,#b45b72 75.5% 76%,#832d50 76.5% 99%,transparent 100%);
   --mascot:url(../looks/img/garden/avatar.webp);
   --album-a:url(../looks/img/garden/item-0.webp); --album-b:url(../looks/img/garden/item-1.webp); --album-c:url(../looks/img/garden/item-2.webp);
 }
 html[data-club=orange] {
-  --canvas:#2d2229; --paper:#352733; --tint:#281826; --wash:#7f2e24; --bar:#612a1a;
-  --edge:#9b5b46; --rim:#e47443; --glow:#98381e; --shadow:#251622;
-  --ink:#fff4d8; --muted:#ffe9c8; --faint:#f0e4d3; --brand:#ffca68; --spice:#ffda58;
-  --hot:#9bdbb3; --butter:#ffda58; --beat:#ff8957; --label:#ffcf6e; --letters:#50200d; --signature:#882e14;
+  --canvas:#302121; --paper:#402b29; --tint:#31201f; --wash:#6b382c; --bar:#46251f;
+  --edge:#875948; --rim:#c4896b; --glow:#643428; --shadow:#23161866;
+  --ink:#f9eee5; --muted:#ecd8cb; --faint:#e2cbc0; --brand:#f1b589; --spice:#efc695;
+  --hot:#eaa887; --butter:#edc998; --beat:#e59876; --label:#eabc94; --letters:#381b13; --signature:#642613;
+  --track-b:#e5aa8c; --track-c:#eac6a4; --cover:url(forest-rabbit-band.svg?v=r1);
   --radius:14px; --button-radius:10px; --label-radius:7px 12px 7px 4px;
-  --concert-bg:linear-gradient(160deg,#c3491b 0,#97321a 290px,#56212a 540px,var(--canvas) 875px);
-  --stage:linear-gradient(114deg,#ffdd61 8%,#ffbf44 59%,#ff7845 99%);
+  --concert-bg:linear-gradient(160deg,#803d2a 0,#633024 280px,#462626 555px,var(--canvas) 945px);
+  --stage:linear-gradient(112deg,#f1cfaa 8%,#edaf80 54%,#cb6545 98%);
   --players:url(../looks/img/forest/symbol-15.svg) 48% bottom / auto 96% no-repeat,
     url(../looks/img/forest/symbol-16.svg) left bottom / auto 70% no-repeat,
     url(../looks/img/forest/symbol-17.svg) right bottom / auto 71% no-repeat;
-  --backdrop:radial-gradient(ellipse 64% 37% at 75% 114%,#75b041 98%,transparent 100%),
-    radial-gradient(ellipse 49% 34% at 51% 117%,#badb58 98%,transparent 100%),
-    radial-gradient(circle farthest-side at 54% 57%,#ffe068 0 68%,transparent 69%);
+  --backdrop:radial-gradient(ellipse 64% 37% at 75% 114%,#73864c 98%,transparent 100%),
+    radial-gradient(ellipse 49% 34% at 51% 117%,#b0b864 98%,transparent 100%),
+    radial-gradient(circle farthest-side at 54% 57%,#f6d18f 0 68%,transparent 69%);
   --mascot:url(../looks/img/forest/avatar.webp);
   --album-a:url(../looks/img/forest/item-0.webp); --album-b:url(../looks/img/forest/item-1.webp); --album-c:url(../looks/img/forest/item-2.webp);
 }
 .club-concert {color-scheme:dark; background:var(--canvas)}
 .club-concert body {
   min-height:100vh; background:var(--concert-bg);
-  --gold:#ffce75; --green:#9bdbb3; --red:#ffb39f; --lime:#bcdf90;
+  --gold:var(--butter); --green:#add3bb; --red:#f4b1a4; --lime:#c1d19f;
   --leave-safe:var(--green); --leave-limit:var(--gold); --leave-over:var(--red);
   --leave-now-bg:#274c46; --leave-now-cell:#1e3c39; --leave-now-bd:#559681;
   --leave-future-bg:var(--wash); --leave-future-cell:var(--bar); --leave-future-bd:var(--rim); --leave-medal-bg:#563622;
 }
-.club-concert .club-brand::before {box-shadow:0 0 0 2px #ffd587}
-.club-concert .club-wordmark small,.club-concert .club-drawer-head small {color:#ffddad}
-.club-concert .nav {border:1px solid #ffb15e94; border-radius:14px; margin-bottom:18px}
-.club-concert .nav a {color:#ffebc0; border-radius:9px}
+[data-club=berry] body::before,[data-club=berry] body::after {filter:saturate(.78)}
+[data-club=berry]:not([data-club-view=home]) #sub {position:relative; padding-right:min(26%,125px); min-height:clamp(42px,12vw,57px)}
+[data-club=berry]:not([data-club-view=home]) #sub::after {
+  content:""; position:absolute; right:0; top:0; width:min(25%,112px); aspect-ratio:150/76;
+  background:var(--garden-art) center top/400% auto no-repeat; pointer-events:none;
+}
+[data-club=berry]:is([data-club-view=songs],[data-club-view=board],[data-club-view=more]) #sub::after {background-position:center 14.625%}
+[data-club=berry]:is([data-club-view=appreciate],[data-club-view=hall],[data-club-view=top]) #sub::after {background-position:center 29.25%}
+html[data-club=orange]::before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:url(forest-meadow.svg?v=field1) center bottom/100% auto no-repeat;
+  filter:sepia(.66) hue-rotate(-35deg) saturate(1.3); opacity:.43;
+  mask-image:linear-gradient(transparent 63%,black);
+}
+[data-club=orange] body::before,[data-club=orange] body::after,[data-club=orange] .club-drawer-head::after {
+  filter:sepia(.58) hue-rotate(-40deg) saturate(1.3);
+}
+[data-club=orange] .stat.wkhead {position:relative; overflow:hidden; padding-right:31%; min-height:130px}
+[data-club=orange] #ttl>span::before {
+  content:""; display:inline-block; width:1.06em; height:1.06em; margin-right:.32em; vertical-align:-.12em;
+  background:var(--section-art,url(../looks/img/forest/symbol-1.svg)) center/contain no-repeat;
+}
+@media(max-width:1089px) {
+  html[data-club=orange]::before {
+    position:absolute; height:168px; background-position:center top calc(90px - 14vw);
+    mask-image:linear-gradient(transparent 52%,black 77%,transparent);
+  }
+}
+@media(max-width:719px) {
+  [data-club=orange] .stat.wkhead {min-height:0; padding-right:14px}
+  [data-club=orange] .stat.wkhead::after {
+    width:58px; height:58px; border-radius:50%; inset:10px 12px auto auto;
+    background-size:134px auto; background-position:67% 95%;
+  }
+  [data-club=orange] .stat.wkhead :is(.wkbig,.wkbig+.c) {padding-right:70px}
+}
+.club-concert .club-brand::before {box-shadow:0 0 0 2px var(--butter)}
+.club-concert .club-wordmark small,.club-concert .club-drawer-head small {color:var(--muted)}
+.club-concert .nav {border:1px solid var(--rim); border-radius:14px; margin-bottom:18px}
+.club-concert .nav a {color:var(--ink); border-radius:9px}
 .club-concert .nav a.cur {color:var(--letters)}
 .club-concert .club-trigger,.club-concert .club-options {background:var(--bar); color:var(--ink)}
 .club-concert .club-option:is(:hover,:focus-visible) {background:var(--glow)}
@@ -1293,12 +1332,11 @@ html[data-club=orange] {
   --drawer-icon:var(--brand); --drawer-head:var(--bar); --drawer-line:var(--edge);
   --drawer-active:var(--butter); --drawer-on:var(--letters); --drawer-hover:var(--wash);
 }
-.club-concert .club-drawer::after {background:var(--players); aspect-ratio:1.9; width:53%; align-self:center}
 .club-concert .club-drawer .club-option:not([aria-pressed=true]):is(:hover,:focus-visible) {background:var(--wash)}
 .club-concert:not([data-club-view=home]) #ttl,.club-concert .club-feature .club-cover {
   display:grid; align-content:center; gap:4px; position:relative; overflow:hidden;
   background:var(--stage); border-radius:var(--radius) var(--radius) 12px 12px; isolation:isolate;
-  box-shadow:inset 0 0 0 1px #ffcf64; color:var(--letters); border:0; text-decoration:none;
+  box-shadow:inset 0 0 0 1px var(--rim); color:var(--letters); border:0; text-decoration:none;
   min-height:130px; padding:18px min(47%,272px) 18px 30px; text-wrap:balance; font-size:31px;
 }
 .club-concert #ttl .club-prefix,.club-concert #ttl::before {display:none}
@@ -1320,26 +1358,28 @@ html[data-club=orange] {
 .club-concert .club-feature .club-cover:hover {box-shadow:inset 0 0 0 3px var(--ink)}
 .club-concert[data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
 .club-concert .club-feature .club-jump {
-  display:flex; border:0; background:var(--beat); color:#391829;
+  display:flex; gap:5px; flex-wrap:wrap; text-wrap:balance; border:0; background:var(--beat); color:var(--letters);
   text-align:center; padding:10px 5px; word-break:keep-all; min-width:0; line-height:1.4;
 }
 .club-concert .club-feature .club-judge {background:var(--butter)}
 .club-concert .club-feature .club-jump:last-child {background:var(--hot)}
-.club-concert .club-feature .club-jump::before {display:none}
+.club-concert .club-feature .club-jump::before {width:23px; height:23px}
+[data-club=berry] .club-feature .club-judge::before {background-image:var(--album-b)}
 .club-concert .club-jump:hover {box-shadow:inset 0 0 0 2px var(--ink)}
 .club-concert .club-section h2,.club-concert .club-member-limit h2,.club-concert .club-stats .c {color:var(--label)}
 .club-concert .club-week.stat {background:var(--bar); text-wrap:balance}
 .club-concert .club-track::before {box-shadow:0 0 0 2px var(--edge)}
 .club-concert .club-play {background:var(--wash); color:var(--label)}
 .club-concert .club-try,.club-concert a.club-all,.club-concert a.club-all:visited {background:var(--butter); color:var(--letters)}
-.club-concert #sub,.club-concert .count,.club-concert .flabel {color:#ffefdb}
+.club-concert #sub,.club-concert .count,.club-concert .flabel {color:var(--ink)}
 .club-concert #q::placeholder {color:var(--faint)}
 .club-concert .chip.on,.club-concert .ctlrow .chip.on {color:var(--letters); background:var(--butter); border-color:var(--butter)}
 .club-concert .top {color:var(--letters)}
 .club-concert .wktab {background:var(--bar); border:1px solid var(--edge)}
 .club-concert :is(.wktab,.card,.note .more) {transition:none}
-.club-concert .wktab:is(.last,.live).on {background:var(--butter); color:var(--letters); border-color:var(--butter)}
-.club-concert .wktab:is(.last,.live).on :is(.wt1,.wt2) {color:inherit}
+.club-concert .wktab:is(.last,.live).on {background:var(--wash); color:var(--ink); border-color:var(--rim)}
+.club-concert .wktab:is(.last,.live).on .wt1 {color:var(--label)}
+.club-concert .wktab:is(.last,.live).on .wt2 {color:var(--muted)}
 .club-concert .wkhead .wkbig {color:var(--label)}
 .club-concert .wkhead .c {color:var(--ink)}
 .club-concert .player,.club-concert .player :is(.pt,.pa) {color:var(--ink)}
@@ -1348,8 +1388,8 @@ html[data-club=orange] {
 .club-concert .player .psh {color:var(--ink); border-color:var(--rim)}
 .club-concert .player .psh:hover {color:var(--letters); background:var(--butter)}
 .club-concert .card {--track-label:var(--label)}
-.club-concert .card:nth-child(3n+2) {--track-label:#ffad94}
-.club-concert .card:nth-child(3n) {--track-label:#ffdb80}
+.club-concert .card:nth-child(3n+2) {--track-label:var(--track-b)}
+.club-concert .card:nth-child(3n) {--track-label:var(--track-c)}
 .club-concert .card .song,.club-concert .card.rv .rvname {
   background:var(--track-label); color:var(--letters); padding:10px 13px; border-radius:var(--label-radius);
   line-height:1.45; margin:0; text-shadow:none;
@@ -1366,11 +1406,17 @@ html[data-club=orange] {
 .club-concert .card .meta .thm0 {color:var(--label)}
 .club-concert .card .note,.club-concert .card .note.refl {color:var(--faint); background:var(--tint)}
 .club-concert .card .note .nlbl {color:var(--hot)}
-.club-concert .card.rv a.plink {width:100%; justify-content:center}
 .club-concert .card a.plink,.club-concert .player a.plink {background:var(--beat); color:var(--letters); border-radius:var(--button-radius)}
 .club-concert .card a.plink :is(.ptx,.ptx b),.club-concert .player a.plink .ptx {color:var(--letters)}
 .club-concert .card a.plink .pbtn,.club-concert .player a.plink .pbtn {background:var(--bar); color:var(--ink)}
 .club-concert .card a.plink:hover,.club-concert .club-all:hover {background:var(--butter)}
+.club-concert .card.rv a.plink {
+  width:100%; justify-content:center; color:var(--ink); background:var(--wash); border:1px solid var(--rim);
+}
+.club-concert .card.rv a.plink .pbtn {background:var(--label); color:var(--letters)}
+.club-concert .card.rv a.plink .ptx {color:var(--ink)}
+.club-concert .card.rv a.plink .ptx b {color:var(--muted)}
+.club-concert .card.rv a.plink:hover {background:var(--bar)}
 .club-concert .exchange-info :is(.exchange-by,.exchange-reason,.exchange-label) {color:var(--ink)}
 .club-concert .exchange-info .exchange-video {color:var(--butter); background:var(--bar)}
 @media(max-width:719px) {
@@ -1384,4 +1430,133 @@ html[data-club=orange] {
 @media(max-width:374px) {
   .club-concert:not([data-club-view=home]) #ttl {min-height:83px; font-size:21px; padding-inline:12px 43%}
   .club-concert .club-member-limit h2 {text-wrap:balance}
+}
+
+/* White wagtail. A single small bird, an ink masthead and a cut vinyl sleeve. */
+html[data-club=wagtail] {
+  --canvas:#e7e7e7; --paper:#fafafa; --ink:#202020; --muted:#424242; --faint:#535353;
+  --bar:#222; --brand:#292929; --butter:#dedede; --spice:#353535; --hot:#393939;
+  --wash:#e4e4e4; --tint:#efefef; --glow:#f4f4f4; --edge:#ccc; --rim:#777; --shadow:transparent;
+  --mascot:url(wagtail.svg?v=1); --radius:12px; --button-radius:8px;
+  --album-a:radial-gradient(circle,#242424 5%,#e8e8e8 6% 26%,#252525 27% 38%,#454545 39% 41%,#262626 42% 52%,#404040 53% 55%,#202020 56%);
+  --album-b:radial-gradient(circle,#eee 5%,#303030 6% 27%,#ccc 28% 38%,#999 39% 41%,#ccc 42% 52%,#999 53% 55%,#ccc 56%);
+  --album-c:radial-gradient(circle,#222 5%,#eee 6% 26%,#646464 27% 38%,#888 39% 41%,#565656 42% 52%,#888 53% 55%,#555 56%);
+}
+[data-club=wagtail] body {
+  --tc:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --drawer-font:var(--tc); --drawer-bg:#f3f3f3; --drawer-fg:var(--ink); --drawer-label:#464646;
+  --drawer-icon:#434343; --drawer-head:var(--paper); --drawer-line:var(--edge);
+  --drawer-active:#252525; --drawer-on:var(--paper); --drawer-hover:var(--wash);
+  --gold:#333; --red:#181818; --green:#3a3a3a; --lime:#444;
+  --leave-now-bg:#ddd; --leave-now-cell:#efefef; --leave-now-bd:#999;
+  --leave-future-bg:#eee; --leave-future-cell:#fafafa; --leave-future-bd:#999; --leave-medal-bg:#ddd;
+  --leave-safe:#3e3e3e; --leave-limit:#282828; --leave-over:#161616;
+}
+/* The mirror also supplies inline colours and emoji. Keep the picker outside this filter. */
+[data-club=wagtail] :is(.winbody,.player,.top) {filter:grayscale(1)}
+[data-club=wagtail] .club-brand::before,[data-club=wagtail] .club-drawer-head::before {
+  background:var(--mascot) center/contain no-repeat; border-radius:0; box-shadow:none;
+}
+[data-club=wagtail] .club-wordmark {letter-spacing:.06em; font-weight:700}
+[data-club=wagtail] .club-wordmark small {font-weight:400; color:var(--muted)}
+[data-club=wagtail] .osbar .club-trigger {border:1px solid var(--edge); border-radius:var(--button-radius)}
+[data-club=wagtail] .club-trigger .club-swatch {background:linear-gradient(135deg,#222 50%,#aaa 50% 73%,#eee 73%)}
+[data-club=wagtail] .club-picker .club-option:is(:hover,:focus-visible) {background:#e0e0e0}
+[data-club=wagtail] .club-option[aria-pressed=true] {background:var(--bar); color:var(--paper)}
+[data-club=wagtail] .club-drawer::after,[data-club=wagtail] #ttl .club-prefix,
+[data-club=wagtail] #ttl::before,[data-club=wagtail] .club-feature .club-jump::before {display:none}
+[data-club=wagtail] .nav {border-radius:10px}
+[data-club=wagtail] .nav a {border-radius:6px; font-weight:500}
+[data-club=wagtail] .nav a.cur {color:var(--ink); background:#f1f1f1; font-weight:700}
+[data-club=wagtail] #ttl {font-weight:700; letter-spacing:.055em}
+[data-club=wagtail] .club-feature .club-cover {
+  display:flex; align-items:center; aspect-ratio:2.65; min-height:140px; overflow:hidden; isolation:isolate;
+  background:#282828; color:#f2f2f2; border:0; text-decoration:none; border-radius:var(--radius);
+}
+[data-club=wagtail] .club-cover::after {
+  content:""; position:absolute; z-index:-1; right:-12%; top:50%; width:61%; aspect-ratio:1;
+  transform:translateY(-50%); border-radius:50%; box-shadow:0 0 0 1px #717171;
+  background:radial-gradient(circle,#222 0 1%,#ddd 1.2% 17%,#a9a9a9 17.3% 17.6%,#ddd 18% 22%,#181818 22.2% 25%,transparent 25.4% 68%,#171717 69%),
+    repeating-radial-gradient(circle,transparent 0 3px,#9992 3.4px 4.3px),
+    conic-gradient(from 30deg,#121212,#3c3c3c 15%,#141414 27%,#101010 52%,#494949 68%,#181818 83%,#121212);
+}
+[data-club=wagtail] .club-cover-label {display:grid; gap:5px; padding:6% 0 6% 7%; line-height:1.4; font-size:14px; letter-spacing:.05em}
+[data-club=wagtail] .club-cover-label i {color:#d6d6d6; font:italic 18px/1.3 Georgia,serif}
+[data-club=wagtail] .club-cover-label strong {font-weight:600; font-size:clamp(26px,6vw,36px); letter-spacing:.12em}
+[data-club=wagtail][data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+[data-club=wagtail] .club-feature .club-jump {display:flex; background:var(--paper); padding:9px 2px; text-wrap:balance; min-width:0}
+[data-club=wagtail] .club-feature .club-judge,[data-club=wagtail] .wktab:is(.last,.live).on {
+  color:var(--paper); background:var(--bar); border-color:var(--bar);
+}
+[data-club=wagtail] .wktab:is(.last,.live).on :is(.wt1,.wt2) {color:inherit}
+[data-club=wagtail] .club-section h2::before {display:none}
+[data-club=wagtail] .club-week.stat {background:var(--paper)}
+[data-club=wagtail] .club-play {background:var(--ink); color:var(--paper)}
+[data-club=wagtail] .club-face::before {box-shadow:none}
+[data-club=wagtail][data-club-view=top] .thm>.cnt:first-child {color:var(--ink)!important}
+[data-club=wagtail] .club-track-info .club-artist {color:var(--muted)}
+[data-club=wagtail] .card.rv a.plink {width:100%; justify-content:center}
+[data-club=wagtail] .card .note {border-radius:8px}
+[data-club=wagtail] .card :is(.song,.rvname),[data-club=wagtail] .club-record {font-weight:600}
+[data-club=wagtail] .player .pic {border-radius:50%}
+[data-club=wagtail] #q::placeholder {color:var(--faint)}
+@media(max-width:920px) {
+  html.club-art[data-club=wagtail] #ttl::before {
+    display:block; width:46px; height:30px; border-radius:0; background:var(--mascot) center/contain no-repeat;
+  }
+  [data-club=wagtail] .club-cover::before {
+    content:""; position:absolute; left:81.5%; top:50%; transform:translate(-50%,-50%);
+    width:13%; aspect-ratio:144/90; background:var(--mascot) center/contain no-repeat;
+  }
+}
+
+/* Large type: keep art labels in the sleeve, let reading text reflow at full size. */
+.winbody .club-cover-label {--reading:1}
+[data-large-text] .winbody :is(.club-jump,.club-section,.chip,.wktab,.clr,.club-date,.tag,.card .st) {
+  --reading:min(1.3,var(--club-scale,1));
+}
+[data-large-text] :is(.winbody,.winbody .song,.winbody .rvbody) {overflow-wrap:anywhere; min-width:0}
+[data-large-text] .winbody .card {min-width:0; overflow-wrap:anywhere}
+[data-large-text] .winbody .card a.plink {max-width:100%; white-space:normal; text-wrap:balance}
+[data-large-text] .winbody .card a.plink .ptx {min-width:0; white-space:normal; overflow-wrap:anywhere}
+[data-large-text] .winbody .card a.plink .ptx b {--reading:1.3}
+[data-large-text] .winbody .club-member-limit :is(strong,span) {white-space:normal}
+[data-large-text] .winbody .club-section {flex-wrap:wrap}
+[data-large-text] .winbody .club-all {white-space:nowrap}
+[data-large-text] .winbody .club-members>div>div:first-child {overflow-wrap:anywhere; white-space:normal}
+[data-large-text] .winbody :is(.wkbig,.flabel,.stat>div:first-child,.count) {text-wrap:balance}
+[data-large-text] .winbody .ctlrow select,[data-large-text] .winbody .ctlrow #sort {flex:1 1 8em; min-width:0}
+[data-large-text] .winbody .leave-ledger-frame,[data-large-text][data-club-view=board] #list {
+  overflow-x:auto; max-width:100%; overscroll-behavior-x:contain;
+}
+[data-large-text][data-club-view=board] #list>table {min-width:calc(630px * var(--reading))}
+[data-large-text] .winbody .leave-ledger {min-width:calc(820px * var(--reading))}
+[data-large-text] .winbody .leave-ledger :is(.leave-detail-line,.leave-cell-main) {white-space:normal}
+[data-large-text][data-club|=forest] .club-feature a.club-jump {padding-inline:6px; justify-content:center; gap:7px}
+@media(max-width:719px) {
+  [data-large-text] .winbody .leave-ledger {min-width:calc(324px * var(--reading))}
+  .club-art[data-club-view=board] #list>table {min-width:calc(304px * var(--reading))}
+  .club-art[data-club-view=board] #list>table tr {
+    grid-template-columns:max(52px,3.25em) minmax(0,1fr) max(55px,3.44em) max(58px,3.65em);
+  }
+}
+@media(max-width:560px) {
+  html.club-art[data-large-text][data-club-view=home] .club-feature {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto;
+  }
+  [data-large-text] .winbody .club-feature a.club-jump {grid-column:1; min-height:48px; gap:9px; white-space:normal}
+  [data-large-text] .winbody .club-section {gap:6px}
+  [data-large-text] .winbody .club-section h2 {gap:4px}
+  [data-large-text] .winbody .club-all {padding-inline:10px}
+  [data-large-text] .winbody :is(#sub,.count) {--reading:min(1.3,var(--club-scale,1)); text-wrap:balance}
+  [data-large-text] .winbody .ctlrow #q {flex-basis:100%}
+  [data-large-text] .winbody #q::placeholder {font-size:16px}
+  [data-large-text] .winbody .club-track {grid-template-columns:36px minmax(0,1fr) 32px; column-gap:9px}
+  [data-large-text] .winbody .club-track::before {--size:36px; grid-row:1 / span 3}
+  [data-large-text] .winbody .club-track .club-record {grid-column:2}
+  [data-large-text] .winbody .club-track .club-date {grid-row:3; grid-column:2}
+  [data-large-text] .winbody .club-track .club-play {grid-column:3; grid-row:1 / span 3}
+  [data-large-text] .winbody .stat.wkhead .wkbig {--reading:min(1.3,var(--club-scale,1))}
+  [data-large-text] .winbody .stat.wkhead .wkbig+.c {--reading:min(1.3,var(--club-scale,1))}
+  [data-large-text] .winbody .frow select {min-width:0; max-width:100%; flex-basis:100%; text-overflow:ellipsis}
 }

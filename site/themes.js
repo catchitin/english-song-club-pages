@@ -9,6 +9,7 @@
     ['forest-rabbit', '森林合唱團-兔兔'],
     ['berry', '花園電台-莓紅'],
     ['orange', '森林合唱團-橙紅'],
+    ['wagtail', '白鶺鴒'],
     ['light', '原版亮色'],
     ['dark', '原版暗色']
   ];
@@ -171,6 +172,7 @@
 
   function readingSize(looks) {
     const storageKey = 'engsong_club_text_v1';
+    const min = 60, max = 200, step = 5;
     const menu = node('details', 'club-size');
     const summary = node('summary', '', '字體大小');
     const value = node('span', 'club-size-value');
@@ -180,7 +182,7 @@
     summary.append(value);
     const panel = node('div', 'club-size-panel');
     const range = node('input', 'club-range');
-    Object.assign(range, {type:'range', min:90, max:150, step:10, value:100});
+    Object.assign(range, {type:'range', min, max, step, value:100});
     range.setAttribute('aria-label', '內文字體大小');
     const down = button('club-size-step', 'A−');
     const up = button('club-size-step', 'A+');
@@ -193,14 +195,15 @@
     menu.append(summary, panel);
     let prepared = false;
     function apply(n, save) {
-      const size = n >= 90 && n <= 150 && n % 10 === 0 ? n : 100;
+      const size = n >= min && n <= max && (n - min) % step === 0 ? n : 100;
       if (size !== 100 && !prepared) { prepareReadingSizes(); prepared = true; }
       root.style.setProperty('--club-scale', String(size / 100));
+      root.toggleAttribute('data-large-text', size >= 135);
       range.value = String(size);
       range.setAttribute('aria-valuetext', size + '%');
       value.textContent = size + '%';
-      down.disabled = size === 90;
-      up.disabled = size === 150;
+      down.disabled = size === min;
+      up.disabled = size === max;
       if (!save) return;
       try {
         if (size === 100) localStorage.removeItem(storageKey);
@@ -213,8 +216,8 @@
       apply(saved, false);
     }
     range.addEventListener('input', () => apply(range.valueAsNumber, true));
-    down.addEventListener('click', () => apply(range.valueAsNumber - 10, true));
-    up.addEventListener('click', () => apply(range.valueAsNumber + 10, true));
+    down.addEventListener('click', () => apply(range.valueAsNumber - step, true));
+    up.addEventListener('click', () => apply(range.valueAsNumber + step, true));
     reset.addEventListener('click', () => apply(100, true));
     window.addEventListener('storage', e => { if (!e.key || e.key === storageKey) load(); });
     window.addEventListener('pageshow', e => { if (e.persisted) load(); });
