@@ -106,3 +106,8 @@ html[data-album] #top{bottom:max(16px,env(safe-area-inset-bottom))}
 [data-club=light] .album{--a-accent:#096264;--a-special:#91420f}
 [data-club=wagtail] .album-cover::after{content:'';position:absolute;right:8%;bottom:29%;width:30%;height:35%;background:url(wagtail.svg) center/contain no-repeat}
 [data-club=wagtail] .album-cover::before{opacity:.3}
+[data-club=rock] .album .album-cover{background:#323232;color:#f6f6f6;aspect-ratio:auto;padding:6% 0}
+[data-club=rock] .album-cover::before{display:none}
+[data-club=rock] .album-cover>*{width:88%;overflow-wrap:anywhere}
+[data-club=rock] .album-cover :is(.album-edition,i){color:#d2d2d2;font-family:var(--tc);font-style:normal}
+[data-club=rock] .album .album-cover .album-name{font-family:var(--tc);font-style:normal;letter-spacing:.01em;text-shadow:none}

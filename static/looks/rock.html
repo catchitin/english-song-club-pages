@@ -1,0 +1,306 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>英唱小幫手　03A 岩灰</title><style>*{box-sizing:border-box}
+:root{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#ededed;--desk:#404040;--chat:#858585;background:var(--desk);--small:14px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body,h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;padding:0;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+button:active{opacity:.79}
+main{max-width:1192px;margin:auto;padding:28px 22px 36px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:.045em;line-height:1.5}
+h1 span{font-weight:500;margin-left:5px}
+header p{font-size:14px;color:#d2d2d2;margin-top:4px;line-height:1.55}
+nav{position:sticky;top:0;z-index:3;display:flex;justify-content:center;background:var(--desk);padding:19px 0 16px;gap:12px;flex-wrap:wrap}
+.group,.choices{display:flex;gap:5px;align-items:center}
+.group{border-radius:28px;background:#555;padding:4px}
+.group button,.choices button{font-size:14px;white-space:nowrap;font-weight:550;border-radius:22px;padding:0 17px;min-height:39px}
+.choices button{border:1px solid #787878}
+.group button:hover,.choices button:hover{background:#636363}
+.group button[aria-pressed=true],.choices button[aria-pressed=true]{background:#c0c0c0;color:#212121;border-color:#c0c0c0}
+#themes,.set-mode #samples{display:none}
+.set-mode #themes{display:flex}
+#stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.theme{min-width:0}
+.theme[data-i="unused"]{--surface:var(--g1);--head:var(--g2);--onhead:var(--g7);--subhead:var(--g6);--txt:var(--g7);--muted:var(--g6);--line:var(--g3);--spot:var(--g0);--accent:var(--g5);--onaccent:var(--g0);--sub:var(--g2);--onsoft:var(--g6)}
+.theme[data-i="0"]{--surface:var(--g5);--head:var(--g2);--onhead:var(--g7);--subhead:var(--g6);--txt:var(--g0);--muted:var(--g1);--line:var(--g3);--spot:var(--g6);--accent:var(--g1);--onaccent:var(--g7);--sub:var(--g4);--onsoft:var(--g1)}
+.theme[data-i="2"]{--surface:var(--g5);--head:var(--g4);--onhead:var(--g0);--subhead:var(--g1);--txt:var(--g0);--muted:var(--g1);--line:var(--g4);--spot:var(--g6);--accent:var(--g2);--onaccent:var(--g7);--sub:var(--g6);--onsoft:var(--g1)}
+.caption{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 4px 12px;gap:10px}
+.caption strong{font-size:17px;letter-spacing:.035em;display:flex;align-items:center;gap:10px}
+.caption b{font:500 14px system-ui;color:#c5c5c5;letter-spacing:.055em}
+.ramp{display:flex;overflow:hidden;border-radius:6px;border:1px solid #0001}
+.ramp i{width:20px;height:18px}
+.device{overflow:hidden;border-radius:20px;background:var(--chat);box-shadow:0 1px 2px #0001}
+.thread{padding:18px 14px 20px;display:grid;align-items:end;min-height:375px}
+.reply{display:flex;gap:9px;align-items:start}
+.avatar{background:#404040;color:#ededed;width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;font-size:15px;font-weight:650;border-radius:50%}
+.bubble{flex:1;min-width:0;max-width:296px}
+.name{font-size:12px;line-height:1.4;color:#121212;margin:0 0 6px 2px}
+.card{font-size:15px;line-height:1.55;background:var(--surface);color:var(--txt);overflow:hidden;border-radius:19px;text-align:left;word-break:normal;text-wrap:pretty;font-variant-numeric:tabular-nums}
+.bubble .card{border-top-left-radius:5px}
+.cap{background:var(--head);color:var(--onhead);padding:16px 18px 15px}
+.cap h2{font-size:19px;letter-spacing:.03em;line-height:1.4;font-weight:690}
+.meta,.pair,.row,.buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.meta{color:var(--subhead);font-size:12px;font-weight:570;letter-spacing:.055em;margin-bottom:6px}
+.kicker{font:630 12px/1.5 system-ui;letter-spacing:.125em}
+.cap .pair{align-items:baseline}
+.metric{font-size:13px;color:var(--subhead);white-space:nowrap}
+.metric b{font-size:21px;line-height:1.1;font-weight:620;color:var(--onhead)}
+.track{height:5px;margin-top:14px;border-radius:6px;background:var(--g3);overflow:hidden}
+.track span{display:block;height:100%;background:var(--onhead);border-radius:6px}
+.content{padding:17px 18px}
+.list{padding:0 18px}
+.row{width:100%;text-align:left;min-height:52px;padding:9px 0;font-weight:620;font-size:15px;line-height:1.45}
+.row+.row{border-top:1px solid var(--line)}
+.status,.muted{font-size:14px;color:var(--muted);font-weight:480}
+.status{white-space:nowrap}
+.check{font:600 14px/1 "Segoe UI Symbol",sans-serif;margin-right:5px}
+.badge{padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:var(--accent);color:var(--onaccent);border-radius:30px;font-weight:610;white-space:nowrap}
+.foot{padding:3px 16px 16px}
+.buttons{gap:9px}
+.cta,.flat{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;width:100%;font-weight:620;font-size:15px;line-height:1.45;border-radius:11px;text-align:center}
+.cta{background:var(--accent);color:var(--onaccent)}
+.cta.soft{background:var(--sub);color:var(--txt)}
+.flat{font-size:14px;color:var(--txt);font-weight:550}
+.buttons .flat+.flat{position:relative}
+.buttons .flat+.flat:before{position:absolute;height:17px;left:-5px;top:calc(50% - 8.5px);width:1px;background:var(--line);content:""}
+.cta+.cta:not(.buttons .cta){margin-top:9px}
+.foot:has(>.flat:last-child),.foot:has(>.buttons:last-child .flat){padding-bottom:7px}
+.card h3{font-weight:650;letter-spacing:.01em;font-size:19px;line-height:1.45}
+.cap.record{padding:17px 18px 21px}
+.record .meta{font-size:13px;color:var(--onhead);font-weight:600}
+.sealed{background:var(--surface);color:var(--txt);border-radius:99px;line-height:1.2;padding:6px 10px;font-size:13px}
+.record h2{font-size:30px;letter-spacing:-.015em;line-height:1.25;margin:22px 0 2px}
+.record p{color:var(--subhead)}
+.card .invite{padding-top:19px}
+.card .invite h2{font-size:21px;letter-spacing:.025em;margin:17px 0 4px}
+.invite .kicker{color:var(--muted);font-size:11px}
+.label{background:var(--spot);color:var(--txt);border-radius:9px;padding:7px 10px;font-size:14px;font-weight:620}
+.duetime{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:7px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.duetime strong{font-size:14px;font-weight:610}
+.duetime>*{white-space:nowrap}
+.complete .meta,.complete p{color:var(--muted)}
+.complete h2{font-size:21px;margin:0 0 4px}
+.round{display:grid;place-items:center;margin:18px auto 13px;border-radius:50%;width:56px;height:56px;color:var(--txt);background:var(--spot);font:600 29px/1 "Segoe UI Symbol",sans-serif}
+.choices button span+span{display:none}
+.card p{font-size:15px;line-height:1.7;text-wrap:balance}
+.card small{display:block;color:var(--muted);font-size:13px;line-height:1.65}
+.content h3+small{margin:2px 0 0;font-size:15px}
+.content h3+p,.content p+p{margin-top:8px}
+.center{text-align:center}
+.complete{padding-bottom:22px}
+/* Outside the conversation, show the actual deliverables against one neutral canvas. */
+body:not(.chat-mode) .device{background:none;border-radius:0;box-shadow:none}
+body:not(.chat-mode) .thread{display:block;min-height:0;padding:0 0 16px}
+body:not(.chat-mode) .reply{display:block}
+body:not(.chat-mode) .bubble{max-width:none}
+body:not(.chat-mode) .bubble .card{border-radius:19px}
+body:not(.chat-mode) :is(.avatar,.name){display:none}
+body:not(.chat-mode) .switch{margin-top:12px;border-radius:10px;background:#505050}
+body:not(.chat-mode) .switch:hover{background:#5d5d5d}
+.theme[data-i="0"] .track{background:var(--g4)}
+.theme[data-i="0"] :is(.status,.muted,.metric,.card small){font-weight:550}
+.theme[data-i="2"] .track{background:var(--g6)}
+.menu{width:100%;aspect-ratio:2500/1686;position:relative}
+.menu img{width:100%;height:auto;display:block}
+.menu button{position:absolute;color:var(--txt)}
+.menu button:active{background:#8883}
+.switch{display:block;min-height:43px;padding:6px 12px;width:100%;text-align:center;background:#555;color:#ebebeb;font-size:14px;font-weight:560}
+.set-mode #stage{align-items:stretch;gap:18px;background:transparent;padding:0}
+.set-mode .theme{display:grid}
+.set-mode .card{display:flex;flex-direction:column}
+.set-mode .foot{margin-top:auto}
+.set-mode .content,.set-mode [data-kind=song] .list{flex:1;display:flex;flex-direction:column;justify-content:center}
+.set-mode .complete .meta{margin-bottom:auto}
+.set-mode .complete p{margin-bottom:auto}
+.set-mode .duetime{margin-top:auto;padding-top:12px}
+.set-mode h2+p,.set-mode h3+p{margin-bottom:15px}
+.set-mode .record{padding-bottom:27px}
+.set-mode .row{min-height:56px}
+dialog{border:0;color:#efefef;padding:22px 21px 12px;background:#555;width:min(350px,93vw);border-radius:20px;margin:auto}
+dialog::backdrop{background:#1010107a}
+#pop h2{font-size:20px;margin-bottom:12px}
+#pop p{line-height:1.7;font-size:15px;margin:8px 0}
+.close{min-height:44px;width:100%;font-size:15px;font-weight:600;margin-top:10px;border-top:1px solid #808080}
+dialog .action{color:#222;background:#bcbcbc;border-radius:11px;width:100%;font-size:15px;padding:12px 10px;margin-top:8px}
+dialog textarea,dialog input{font:inherit;width:100%;padding:11px;border:1px solid #aaa;border-radius:9px;background:#454545;color:#f2f2f2}dialog textarea::placeholder{color:#ccc}
+#alert:empty{display:none}
+@media(max-width:1000px){
+ #stage:not(.single){gap:12px} .thread{padding-inline:10px}.reply{gap:6px}.avatar{width:26px;height:26px;font-size:13px}
+ .set-mode #stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ramp i{width:15px}
+}
+@media(max-width:920px){
+ #themes{display:flex}
+ #stage{grid-template-columns:1fr;max-width:415px;margin:auto}
+ body:not(.set-mode) .theme:not(.chosen){display:none}
+ .set-mode #stage{max-width:740px}
+ nav{flex-direction:column;align-items:center;gap:8px;padding:12px 0}
+ .thread{padding-inline:14px}
+ .reply{gap:9px}
+ .avatar{width:30px;height:30px}
+}
+@media(max-width:650px){
+ main{padding:14px 10px 18px}
+ h1{font-size:19px}header p{font-size:13px}
+ #mode,#themes{width:100%} .group button{flex:1;padding:0 6px;min-height:36px}
+ nav{padding-top:8px}
+ .choices{width:100%;gap:4px}
+ .choices button{flex:1;padding:0;min-height:38px}
+ .choices button span:first-child{display:none}
+ .choices button span+span{display:inline}
+ .set-mode #stage{grid-template-columns:1fr;max-width:415px;padding:0}
+ .thread{padding:14px 12px;min-height:0}
+ .caption{display:none}
+}
+@media(max-width:356px){
+ .avatar{display:none}.thread{padding:10px}.bubble{max-width:none}
+ .card{font-size:14px}.list{padding-inline:15px}
+}
+@media(max-height:540px){nav{position:static}}
+@media(prefers-reduced-motion:no-preference){button{transition:color .15s,background-color .15s}}
+body[data-skin="rock"] #themes{display:none}
+body[data-skin="rock"]:not(.set-mode) .theme:not(.chosen){display:none}
+body[data-skin="rock"]:not(.set-mode) #stage{max-width:400px;grid-template-columns:1fr;margin:auto}
+body[data-skin="rock"] .caption{display:none}
+</style></head>
+<body data-skin="rock"><main><a id="return" href="./" style="display:inline-flex;align-items:center;min-height:44px;color:inherit">回造型預覽</a><script>
+if(new URLSearchParams(location.search).get('from')==='more')document.getElementById('return').href='./?from=more';
+</script>
+<header><div><h1>英唱小幫手 <span>岩灰</span></h1><p>預覽不會送出訊息。喜歡岩灰的話，請回小幫手，點「我的資料」再選「換造型」。</p></div>
+<div id="mode" class="group"><button data-mode="compare">選單試按</button><button data-mode="set">整套小卡</button><button data-mode="chat">對話預覽</button></div></header>
+<nav>
+<div id="themes" class="group" aria-label="配色"></div><div id="samples" class="choices" aria-label="小卡"></div>
+</nav>
+<div id="stage"></div>
+<p id="alert" role="status" aria-live="polite"></p>
+<dialog id="popup" aria-labelledby="popup-title"><section id="pop"></section><button class="close">回到預覽</button></dialog>
+</main><script>const styles=[{"name": "岩灰", "tones": ["#101010", "#1c1c1c", "#323232", "#555555", "#858585", "#a8a8a8", "#d2d2d2", "#f6f6f6"], "menus": ["./img/rock/menu-daily.jpg?v=1", "./img/rock/menu-club.jpg?v=1", "./img/rock/menu-surprise.jpg?v=1"]}],menus=[{"file":"mist-daily.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"TO DO","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"任務","displayText":"TO DO"},{"label":"選曲","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"選曲","displayText":"選曲"},{"label":"交歌","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"交歌","displayText":"交歌"},{"label":"寫心得","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"心得","displayText":"寫心得"},{"label":"評審","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"評審入口","displayText":"評審"},{"label":"請假","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"查請假","displayText":"請假"}]},{"file":"mist-club.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"作品集","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"作品","displayText":"作品集"},{"label":"本季安排","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"季程","displayText":"本季安排"},{"label":"出題","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"出題","displayText":"出題"},{"label":"我的資料","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"我的狀態","displayText":"我的資料"},{"label":"社團公告","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"更新公告","displayText":"社團公告"},{"label":"社團指南","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"求救","displayText":"社團指南"}]},{"file":"mist-surprise.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"活動狀態","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"活動狀態","displayText":"活動狀態"},{"label":"選玩法","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"投票","displayText":"選玩法"},{"label":"交換歌曲","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"驚喜出題","displayText":"交換歌曲"},{"label":"驚喜 MVP","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"欣賞","displayText":"驚喜 MVP"},{"label":"活動說明","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"活動規則","displayText":"活動說明"},{"label":"作品集","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"作品","displayText":"作品集"}]}];const demo={
+'選曲':'想好這週要唱哪一首了嗎？請輸入歌名和原唱。','交歌':'對話框貼上作品連結，就能交歌。','寫心得':'這次練唱，有哪一段讓你特別有感覺？','評審':'這週的作品和心得都放在評審入口。','請假':'在這裡可以查看請假紀錄和剩餘點數。',
+'作品集':'可以按歌名、主唱或週次找作品。','本季安排':'這裡可以看每週的主題和輪值評審。','出題':'想讓大家唱什麼主題？先寫下題目吧。','我的資料':'從這裡選「換造型」，就可以換成喜歡的圖文選單。','社團公告':'這裡可以看最近的社團消息。','社團指南':'選曲、交歌和寫心得，是每週的三件事。',
+'活動狀態':'可以查看這次的活動進度。','選玩法':'一起選出這一季想玩的活動。','交換歌曲':'在這裡挑一首想和社員交換的歌。','驚喜 MVP':'到這裡欣賞大家的活動作品。','活動說明':'在這裡查看本次活動的玩法和日期。'};
+
+const $=s=>document.querySelector(s);
+const names=['本週任務','交歌紀錄','下週選曲','開季出題','評審草稿','全部完成'];
+const types=['todo','song','pick','topic','review','done'];
+const config=new URLSearchParams(location.hash.slice(1));
+let palette=Number(config.get('tone')||2)-1,mode=['set','chat'].includes(config.get('mode'))?config.get('mode'):'compare',sample=Math.max(types.indexOf(config.get('card')),0),tab=sample===3?1:0;
+if(!styles[palette])palette=0;
+if(document.body.dataset.skin==='rock')palette=0;
+const btn=(name,act,cls='cta')=>`<button class="${cls}" data-act="${act}">${name}</button>`;
+const head=(tag,title,week,extra='',progress='')=>`<div class="cap"><div class="meta"><span class="kicker">${tag}</span><span>${week}</span></div><div class="pair"><h2>${title}</h2>${extra}</div>${progress}</div>`;
+const tick='<span aria-hidden="true" class="check">✓</span>';
+const row=(title,status,act,done=true)=>btn(`<span>${title}</span><span class="${done?'status':'badge'}">${done?tick:''}${status}</span>`,act,'row');
+const text=(s,act)=>btn(s,act,'flat');
+const foot=s=>`<div class="foot">${s}</div>`;
+const pair=(a,b)=>`<div class="buttons">${a+b}</div>`;
+const list=(...args)=>`<div class="list">${args.join('')}</div>`;
+const progress=n=>`<div class="track" aria-hidden="true"><span style="width:${100*n/3}%"></span></div>`;
+const cards=[
+ ()=>head('TO DO','本週任務','W03','<span class="metric">已完成　<b>2</b> / 3</span>',progress(2))+
+ list(row('選曲','已選曲','chosen'),row('交歌','已交歌','song'),row('心得','待填寫','note',false))+foot(btn('寫心得','note')),
+ ()=>'<div class="cap record"><div class="meta"><span>W03　交歌紀錄</span><span class="sealed">'+tick+'已交歌</span></div>'+
+ '<h2>Yellow</h2><p>Coldplay</p></div>'+
+ '<div class="list">'+btn('<span>本週心得</span><span class="muted">待填寫</span>','note','row')+'</div>'+
+ foot(btn('開連結','open')+pair(text('複製連結','copy'),text('換連結','link'))),
+ ()=>'<div class="content invite"><div class="pair"><span class="label">W04　下週選曲</span><span class="kicker">UP NEXT</span></div>'+
+ '<h2>在路上聽的歌</h2><p>選一首讓你想起某段旅程的歌，也可以唱唱每天的通勤風景。</p>'+
+ '<div class="duetime"><small>選曲截止</small><strong>1/25（一）23:59</strong></div></div>'+
+ foot(btn('選曲','choose')+text('看大家選了什麼','picks')),
+ ()=>head('NEXT SEASON','開季準備｜請出題','W0')+
+ '<div class="content"><h3>你尚未出題</h3><p>請先定好題目，選曲方向可以補充到你那週的交歌截止日。</p><div class="duetime"><small>所有人出題截止</small><strong>1/3（日）23:59</strong></div></div>'+
+ foot(btn('出題','submitTopic')+text('大家下季題目','topics')),
+ ()=>head('REVIEW','評選總覽','W03','<span class="metric">草稿已儲存</span>')+
+ list(row('MVP 1','Mia','first'),row('MVP 2','尚未選擇','second',false),row('遺珠與回應','已填寫','comment'))+
+ foot(btn('繼續評選','reviewNext')+text('送出前確認','check')),
+ ()=>'<div class="content center complete"><div class="meta"><span class="kicker">TO DO</span><span>W03</span></div><div class="round" aria-hidden="true">✓</div><h2>目前沒有待辦</h2><p>本週 3 項任務都完成了。</p></div>'+
+ foot(btn('查看交件紀錄','readDone')+text('預選下週歌曲','pick'))
+];
+const stage=$('#stage'),popup=$('#popup');
+function start(){
+ $('#themes').innerHTML=styles.map((s,i)=>`<button data-tone="${i}">0${i+1}　${s.name}</button>`).join('');
+ $('#samples').innerHTML=names.map((s,i)=>`<button data-sample="${i}" aria-label="${s}"><span>${s}</span><span>${['任務','交歌','選曲','出題','評審','完成'][i]}</span></button>`).join('');
+ render();
+}
+function setPressed(selector,key,value){
+ document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(value))));
+}
+function keyboard(i){
+ return `<div class="menu" role="group" aria-label="岩灰選單"><img alt="" src="${styles[i].menus[tab]}">`+menus[tab].areas.map((a,k)=>{
+  const r=a.bounds;
+  return `<button aria-label="${a.label}" ${a.nav?'aria-pressed="'+(tab===k)+'"':''} data-k="${k}" style="left:${r.x/25}%;top:${r.y/16.86}%;width:${r.width/25}%;height:${r.height/16.86}%"></button>`;
+ }).join('')+'</div>';
+}
+function panel(i,n,solo=false){
+ const s=styles[i],tones=s.tones.map((v,k)=>'--g'+k+':'+v).join(';');
+ const card=`<article class="card" data-kind="${types[n]}">${cards[n]()}</article>`;
+ const bar=`<span class="ramp" aria-hidden="true">${s.tones.map(c=>'<i style="background:'+c+'"></i>').join('')}</span>`;
+ return `<section class="theme ${i===palette?'chosen':''}" data-i="${i}" style="${tones}">`+(solo?card:
+ `<button class="caption" data-full="${i}" aria-label="看${s.name}整套小卡"><strong><b>0${i+1}</b>${s.name}</strong>${bar}</button>
+ <div class="device"><div class="thread"><div class="reply"><div class="avatar" aria-hidden="true">英</div><div class="bubble"><div class="name">英唱小幫手</div>${card}</div></div></div>
+ ${keyboard(i)}<button class="switch" data-full="${i}">看${s.name}整套小卡</button></div>`)+'</section>';
+}
+function render(){
+ const all=mode==='set';
+ document.body.classList.toggle('set-mode',all);
+ document.body.classList.toggle('chat-mode',mode==='chat');
+ setPressed('#themes button','tone',palette);setPressed('#mode button','mode',mode);setPressed('#samples button','sample',sample);
+ stage.innerHTML=all?cards.map((_,n)=>panel(palette,n,true)).join(''):styles.map((_,i)=>panel(i,sample)).join('');
+ const s=$('#samples [aria-pressed=true]');
+ if(s&&s.offsetWidth)$('#samples').scrollLeft=s.offsetLeft-$('#samples').offsetLeft-($('#samples').clientWidth-s.offsetWidth)/2;
+}
+function switchCard(n){
+ if(mode==='set')mode='compare';
+ sample=n;tab=n===3?1:0;render();
+}
+
+function modal(title,inner,cmd='',label=''){
+ $('#pop').innerHTML='<h2 id="popup-title">'+title+'</h2>'+inner+(cmd?btn(label,cmd,'action'):'');
+ if(!popup.open)popup.showModal();
+}
+function msg(title,s,cmd,label){modal(title,'<p>'+s+'</p>',cmd,label)}
+function input(title,s,cmd='ok',label='試填完成'){
+ modal(title,'<p>'+s+'</p><textarea rows="3" maxlength="200" aria-label="'+title+'" placeholder="輸入示範內容"></textarea>',cmd,label);
+}
+function act(a){
+ const n=types.indexOf(a);
+ if(n>=0){popup.close();switchCard(n);return}
+ switch(a){
+ case 'note':input('寫心得','這次練唱，哪一段讓你特別有感覺？','finish','預覽完成卡');break;
+ case 'finish':popup.close();switchCard(5);break;
+ case 'chosen':msg('我的選曲','Yellow · Coldplay<br>W03　已選曲','song','查看交歌紀錄');break;
+ case 'open':msg('作品連結','Yellow · Coldplay<br>這是示範作品，未連結到社員錄音。');break;
+ case 'copy':msg('複製連結','正式小幫手會複製完整作品網址。試色頁不會更動你的剪貼簿。');break;
+ case 'link':input('換連結','對話框貼上作品連結，就能交歌。');break;
+ case 'choose':input('選曲','輸入歌名和原唱。');break;
+ case 'picks':msg('下週選曲','Mia　Dreams<br>Ian　Sunday Morning','choose','我也要選曲');break;
+ case 'submitTopic':input('出題','先填題目，選曲方向可以稍後補上。');break;
+ case 'topics':msg('大家下季題目','W01　第一次買的專輯<br>W02　電影裡的歌<br>W03　讓我想起你的歌<br>W04　在路上聽的歌');break;
+ case 'first':msg('MVP 1','Mia · Dreams<br>輕聲唱的段落很有畫面。');break;
+ case 'second':case 'reviewNext':msg('MVP 2','繼續挑選第二位，也可以先寫給其他社員的回應。','comment','遺珠與回應');break;
+ case 'comment':msg('遺珠與回應','謝謝大家分享自己喜歡的歌。這週好多歌都想收進播放清單。');break;
+ case 'check':msg('送出前確認','MVP 1　Mia<br>MVP 2　尚未選擇<br>遺珠與回應　已填寫<br><br>這裡只展示草稿。');break;
+ case 'readDone':msg('本週交件紀錄','Yellow · Coldplay<br>選曲、交歌與心得都已完成。','pick','預選下週歌曲');break;
+ case 'ok':popup.close();break;
+ default:msg(a,demo[a]||'這個項目保留給小幫手使用。')
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('close'))return popup.close();
+ const d=b.dataset;
+ if(d.mode){mode=d.mode;render();return}
+ if(d.tone!=null){palette=Number(d.tone);render();return}
+ if(d.full!=null){palette=Number(d.full);mode='set';render();window.scrollTo(0,0);return}
+ if(d.sample!=null){switchCard(Number(d.sample));return}
+ const theme=b.closest('.theme');if(theme)palette=Number(theme.dataset.i);
+ if(d.act)return act(d.act);
+ if(d.k!=null){
+  const a=menus[tab].areas[Number(d.k)];
+  if(a.nav){tab=a.page;render();return}
+  const cmd={'TO DO':'todo','交歌':'song','選曲':'pick','寫心得':'note','評審':'review','出題':'topic'};
+  return act(cmd[a.label]||a.label);
+ }
+});
+popup.addEventListener('click',e=>{if(e.target===popup)popup.close()});
+start();
+</script></body></html>

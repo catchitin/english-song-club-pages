@@ -1257,6 +1257,16 @@ function presentation(i){
 function render(){
  $('switch').innerHTML=screens.map((k,j)=>press('screen:'+j,svg(j)+k,'',active(S.view===j))).join('');
  $('mobile').innerHTML='<span class="themeSwitchHint">點選造型，隨時切換比較</span>'+themes.map((t,i)=>press('theme:'+i,`${img(i,'avatar')}${t.name}`,'mobileTab',active(i===S.theme)+' aria-label="'+t.name+'"')).join('');
+ const rock=document.createElement('a');
+ rock.className='rockTrial';
+ rock.href='rock.html'+(new URLSearchParams(location.search).get('from')==='more'?'?from=more':'');
+ rock.textContent='岩灰';
+ rock.setAttribute('aria-label','試玩岩灰選單與小卡');
+ $('mobile').append(rock);
+ const wide=rock.cloneNode(true);
+ wide.className='rockWide';
+ wide.textContent='試玩岩灰';
+ document.querySelector('.mast .intro').append(wide);
  $('subnav').innerHTML=S.view===1?`<nav aria-label="常用公告" class="topic">${[3,9,7,0].map(n=>press('news:'+n,news[n],'',active(S.news===n))).join('')}</nav>`:'';
  $('chooser').dataset.preview=isWeb()?['auto','phone','tablet','desktop'][S.device]:'';
  $('deviceBar').innerHTML=isWeb()?deviceStrip():'';

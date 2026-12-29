@@ -8,8 +8,8 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['蜂狂地瓜', '翡翠花園', '兔然開唱', '莓好電台', '橙光樂團', '黑膠鶺鴒', '奶油圓點', '霓虹星夜'];
-const styles = ['garden', 'forest', 'forest-rabbit', 'berry', 'orange', 'wagtail', 'light', 'dark'];
+const names = ['蜂狂地瓜', '翡翠花園', '岩灰', '兔然開唱', '莓好電台', '橙光樂團', '黑膠鶺鴒', '奶油圓點', '霓虹星夜'];
+const styles = ['garden', 'forest', 'rock', 'forest-rabbit', 'berry', 'orange', 'wagtail', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
 async function check(browser) {
@@ -154,6 +154,11 @@ async function check(browser) {
           getComputedStyle(document.querySelector('.card.rv .song')).backgroundColor === colors[1];
       }, style), 'Review artwork or label missing in '+style);
       if (previousWeek) assert.equal(await p.locator('#ttl').getAttribute('data-edition'),previousWeek.replace('Q',' Q').replace('-',' · '));
+    }
+    if (style === 'rock') {
+      await p.locator('.card.rv').first().evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+      assert.equal(await p.locator('.card.rv').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(168, 168, 168)');
+      assert.equal(await p.locator('.card.rv .song').first().evaluate(el=>getComputedStyle(el).color),'rgb(246, 246, 246)');
     }
     if (style === 'wagtail') {
       assert.ok(await p.locator('#ttl').evaluate(e => getComputedStyle(e, '::before').backgroundImage.includes('wagtail.svg')));

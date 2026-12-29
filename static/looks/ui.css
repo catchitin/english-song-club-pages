@@ -1741,3 +1741,13 @@ body:has(#juryDock:not([hidden])) #noticeBar{bottom:82px}
  .lineChat:not(.activeRelay){height:clamp(calc(67.44cqi + 232px),calc(100svh - 162px),calc(67.44cqi + 410px))}
 }
 @media(max-height:500px) and (orientation:landscape){#chooser #mobile .themeSwitchHint{display:none}#chooser #mobile .mobileTab{min-height:43px;padding:4px 2px;font-size:14px;gap:3px}}
+
+/* Rock opens its interactive card and menu samples. */
+#chooser #mobile{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(68px,.72fr)}
+#chooser #mobile .rockTrial{display:flex;justify-content:center;align-items:center;min-height:45px;
+background:#a8a8a8;color:#101010;border-radius:13px;font-size:16px;font-weight:700;text-decoration:none}
+#chooser .rockWide{display:none}
+@media(min-width:821px){#chooser .rockWide{display:inline-flex;align-items:center;border-radius:14px;background:#a8a8a8;color:#101010;min-height:44px;margin-left:8px;padding:0 18px;font-weight:bold;text-decoration:none}}
+#chooser #mobile .rockTrial:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:490px){#chooser #mobile .mobileTab img{display:none}#chooser #mobile{gap:4px}}
+@media(max-width:365px){#chooser #mobile .mobileTab::after{display:none}}

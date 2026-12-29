@@ -6,6 +6,7 @@
   const themes = [
     ['forest', '蜂狂地瓜'],
     ['garden', '翡翠花園'],
+    ['rock', '岩灰'],
     ['forest-rabbit', '兔然開唱'],
     ['berry', '莓好電台'],
     ['orange', '橙光樂團'],
@@ -600,8 +601,8 @@
       pair.append(img);
     }
     const copy = node('span', 'club-ballot-copy');
-    copy.append(node('strong', '', '小幫手造型預覽'), node('span', '', '比較花園電台和森林合唱團的選單與小卡。'));
-    link.append(pair, copy, node('span', 'club-try', '試玩兩款造型'));
+    copy.append(node('strong', '', '小幫手造型預覽'), node('span', '', '比較森林合唱團、花園電台和岩灰的選單與小卡。'));
+    link.append(pair, copy, node('span', 'club-try', '試玩三款造型'));
     card.append(link);
     return card;
   }
