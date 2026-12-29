@@ -24,7 +24,7 @@ async function check(browser) {
       return route.fulfill({contentType:'text/javascript',body:cb+'('+JSON.stringify({ok:true,members})+');'});
     }
     if (url.origin + '/' !== root) return route.abort();
-    const target = path.resolve(dir, url.pathname.slice(1));
+    const target = path.resolve(dir, url.pathname === '/looks/' ? 'looks/index.html' : url.pathname.slice(1));
     if (!target.startsWith(dir + path.sep) || !fs.existsSync(target)) {
       if (url.pathname !== '/favicon.ico') failures.push('asset');
       return route.abort();
@@ -38,6 +38,8 @@ async function check(browser) {
   const open = p.locator('.club-trigger');
   const menu = p.locator('.club-menu-button');
   const drawer = p.locator('dialog.club-drawer');
+  const back = p.locator('.club-back');
+  const quick = drawer.locator('.club-change-look');
   async function navigate(section) {
     await menu.click();
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
@@ -52,6 +54,11 @@ async function check(browser) {
     assert.equal(await open.getAttribute('aria-expanded'), 'false');
   }
   assert.ok(files.length >= 11);
+  await go('rules.html');
+  assert.equal(await back.innerText(), '回首頁');
+  await back.click();
+  await p.waitForURL(root+'home.html');
+  assert.ok(await back.isHidden());
   for (const file of ['index.html', 'songs.html']) {
     await go(file);
     assert.equal(await picked(), 'garden');
@@ -88,6 +95,21 @@ async function check(browser) {
       return active.backgroundColor !== getComputedStyle(d).backgroundColor &&
         label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1 && d.scrollWidth <= d.clientWidth;
     }), 'Drawer selection, title or width failed for '+style);
+    await quick.click();
+    assert.deepEqual(await drawer.locator('.club-option').allTextContents(), names);
+    assert.equal(await drawer.locator('[aria-pressed=true]').getAttribute('data-look'), style);
+    await p.keyboard.press('Escape');
+    assert.ok(await drawer.isVisible());
+    assert.equal(await quick.getAttribute('aria-expanded'), 'false');
+    await quick.click();
+    const other = style === 'garden' ? 'forest' : 'garden';
+    await drawer.locator('[data-look="'+other+'"].club-option').click();
+    assert.equal(await picked(), other);
+    assert.equal(await open.getAttribute('data-look'), other);
+    await quick.click();
+    await drawer.locator('.club-option[data-look="'+style+'"]').click();
+    assert.equal(await p.evaluate(() => localStorage.getItem('engsong_club_look_v1')), style);
+    assert.equal(await p.locator('#club-options').count(), 1);
     await p.keyboard.press('Escape');
     await drawer.waitFor({state:'hidden'});
     assert.ok(await menu.evaluate(btn => document.activeElement === btn));
@@ -169,6 +191,8 @@ async function check(browser) {
   assert.equal(decodeURIComponent(new URL(album.url()).hash.slice(1)),name);
   assert.ok((await album.locator('#ctl').innerText()).includes(name+' 的作品集'));
   assert.ok(await album.locator('#list .card').count());
+  await album.locator('.club-back').click();
+  await album.waitForFunction(() => document.documentElement.dataset.clubView === 'home');
   await album.close();
   assert.equal(await p.locator('.club-track a a').count(),0);
   const faces = await p.locator('.club-members .club-artist').evaluateAll(all => Object.fromEntries(all.map(el=>[el.textContent,el.dataset.face])));
@@ -229,7 +253,28 @@ async function check(browser) {
   assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(1)), artistName);
   await p.reload({waitUntil:'load'});
   assert.ok((await p.locator('#ctl').innerText()).includes(artistName+' 的作品集'));
+  await back.click();
+  await member.waitFor();
+  assert.equal(new URL(p.url()).hash, '');
   console.log('Reload, back/forward and member album URL passed');
+  await go('home.html');
+  await navigate('rules');
+  await view('rules');
+  const limit = p.locator('#list > .club-member-limit:first-child');
+  assert.equal(await limit.count(), 1);
+  assert.match(await limit.innerText(), /最多收 14 人[\s\S]*每月有 200 則[\s\S]*用掉 14 則/);
+  await p.reload({waitUntil:'load'});
+  assert.equal(await back.innerText(), '上一頁');
+  await back.click();
+  await view('home');
+  await navigate('more');
+  await view('more');
+  await preview.click();
+  await p.locator('#returnToClub').click();
+  await view('more');
+  await back.click();
+  await view('home');
+  console.log('Rules first, drawer theme switch and site return path passed');
   await go('home.html');
   await choose('forest-rabbit');
   await p.reload({waitUntil:'load'});
@@ -267,7 +312,11 @@ async function check(browser) {
           const trigger = document.querySelector('.club-menu-button').getBoundingClientRect();
           const mobile = innerWidth <= 920;
           const original = document.querySelector('#nav').getBoundingClientRect();
+          const back = document.querySelector('.club-back');
+          const r = back.getBoundingClientRect();
           return window.originalList === document.getElementById('list') && panel.hidden &&
+            (back.hidden ? root.dataset.clubView === 'home' : r.width >= 44 && r.height >= 44 &&
+              r.left >= trigger.right && r.right <= rect.left) &&
             (mobile ? trigger.width >= 44 && trigger.height >= 44 && trigger.right <= rect.left &&
               original.width === 0 : trigger.width === 0 && original.width > 0) &&
             rect.right <= innerWidth + 1 && rect.left > 0 && rect.top < 75 &&

@@ -20,8 +20,25 @@
 </head>
 <body>
 <main id="chooser">
-<a id="returnToClub" href="../more.html" hidden style="color:var(--dim);font-size:.9rem;line-height:3;text-underline-offset:.22em">回社團網站的「更多」</a>
-<script>if (new URLSearchParams(location.search).get('from') === 'more') document.getElementById('returnToClub').hidden = false</script>
+<a id="returnToClub" href="../home.html" style="display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:.95rem;text-underline-offset:.22em">回社團首頁</a>
+<script>
+  if (new URLSearchParams(location.search).get('from') === 'more') {
+    const back = document.getElementById('returnToClub');
+    back.href = '../more.html';
+    back.textContent = '上一頁 · 更多';
+    const nav = window.navigation;
+    const prior = nav?.currentEntry ? nav.entries()[nav.currentEntry.index - 1]?.url : document.referrer;
+    const previous = prior && new URL(prior);
+    const more = new URL(back.href);
+    const canGoBack = history.length > 1 && previous?.origin === more.origin && previous.pathname === more.pathname;
+    back.addEventListener('click', e => {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (canGoBack) history.back();
+      else location.replace(back.href);
+    });
+  }
+</script>
 <header class="mast">
   <div class="logo"><img src="./img/club.svg?v=sol6" width="40" height="40" alt=""><div><span>English Song Club</span><h1>英唱小幫手<span class="space">造型預覽</span></h1></div></div>
   <p class="intro">回小幫手，點「我的資料」換造型。</p>

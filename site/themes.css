@@ -37,7 +37,7 @@
 
 /* The selected LINE artwork supplies the palette and the three album sleeves. */
 html[data-club=garden] {
-  --ink:#fff6ec; --muted:#d1e9ec; --faint:#b7dad9; --canvas:#00483f; --paper:#0a333b;
+  --ink:#fff6ec; --muted:#d1e9ec; --faint:#b7dad9; --canvas:#103b39; --paper:#0a333b;
   --brand:#80e5d1; --bar:#152a40; --butter:#ffa78c; --hot:#ff7a80; --spice:#ffb7cf;
   --wash:#184552; --tint:#194754; --edge:#36747a; --rim:#68bdb3; --glow:#493268; --shadow:#002f31;
   --mascot:url(../looks/img/garden/avatar.webp); --cover:url(../looks/img/garden/profile-1.webp);
@@ -432,8 +432,7 @@ html[data-club=garden] {
   --gold:#ffce85; --red:#ffa4ac; --green:#81e6ba; --lime:#b5efaf; --leave-safe:#89f0c0; --leave-limit:#ffce88;
   --leave-over:#ffacbb; --leave-now-bg:#146156; --leave-now-cell:#0f484a; --leave-now-bd:#4dbba2;
   --leave-future-bg:#633b67; --leave-future-cell:#482f53; --leave-future-bd:#b280ac; --leave-medal-bg:#67452b;
-  background:radial-gradient(ellipse 73% 600px at 24% 0,#008653 0,transparent 93%),
-    radial-gradient(ellipse 90% 690px at 94% 0,#007261,transparent 95%),linear-gradient(#004b35,#004c4c 840px,#003d44 1400px);
+  background:linear-gradient(#185447, var(--canvas) 800px);
   min-height:100vh;
 }
 [data-club=garden] body::before,[data-club=garden] body::after {
@@ -946,9 +945,9 @@ body.club-has-drawer {
   --drawer-head:#ffedb8; --drawer-hover:#f9eed7;
 }
 [data-club=garden] body.club-has-drawer {
-  --drawer-bg:#063a32; --drawer-fg:#fff7e9; --drawer-label:#ffda93;
-  --drawer-line:#336454; --drawer-icon:#94dfbe; --drawer-active:#b8edd2; --drawer-on:#073d32;
-  --drawer-head:#006349; --drawer-hover:#135341;
+  --drawer-bg:#113c36; --drawer-fg:#fff7e9; --drawer-label:#ffda93;
+  --drawer-line:#396359; --drawer-icon:#a5d9bf; --drawer-active:#b5e4ca; --drawer-on:#073d32;
+  --drawer-head:#174b41; --drawer-hover:#205448;
 }
 [data-club|=forest] body.club-has-drawer {
   --drawer-bg:#fff9ea; --drawer-fg:#492b18; --drawer-label:#9d4818;
@@ -969,7 +968,7 @@ button.club-menu-button,button.club-drawer-close {
 .club-bars {display:block; width:20px; height:2px; border-radius:2px; background:currentColor;
   box-shadow:0 6px currentColor,0 -6px currentColor}
 .club-drawer {
-  --head-height:calc(102px + env(safe-area-inset-top));
+  --head-height:calc(86px + env(safe-area-inset-top));
   position:fixed; inset:0 auto 0 0; margin:0; box-sizing:border-box; border:none; max-width:none; width:min(86vw,350px);
   height:100%; height:100dvh; max-height:none; overflow-y:auto; overscroll-behavior:contain;
   padding:0 0 env(safe-area-inset-bottom) env(safe-area-inset-left); scrollbar-width:thin;
@@ -991,10 +990,6 @@ button.club-drawer-close {
   content:""; position:absolute; width:19px; height:2px; background:currentColor; border-radius:1px; transform:rotate(45deg)
 }
 .club-drawer-close::after {transform:rotate(-45deg)}
-[data-club=garden] .club-drawer {
-  background:linear-gradient(165deg,#005544,transparent 53%),var(--drawer-bg);
-}
-
 .club-drawer[open] {display:flex; flex-direction:column}
 .club-drawer-head,.club-drawer-links {flex:none}
 .club-art .club-drawer-head::before {
@@ -1003,9 +998,6 @@ button.club-drawer-close {
 }
 .club-art .club-drawer-head b {margin-right:auto}
 .club-drawer-head .club-drawer-close {align-self:center; margin:0; background:#ffffff14}
-[data-club=garden] .club-drawer-head {
-  background:linear-gradient(109deg,#005945,#087151);
-}
 [data-club=garden] .club-drawer-head small {color:#ffe0a9}
 [data-club=garden] .club-drawer-head::before {box-shadow:0 0 0 2px #ffc46c}
 [data-club|=forest] .club-drawer-head {
@@ -1029,14 +1021,14 @@ button.club-drawer-close {
   background:url(garden.svg?v=radio1#radio) center bottom / 100% 100% no-repeat;
 }
 .club-drawer-links {padding:4px 16px 16px}
-.club-drawer-section {display:grid; gap:1px; padding-top:13px}
+.club-drawer-section {display:grid; gap:1px; padding-top:10px}
 .club-drawer-section>span {
   display:flex; align-items:center; gap:14px; font-size:13px; font-weight:700; letter-spacing:.16em;
   padding:2px 14px 7px; color:var(--drawer-label)
 }
 .club-drawer-section>span::after {content:""; flex:1; height:1px; background:var(--drawer-line)}
 .club-drawer-links a,.club-drawer-links a:visited {
-  display:flex; gap:17px; align-items:center; box-sizing:border-box; min-height:clamp(44px,5.55vh,52px);
+  display:flex; gap:17px; align-items:center; box-sizing:border-box; min-height:clamp(44px,5.25vh,52px);
   padding:8px 17px 8px 15px; font:600 16px/1.4 var(--drawer-font); letter-spacing:.055em; border-radius:13px;
   text-decoration:none; text-shadow:none; color:var(--drawer-fg); background:transparent;
 }
@@ -1059,7 +1051,6 @@ button.club-drawer-close {
 .club-menu-button,.club-drawer button,.club-drawer a {-webkit-tap-highlight-color:transparent}
 .club-menu-button:active,.club-drawer button:active,.club-drawer a:active {filter:brightness(.88)}
 @media(max-height:815px) {
-  .club-drawer {--head-height:calc(86px + env(safe-area-inset-top))}
   .club-drawer-section {padding-top:8px}
   .club-drawer-links {padding-block:0 10px}
 }
@@ -1108,3 +1099,73 @@ button.club-drawer-close {
   body.club-has-drawer .osbar .club-label {display:inline; font-size:14px}
   body.club-has-drawer .osbar .club-trigger {display:flex; gap:8px}
 }
+
+/* The header and drawer share one set of theme choices. */
+.club-picker.club-drawer-picker {flex:none; margin:12px 16px 0; z-index:auto; font-family:var(--drawer-font)}
+.club-drawer-picker .club-change-look {
+  display:flex; width:100%; min-height:48px; gap:10px; align-items:center; font-size:16px; font-weight:700;
+  padding:7px 15px 7px 12px; border-radius:13px; background:var(--drawer-hover); color:var(--drawer-fg);
+}
+.club-change-look .club-swatch {width:27px; height:27px}
+.club-look-name {margin-left:auto; color:var(--drawer-label); font-size:13px; font-weight:600}
+.club-change-look::after {
+  content:""; width:7px; height:7px; flex:none; transform:translateY(-2px) rotate(45deg);
+  border:solid currentColor; border-width:0 1.8px 1.8px 0;
+}
+.club-change-look[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+.club-drawer .club-drawer-picker .club-options {
+  position:static; width:auto; max-width:none; padding:5px 0 7px; box-shadow:none; border:none; border-radius:0;
+  border-bottom:1px solid var(--drawer-line); background:transparent; color:var(--drawer-fg);
+}
+.club-drawer-picker .club-heading {display:none}
+.club-drawer-picker .club-option {min-height:46px; font-size:15px; padding:7px 12px}
+.club-drawer-picker .club-option .club-swatch {width:27px; height:27px}
+.club-drawer .club-drawer-picker .club-option[aria-pressed=true] {color:var(--drawer-on); background:var(--drawer-active)}
+.club-drawer .club-drawer-picker button:focus-visible {outline-offset:-3px; outline-color:currentColor}
+html .club-drawer-picker .club-option:is(:hover,:focus-visible):not([aria-pressed=true]) {background:var(--drawer-hover)}
+.club-drawer-picker .club-change-look:hover {box-shadow:inset 0 0 0 1px var(--drawer-icon)}
+
+/* Keep back and the look picker next to each other, clear of the forest canopy. */
+button.club-back:not([hidden]) {
+  appearance:none; flex:none; display:flex; gap:7px; align-items:center; min-height:44px; margin:0 0 0 auto;
+  padding:7px 12px; border-radius:14px; border:1px solid var(--drawer-line,var(--edge,#6e677c)); cursor:pointer;
+  background:var(--drawer-bg,var(--paper,#292440)); color:var(--drawer-fg,var(--ink,#fff7ec)); box-shadow:none;
+  white-space:nowrap; text-shadow:none; font:650 14px/1.3 var(--drawer-font,var(--tc,sans-serif));
+}
+.club-back::before {
+  content:""; width:7px; height:7px; transform:rotate(45deg); border:solid currentColor; border-width:0 0 2px 2px;
+}
+.club-back:not([hidden])+.club-picker {margin-left:10px}
+button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#453755))}
+.club-back:focus-visible {outline:2px solid currentColor; outline-offset:-3px}
+[data-club|=forest] .osbar:has(.club-back:not([hidden]))::after {right:340px}
+@media(max-width:920px) {
+  .club-back:not([hidden])+.club-picker {margin-left:0}
+}
+@media(max-width:519px) {
+  .osbar .club-back:not([hidden])+.club-picker .club-current {display:none}
+  .osbar .club-back:not([hidden])+.club-picker .club-label {display:inline; font-size:14px; opacity:1}
+  .osbar .club-back:not([hidden])+.club-picker .club-trigger {display:flex; gap:7px; padding-inline:9px}
+  .osbar button.club-back:not([hidden]) {padding-inline:9px; gap:5px}
+}
+@media(max-width:374px) {
+  body.club-has-drawer .osbar {gap:5px}
+  body.club-has-drawer .osbar:has(.club-back:not([hidden])) .club-wordmark small {font-size:10px}
+  html:not(.club-art) body.club-has-drawer .osbar:has(.club-back:not([hidden])) .logo .ltitle {font-size:11px; text-wrap:balance}
+  .osbar .club-back:not([hidden])+.club-picker .club-trigger {padding-inline:7px}
+  .osbar button.club-back:not([hidden]) {padding-inline:7px}
+  .osbar button.club-back::before {display:none}
+  .club-drawer .club-drawer-picker {margin-inline:12px}
+  .club-drawer-picker .club-change-look {gap:7px; padding-inline:10px; font-size:15px}
+  .club-look-name {font-size:12px}
+}
+@media(max-height:625px) {
+  .club-picker.club-drawer-picker {margin-top:7px}
+  .club-drawer-picker .club-change-look {min-height:44px}
+}
+
+.club-member-limit h2 {margin:0; font:700 18px/1.5 var(--tc,sans-serif); color:inherit}
+.club-member-limit p.c {font-size:16px; line-height:1.75; margin:6px 0 0; text-wrap:pretty}
+.club-member-limit :is(strong,span) {white-space:nowrap}
+.club-art .club-member-limit h2,.club-art .club-member-limit strong {color:var(--brand)}
+[data-club=garden] .club-member-limit h2 {color:#ffdb9d}

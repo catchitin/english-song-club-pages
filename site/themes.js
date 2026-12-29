@@ -50,6 +50,17 @@
     trigger.append(node('span', 'club-swatch'), label, caption);
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'club-options');
+    // Move the one live list between the header and the modal. Focus must stay
+    // inside the dialog while it is open.
+    const inset = node('div', 'club-picker club-drawer-picker');
+    const quick = button('club-change-look', '換造型');
+    const current = node('span', 'club-look-name');
+    quick.prepend(node('span', 'club-swatch'));
+    quick.append(current);
+    quick.setAttribute('aria-controls', 'club-options');
+    quick.setAttribute('aria-expanded', 'false');
+    inset.append(quick);
+    let owner = trigger;
     const choices = node('div', 'club-options');
     choices.id = 'club-options';
     choices.hidden = true;
@@ -76,36 +87,47 @@
       paint(id);
       document.body.classList.toggle('light', id === 'light');
       const title = themes.find(([value]) => value === id)[1];
-      trigger.dataset.look = id;
-      caption.textContent = title;
-      trigger.setAttribute('aria-label', '切換網站造型，目前為' + title);
+      trigger.dataset.look = quick.dataset.look = id;
+      caption.textContent = current.textContent = title;
+      trigger.setAttribute('aria-label', '換造型，目前為' + title);
+      quick.setAttribute('aria-label', '換造型，目前為' + title);
       buttons.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.look === id)));
     }
     function close(restoreFocus) {
       choices.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) trigger.focus({preventScroll: true});
+      owner.setAttribute('aria-expanded', 'false');
+      if (owner === quick) box.append(choices);
+      if (restoreFocus) owner.focus({preventScroll: true});
+      owner = trigger;
     }
-    function open() {
+    function open(btn) {
+      owner = btn;
+      if (owner === quick) inset.append(choices);
       choices.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
+      owner.setAttribute('aria-expanded', 'true');
       choices.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
     }
-    trigger.addEventListener('click', () => choices.hidden ? open() : close(true));
-    box.addEventListener('keydown', e => {
+    function keys(e) {
       if (e.key === 'Escape' && !choices.hidden) {
         e.preventDefault();
+        e.stopPropagation();
         close(true);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (choices.hidden) return open();
+        if (choices.hidden) return open(e.currentTarget === inset ? quick : trigger);
         const current = buttons.indexOf(document.activeElement);
         const step = e.key === 'ArrowDown' ? 1 : -1;
         buttons[(current + step + buttons.length) % buttons.length].focus();
       }
-    });
+    }
+    for (const btn of [trigger, quick]) {
+      btn.addEventListener('click', () => choices.hidden ? open(btn) : close(true));
+      btn.parentElement.addEventListener('keydown', keys);
+    }
     const dismiss = e => {
-      if (!choices.hidden && !box.contains(e.target)) close(false);
+      // Collapsing an inline list on pointerdown would move the link under the finger.
+      if (owner === quick) return;
+      if (!choices.hidden && !owner.parentElement.contains(e.target)) close(false);
     };
     document.addEventListener('pointerdown', dismiss);
     document.addEventListener('focusin', dismiss);
@@ -116,9 +138,9 @@
     window.addEventListener('pageshow', e => {
       if (e.persisted) { close(false); select(stored()); }
     });
+    return {box, inset, hide:() => close(false)};
   }
 
-  // Only collapse the native links when the browser can provide modal focus and dismissal.
   // Keys are the existing destinations, independent of link order or language.
   const drawerIcons = {
     home:'M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z',
@@ -144,7 +166,7 @@
     return icon;
   }
 
-  function mobileNavigation(bar, nav) {
+  function mobileNavigation(bar, nav, looks) {
     const panel = node('dialog', 'club-drawer');
     if (!panel.showModal || !nav.querySelector('a[href]')) return;
     const small = matchMedia('(max-width: 920px)');
@@ -164,7 +186,7 @@
     head.append(wordmark, close);
     const links = node('nav', 'club-drawer-links');
     links.setAttribute('aria-label', '社團網站');
-    panel.append(head, links);
+    panel.append(head, looks.inset, links);
     const groups = [
       ['聽歌', ['home', 'songs', 'board', 'appreciate']],
       ['社團', ['leave', 'themes', 'rules']],
@@ -195,6 +217,7 @@
       links.replaceChildren(menu);
     }
     function reset() {
+      looks.hide();
       root.classList.remove('club-drawer-open');
       trigger.setAttribute('aria-expanded', 'false');
     }
@@ -242,10 +265,57 @@
     document.body.classList.add('club-has-drawer');
   }
 
+  // Only return to a club page, never another site or another project on this host.
+  const clubRoot = new URL('.', location.href);
+  function clubPage(value) {
+    if (!value) return null;
+    let url;
+    try { url = new URL(value); } catch (_) { return null; }
+    if (url.origin !== clubRoot.origin || !url.pathname.startsWith(clubRoot.pathname)) return null;
+    const path = url.pathname.slice(clubRoot.pathname.length);
+    return /^(?:(?:index|home|songs|board|leave|appreciate|top|themes|hall|rules|more|me-[^/]+)\.html|looks\/(?:index\.html)?)?$/.test(path) ? url : null;
+  }
+
+  function previousPage(nav, box) {
+    const back = button('club-back');
+    box.before(back);
+    const home = nav.querySelector('[data-v=home]')?.getAttribute('href') || 'home.html';
+    const source = clubPage(document.referrer);
+    function previous() {
+      const n = window.navigation;
+      if (n?.currentEntry) return clubPage(n.entries()[n.currentEntry.index - 1]?.url);
+      return history.length > 1 ? source : null;
+    }
+    // Opening a personal album from the ranking replaces the hash in place.
+    // Its own return control also restores the selected sort.
+    const ranking = () => root.dataset.clubView === 'board' && document.querySelector('#ctl > button.clr');
+    const fromTab = () => history.length === 1 && source && source.pathname !== location.pathname;
+    function update() {
+      const hasParent = !!(ranking() || previous() || fromTab());
+      back.hidden = !hasParent && root.dataset.clubView === 'home';
+      const label = hasParent ? '上一頁' : '回首頁';
+      if (back.textContent !== label) back.textContent = label;
+    }
+    back.addEventListener('click', () => {
+      const parent = ranking();
+      if (fromTab()) location.replace(source.pathname + source.search);
+      else if (parent) parent.click();
+      else if (previous()) history.back();
+      else location.replace(home);
+    });
+    window.addEventListener('pageshow', update);
+    window.addEventListener('hashchange', update);
+    return update;
+  }
+
   // Keep the reading position, random order and expanded notes in the original tab.
   function newTab(link) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    if (clubPage(link.href)) {
+      link.rel = 'noopener';
+      link.referrerPolicy = 'same-origin';
+    }
     link.addEventListener('click', e => e.stopPropagation());
     return link;
   }
@@ -379,6 +449,16 @@
     return card;
   }
 
+  function memberLimit() {
+    const card = node('section', 'stat club-member-limit');
+    const title = node('h2', '', '社團目前最多收 14 人');
+    const copy = node('p', 'c');
+    copy.append('英唱小幫手使用 LINE 官方帳號，每月有 ', node('strong', '', '200 則'),
+      '免費推播額度。群組公告按收件人數計算，發給 ', node('span', '', '14 人'), '就會用掉 ', node('span', '', '14 則'), '。');
+    card.append(title, copy, node('p', 'c', '以我們平常的用量來看，這個人數剛好能兼顧每週公告和個別提醒。'));
+    return card;
+  }
+
   // The original eight recent entries may include a song without an external URL.
   // Use the links GAS already created. Never interpret a member's text as HTML.
   function decorateRecent(source) {
@@ -424,7 +504,7 @@
     const nav = document.getElementById('nav');
     const list = document.getElementById('list');
     if (!host || !nav || !list) { root.classList.remove('club-art'); delete root.dataset.club; return; }
-    picker(host);
+    const looks = picker(host);
     const heading = document.getElementById('ttl');
     const prefix = heading?.textContent.match(/^[♪♬★※🪁]\s+/u)?.[0];
     if (prefix && !heading.childElementCount) {
@@ -445,7 +525,8 @@
     brand.append(title);
     const bar = document.querySelector('.osbar');
     bar.prepend(brand);
-    mobileNavigation(bar, nav);
+    mobileNavigation(bar, nav, looks);
+    const updateBack = previousPage(nav, looks.box);
     const feature = node('div', 'club-feature');
     const cover = shortcut('songs.html', 'club-cover');
     cover.setAttribute('aria-label', '作品集，聽聽大家的翻唱');
@@ -462,11 +543,13 @@
       const current = nav.querySelector('.cur');
       const view = current ? current.dataset.v : '';
       root.dataset.clubView = view;
+      updateBack();
       for (const a of nav.querySelectorAll('a')) {
         if (current === a) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
       }
       if (view === 'more' && !list.querySelector('.club-ballot')) list.prepend(looksEntry());
+      if (view === 'rules' && !list.querySelector('.club-member-limit')) list.prepend(memberLimit());
       if (view === 'appreciate') {
         const label = document.querySelector('.wkhead .wkbig');
         const week = document.querySelector('#ctl select')?.value;
