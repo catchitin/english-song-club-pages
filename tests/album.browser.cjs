@@ -113,6 +113,23 @@ async function test(browser) {
   await p.locator('.album-copy').click();
   assert.equal(await p.locator('.album-address').inputValue(),root+address(m));
   assert.ok(await p.locator('.album-address').isVisible());
+  fixture=[
+    {m,song:'Short',link:'https://joyparty.app.link/e/example'},
+    {m,song:'Web',link:'https://party-work-share.fe.joyparty.tw/?feedId=sample'},
+    {m,song:'Archive',t:'  <b>回憶</b> ' + '長主題'.repeat(25)},
+    {m,song:'Empty theme',t:'  '}
+  ];
+  await go(address(m));
+  for (const [i,entry] of fixture.slice(0,2).entries()) {
+    const link=p.locator('.album-play').nth(i);
+    assert.match(await link.getAttribute('aria-label'),/全民 Party/);
+    assert.equal(await link.getAttribute('href'),entry.link);
+  }
+  await p.locator('.album-collection > summary').click();
+  assert.equal(await p.locator('.album-theme').count(),1);
+  assert.equal(await p.locator('.album-theme').textContent(), '主題｜'+fixture[2].t.trim());
+  assert.equal(await p.locator('.album-theme b,.album-collection .album-play').count(),0);
+  await checkLayout(320,568);
   fixture=[{m, song:'No link'}];
   await go(address(m));
   assert.equal(await p.locator('.album-play').count(),0);

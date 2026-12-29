@@ -27,7 +27,7 @@
       ['StarMaker', /(^|\.)(starmakerstudios\.com|starmaker\.onelink\.me)$/],
       ['Google Drive', /^(drive|docs)\.google\.com$/],
       ['YouTube', /(^|\.)(youtube\.com|youtu\.be)$/],
-      ['歡歌', /^(joyparty\.app\.link|(.+\.)?joyparty\.tw)$/],
+      ['全民 Party', /^(joyparty\.app\.link|(.+\.)?joyparty\.tw)$/],
       ['Notion', /(^|\.)notion\.(site|so)$/],
       ['SoundCloud', /(^|\.)soundcloud\.com$/],
       ['Instagram', /(^|\.)instagram\.com$/],
@@ -112,6 +112,9 @@
     const parts = title.split(' - ');
     if (parts.length === 2) heading.replaceChildren(parts[0] + ' ', el('span','album-credit','- ' + parts[1]));
     about.append(heading, meta);
+    if (!url && typeof row.t === 'string' && row.t.trim()) {
+      about.append(el('div', 'album-meta album-theme', '主題｜' + row.t.trim()));
+    }
     item.append(about);
     if (url) {
       const provider = service(url.hostname);
