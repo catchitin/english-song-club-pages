@@ -95,7 +95,7 @@ async function check(browser) {
     assert.equal(await p.locator('.club-option[aria-pressed=true]').textContent(), '銀灰黑膠');
     assert.ok(await p.locator('.club-feature .club-judge').isVisible());
     const player = p.locator('.player a.plink .ptx').first();
-    if (await player.count()) assert.equal(await player.evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+    if (await player.count()) assert.equal(await player.evaluate(el => getComputedStyle(el).color), 'rgb(255, 253, 248)');
     assert.equal(await p.evaluate(() => localStorage.getItem('engsong_club_look_v1')), 'wagtail');
     await go('songs.html');
     assert.equal(await picked(), 'wagtail');
@@ -174,10 +174,13 @@ async function check(browser) {
         const el = document.querySelector(selector);
         if (!el) return true;
         const [r,g,b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
-        if (selector === '.wktab.on') return Math.max(r,g,b) <= 45;
-        return Math.min(r,g,b) >= 240 && Math.max(r,g,b)-Math.min(r,g,b) <= 6;
-      })), 'Silver reading surfaces or selected week contrast');
-      assert.equal(await p.locator('.card.rv .song').first().evaluate(el=>getComputedStyle(el).color),'rgb(29, 29, 31)');
+        if (selector === '.wktab.on') return r > g && g > b && r < 90;
+        return r >= 240 && r > g && g > b && b >= 225;
+      })), 'Warm reading surfaces or selected week contrast');
+      assert.equal(await p.locator('.card.rv .song').first().evaluate(el=>getComputedStyle(el).color),'rgb(52, 37, 30)');
+      assert.equal(await p.locator('.card.rv a.plink').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(162, 65, 36)');
+      assert.ok(await p.evaluate(() => ['#ttl','.wktab .wt1','.wktab .wt2','.card.rv .song','.card.rv .rvname a','.card a.plink .ptx','.note .rtext']
+        .every(selector => !document.querySelector(selector) || Number(getComputedStyle(document.querySelector(selector)).fontWeight) <= 500)));
     }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');

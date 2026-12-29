@@ -126,6 +126,8 @@ async function test(browser) {
     assert.equal(await link.getAttribute('href'),entry.link);
   }
   await p.locator('.album-collection > summary').click();
+  // The collection renders on the asynchronous details toggle event.
+  await p.locator('.album-theme').first().waitFor({state:'attached'});
   assert.equal(await p.locator('.album-theme').count(),1);
   assert.equal(await p.locator('.album-theme').textContent(), '主題｜'+fixture[2].t.trim());
   assert.equal(await p.locator('.album-theme b,.album-collection .album-play').count(),0);
