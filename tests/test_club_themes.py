@@ -73,6 +73,26 @@ class ClubThemesTest(unittest.TestCase):
         install(self.out)
         self.assertIn(message + base + b',CAN_SPA=false,HAS_REVIEW=true;', page.read_bytes())
 
+    def test_album_metadata_is_verified_and_refreshable(self):
+        page = self.out / 'me-Example%20Name.html'
+        original = HEAD + BODY.replace(b'var D=[];', b'var D=[],INITM="Example Name",SCHED=[];')
+        page.write_bytes(original)
+        install(self.out)
+        result = page.read_bytes()
+        self.assertEqual(result.count(b'<title>Example Name'), 1)
+        self.assertIn(b'property="og:title" content="Example Name', result)
+        self.assertEqual(THEME_TAGS.sub(b'', result), original)
+        self.assertNotIn(b'og:title', (self.out / 'songs.html').read_bytes())
+        self.assertIn(b'album-track', (self.out / 'club/themes.js').read_bytes())
+        self.assertIn(b'.album-cover', (self.out / 'club/themes.css').read_bytes())
+
+    def test_mislabelled_member_source_stops_before_install(self):
+        page = self.out / 'me-Example%20Name.html'
+        page.write_bytes(HEAD + BODY.replace(b'var D=[];', b'var D=[],INITM="Other",SCHED=[];'))
+        with self.assertRaisesRegex(ValueError, "Album artist mismatch"):
+            install(self.out)
+        self.assertEqual((self.out / 'home.html').read_bytes(), HEAD + BODY)
+
     def test_missing_hook_stops_before_modifying_pages(self):
         (self.out / 'leave.html').write_bytes(HEAD + BODY.replace(b'th-light', b'new-btn'))
         with self.assertRaisesRegex(ValueError, 'Unexpected public layout'):

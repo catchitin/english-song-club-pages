@@ -9,6 +9,7 @@ from scripts.install_club_themes import PAGES, install
 from scripts.fetch_mirror import VIEWS
 
 THEME_TAGS = re.compile(
+    rb'(?:<!--club-album-->.*?<!--/club-album-->)?'
     rb'<link data-club-themes="([a-f0-9]{20})" rel="stylesheet" href="club/themes.css\?v=\1">'
     rb'<script src="club/themes.js\?v=\1"></script>(?=</head>)'
 )

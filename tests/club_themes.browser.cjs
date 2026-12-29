@@ -274,8 +274,10 @@ async function check(browser) {
   const album = await popup;
   await album.waitForLoadState('load');
   assert.equal(decodeURIComponent(new URL(album.url()).hash.slice(1)),name);
-  assert.ok((await album.locator('#ctl').innerText()).includes(name+' 的作品集'));
-  assert.ok(await album.locator('#list .card').count());
+  assert.equal(await album.locator('#list .album-name').innerText(),name);
+  assert.equal(await album.locator('#list .album').getAttribute('aria-label'),name+' 的作品集');
+  assert.ok(await album.locator('#list .album-lead .album-play').isVisible());
+  assert.ok(await album.locator('.player').isHidden());
   await album.locator('.club-back').click();
   await album.waitForFunction(() => document.documentElement.dataset.clubView === 'home');
   await album.close();
@@ -337,7 +339,7 @@ async function check(browser) {
   await member.click();
   assert.equal(decodeURIComponent(new URL(p.url()).hash.slice(1)), artistName);
   await p.reload({waitUntil:'load'});
-  assert.ok((await p.locator('#ctl').innerText()).includes(artistName+' 的作品集'));
+  assert.equal(await p.locator('.album-name').innerText(),artistName);
   await back.click();
   await member.waitFor();
   assert.equal(new URL(p.url()).hash, '');

@@ -148,4 +148,18 @@
       <use xlink:href="#star" transform="translate(377 34) scale(.82)"/>
     </g>
   </g>
+  <!-- Standalone album sleeve, using the same flowers as the radio header. -->
+  <view id="sleeve" viewBox="0 1520 360 224"/>
+  <g transform="translate(0 1520)">
+    <use xlink:href="#record" transform="translate(293 108) rotate(-36) scale(1.32)"/>
+    <use xlink:href="#fern" color="#01887a" transform="translate(349 216) rotate(-14) scale(1.13)"/>
+    <use xlink:href="#blade" color="#21b694" transform="translate(273 238) rotate(8) scale(1.04)"/>
+    <use xlink:href="#poppy" color="#ff584f" transform="translate(337 196) rotate(10) scale(.64)"/>
+    <use xlink:href="#daisy" color="#ffedc8" transform="translate(241 213) rotate(-18) scale(.41)"/>
+    <use xlink:href="#blade" color="#098475" transform="translate(8 253) rotate(-26) scale(.66)"/>
+    <use xlink:href="#fern" color="#1bab80" transform="translate(-14 232) rotate(55) scale(.57)"/>
+    <use xlink:href="#poppy" color="#ff7972" transform="translate(0 218) rotate(-18) scale(.51)"/>
+    <use xlink:href="#daisy" color="#fff7c9" transform="translate(80 229) rotate(-12) scale(.36)"/>
+    <use xlink:href="#star" color="#ba4d27" transform="translate(177 36) scale(.59)"/>
+  </g>
 </svg>
