@@ -22,7 +22,7 @@ nav{position:sticky;top:0;z-index:3;display:flex;justify-content:center;backgrou
 #stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .theme{min-width:0}
 .theme[data-i="unused"]{--surface:var(--g1);--head:var(--g2);--onhead:var(--g7);--subhead:var(--g6);--txt:var(--g7);--muted:var(--g6);--line:var(--g3);--spot:var(--g0);--accent:var(--g5);--onaccent:var(--g0);--sub:var(--g2);--onsoft:var(--g6)}
-.theme[data-i="0"]{--surface:var(--g5);--head:var(--g2);--onhead:var(--g7);--subhead:var(--g6);--txt:var(--g0);--muted:var(--g1);--line:var(--g3);--spot:var(--g6);--accent:var(--g1);--onaccent:var(--g7);--sub:var(--g4);--onsoft:var(--g1)}
+.theme[data-i="0"]{--surface:var(--g5);--head:var(--g2);--onhead:var(--g7);--subhead:var(--g6);--txt:var(--g0);--muted:var(--g1);--line:var(--g3);--spot:var(--g6);--accent:#a24124;--onaccent:var(--g7);--sub:var(--g4);--onsoft:var(--g1)}
 .theme[data-i="2"]{--surface:var(--g5);--head:var(--g4);--onhead:var(--g0);--subhead:var(--g1);--txt:var(--g0);--muted:var(--g1);--line:var(--g4);--spot:var(--g6);--accent:var(--g2);--onaccent:var(--g7);--sub:var(--g6);--onsoft:var(--g1)}
 .caption{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 4px 12px;gap:10px}
 .caption strong{font-size:17px;letter-spacing:.035em;display:flex;align-items:center;gap:10px}
@@ -60,7 +60,7 @@ nav{position:sticky;top:0;z-index:3;display:flex;justify-content:center;backgrou
 .cta,.flat{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;width:100%;font-weight:620;font-size:15px;line-height:1.45;border-radius:11px;text-align:center}
 .cta{background:var(--accent);color:var(--onaccent)}
 .cta.soft{background:var(--sub);color:var(--txt)}
-.flat{font-size:14px;color:var(--txt);font-weight:550}
+.flat{font-size:14px;color:var(--txt);font-weight:400}
 .buttons .flat+.flat{position:relative}
 .buttons .flat+.flat:before{position:absolute;height:17px;left:-5px;top:calc(50% - 8.5px);width:1px;background:var(--line);content:""}
 .cta+.cta:not(.buttons .cta){margin-top:9px}
@@ -97,8 +97,8 @@ body:not(.chat-mode) .bubble .card{border-radius:19px}
 body:not(.chat-mode) :is(.avatar,.name){display:none}
 body:not(.chat-mode) .switch{margin-top:12px;border-radius:10px;background:#505050}
 body:not(.chat-mode) .switch:hover{background:#5d5d5d}
-.theme[data-i="0"] .track{background:var(--g4)}
-.theme[data-i="0"] :is(.status,.muted,.metric,.card small){font-weight:550}
+.theme[data-i="0"] .track{background:#936f5f}
+.theme[data-i="0"] :is(.status,.muted,.metric,.card small){font-weight:400}
 .theme[data-i="2"] .track{background:var(--g6)}
 .menu{width:100%;aspect-ratio:2500/1686;position:relative}
 .menu img{width:100%;height:auto;display:block}
@@ -162,6 +162,12 @@ body[data-skin="rock"] #themes{display:none}
 body[data-skin="rock"]:not(.set-mode) .theme:not(.chosen){display:none}
 body[data-skin="rock"]:not(.set-mode) #stage{max-width:400px;grid-template-columns:1fr;margin:auto}
 body[data-skin="rock"] .caption{display:none}
+body[data-skin="rock"] .card :is(h1,h2,h3,b,strong){font-weight:500}
+body[data-skin="rock"] .card :is(p,small,div,span,button,.status,.muted,.metric,.cta,.flat){font-weight:400}
+body[data-skin="rock"] .card{font-weight:400}
+body[data-skin="rock"] .card .cta{font-weight:500}
+body[data-skin="rock"] .card .flat{color:var(--g2)}
+body[data-skin="rock"] dialog .action{color:#fffbf5;background:#a24124}
 </style></head>
 <body data-skin="rock"><main><a id="return" href="./" style="display:inline-flex;align-items:center;min-height:44px;color:inherit">回造型預覽</a><script>
 if(new URLSearchParams(location.search).get('from')==='more')document.getElementById('return').href='./?from=more';
@@ -174,7 +180,7 @@ if(new URLSearchParams(location.search).get('from')==='more')document.getElement
 <div id="stage"></div>
 <p id="alert" role="status" aria-live="polite"></p>
 <dialog id="popup" aria-labelledby="popup-title"><section id="pop"></section><button class="close">回到預覽</button></dialog>
-</main><script>const styles=[{"name": "岩灰", "tones": ["#101010", "#1c1c1c", "#323232", "#555555", "#858585", "#a8a8a8", "#d2d2d2", "#f6f6f6"], "menus": ["./img/rock/menu-daily.jpg?v=1", "./img/rock/menu-club.jpg?v=1", "./img/rock/menu-surprise.jpg?v=1"]}],menus=[{"file":"mist-daily.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"TO DO","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"任務","displayText":"TO DO"},{"label":"選曲","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"選曲","displayText":"選曲"},{"label":"交歌","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"交歌","displayText":"交歌"},{"label":"寫心得","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"心得","displayText":"寫心得"},{"label":"評審","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"評審入口","displayText":"評審"},{"label":"請假","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"查請假","displayText":"請假"}]},{"file":"mist-club.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"作品集","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"作品","displayText":"作品集"},{"label":"本季安排","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"季程","displayText":"本季安排"},{"label":"出題","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"出題","displayText":"出題"},{"label":"我的資料","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"我的狀態","displayText":"我的資料"},{"label":"社團公告","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"更新公告","displayText":"社團公告"},{"label":"社團指南","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"求救","displayText":"社團指南"}]},{"file":"mist-surprise.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"活動狀態","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"活動狀態","displayText":"活動狀態"},{"label":"選玩法","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"投票","displayText":"選玩法"},{"label":"交換歌曲","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"驚喜出題","displayText":"交換歌曲"},{"label":"驚喜 MVP","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"欣賞","displayText":"驚喜 MVP"},{"label":"活動說明","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"活動規則","displayText":"活動說明"},{"label":"作品集","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"作品","displayText":"作品集"}]}];const demo={
+</main><script>const styles=[{"name": "岩灰", "tones": ["#34251e", "#655248", "#513529", "#cdb8a6", "#eadbcb", "#f3eee7", "#fffdf8", "#fffbf5"], "menus": ["./img/rock/menu-daily.jpg?v=2", "./img/rock/menu-club.jpg?v=2", "./img/rock/menu-surprise.jpg?v=2"]}],menus=[{"file":"mist-daily.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"TO DO","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"任務","displayText":"TO DO"},{"label":"選曲","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"選曲","displayText":"選曲"},{"label":"交歌","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"交歌","displayText":"交歌"},{"label":"寫心得","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"心得","displayText":"寫心得"},{"label":"評審","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"評審入口","displayText":"評審"},{"label":"請假","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"查請假","displayText":"請假"}]},{"file":"mist-club.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"作品集","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"作品","displayText":"作品集"},{"label":"本季安排","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"季程","displayText":"本季安排"},{"label":"出題","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"出題","displayText":"出題"},{"label":"我的資料","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"我的狀態","displayText":"我的資料"},{"label":"社團公告","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"更新公告","displayText":"社團公告"},{"label":"社團指南","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"求救","displayText":"社團指南"}]},{"file":"mist-surprise.png","theme":"霧灰","areas":[{"label":"常用","n":0,"nav":true,"bounds":{"x":0,"y":0,"width":833,"height":346},"page":0},{"label":"社團","n":1,"nav":true,"bounds":{"x":833,"y":0,"width":834,"height":346},"page":1},{"label":"驚喜活動","n":2,"nav":true,"bounds":{"x":1667,"y":0,"width":833,"height":346},"page":2},{"label":"活動狀態","n":0,"nav":false,"bounds":{"x":0,"y":346,"width":833,"height":670},"command":"活動狀態","displayText":"活動狀態"},{"label":"選玩法","n":1,"nav":false,"bounds":{"x":833,"y":346,"width":834,"height":670},"command":"投票","displayText":"選玩法"},{"label":"交換歌曲","n":2,"nav":false,"bounds":{"x":1667,"y":346,"width":833,"height":670},"command":"驚喜出題","displayText":"交換歌曲"},{"label":"驚喜 MVP","n":3,"nav":false,"bounds":{"x":0,"y":1016,"width":833,"height":670},"command":"欣賞","displayText":"驚喜 MVP"},{"label":"活動說明","n":4,"nav":false,"bounds":{"x":833,"y":1016,"width":834,"height":670},"command":"活動規則","displayText":"活動說明"},{"label":"作品集","n":5,"nav":false,"bounds":{"x":1667,"y":1016,"width":833,"height":670},"command":"作品","displayText":"作品集"}]}];const demo={
 '選曲':'想好這週要唱哪一首了嗎？請輸入歌名和原唱。','交歌':'對話框貼上作品連結，就能交歌。','寫心得':'這次練唱，有哪一段讓你特別有感覺？','評審':'這週的作品和心得都放在評審入口。','請假':'在這裡可以查看請假紀錄和剩餘點數。',
 '作品集':'可以按歌名、主唱或週次找作品。','本季安排':'這裡可以看每週的主題和輪值評審。','出題':'想讓大家唱什麼主題？先寫下題目吧。','我的資料':'從這裡選「換造型」，就可以換成喜歡的圖文選單。','社團公告':'這裡可以看最近的社團消息。','社團指南':'選曲、交歌和寫心得，是每週的三件事。',
 '活動狀態':'可以查看這次的活動進度。','選玩法':'一起選出這一季想玩的活動。','交換歌曲':'在這裡挑一首想和社員交換的歌。','驚喜 MVP':'到這裡欣賞大家的活動作品。','活動說明':'在這裡查看本次活動的玩法和日期。'};
@@ -269,7 +275,7 @@ function act(a){
  case 'finish':popup.close();switchCard(5);break;
  case 'chosen':msg('我的選曲','Yellow · Coldplay<br>W03　已選曲','song','查看交歌紀錄');break;
  case 'open':msg('作品連結','Yellow · Coldplay<br>這是示範作品，未連結到社員錄音。');break;
- case 'copy':msg('複製連結','正式小幫手會複製完整作品網址。試色頁不會更動你的剪貼簿。');break;
+ case 'copy':msg('複製連結','正式小幫手會複製完整作品網址。預覽不會更動你的剪貼簿。');break;
  case 'link':input('換連結','對話框貼上作品連結，就能交歌。');break;
  case 'choose':input('選曲','輸入歌名和原唱。');break;
  case 'picks':msg('下週選曲','Mia　Dreams<br>Ian　Sunday Morning','choose','我也要選曲');break;
