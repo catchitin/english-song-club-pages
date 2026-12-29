@@ -7,6 +7,8 @@
     ['forest', '森林合唱團'],
     ['garden', '花園電台'],
     ['forest-rabbit', '森林合唱團-兔兔'],
+    ['berry', '花園電台-莓紅'],
+    ['orange', '森林合唱團-橙紅'],
     ['light', '原版亮色'],
     ['dark', '原版暗色']
   ];
@@ -19,7 +21,8 @@
   const prior = stored();
   function paint(id) {
     root.dataset.club = id;
-    root.classList.toggle('club-art', id === 'garden' || id === 'forest' || id === 'forest-rabbit');
+    root.classList.toggle('club-art', id !== 'light' && id !== 'dark');
+    root.classList.toggle('club-concert', id === 'berry' || id === 'orange');
   }
   paint(valid(prior) ? prior : 'garden');
 
@@ -667,6 +670,9 @@
       if (view === 'appreciate') {
         const label = document.querySelector('.wkhead .wkbig');
         const week = document.querySelector('#ctl select')?.value;
+        const match = week?.match(/^(\d{4})Q([1-4])-W(\d+)$/);
+        if (heading && match) heading.dataset.edition = match[1] + ' Q' + match[2] + ' · W' + match[3];
+        else if (heading) delete heading.dataset.edition;
         if (week && label && week !== window.REV?.cur && /^🎧 上週 /.test(label.textContent)) {
           label.textContent = label.textContent.replace(/^🎧 上週 /, week.split('-')[0] + ' ');
         }

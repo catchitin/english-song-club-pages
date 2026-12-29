@@ -20,9 +20,9 @@ def install(out, source=SITE):
         for name in ("avatar", "profile-1", "item-0", "item-1", "item-2"):
             if not (out / "looks" / "img" / theme / (name + ".webp")).is_file():
                 raise ValueError(f"Missing club artwork: {theme}/{name}")
-    for icon in set(re.findall(rb"symbol-[0-9]+\.svg", style.read_bytes())):
-        if not (out / "looks" / "img" / "forest" / icon.decode()).is_file():
-            raise ValueError(f"Missing club artwork: forest/{icon.decode()}")
+    for icon in set(re.findall(rb"looks/img/([a-z-]+/symbol-[0-9]+\.svg)", style.read_bytes())):
+        if not (out / "looks" / "img" / icon.decode()).is_file():
+            raise ValueError(f"Missing club artwork: {icon.decode()}")
     art = ("garden.svg", "forest-boughs.svg", "forest-stage.svg", "forest-festoon.svg",
            "forest-crown.svg", "forest-band.svg", "forest-listen.svg", "forest-meadow.svg",
            "forest-dog.svg", "forest-heron.svg", "forest-cat.svg", "forest-wagtail.svg",

@@ -1,4 +1,4 @@
-/* Five looks share one live song list, theme picker and navigation. */
+/* All looks share one live song list, theme picker and navigation. */
 :root { --club-picker:1 }
 .club-brand,.club-feature,.club-recent {display:none}
 .osbar:has(.club-picker) {display:flex; z-index:10; flex-flow:row nowrap; align-items:center}
@@ -24,6 +24,9 @@
 [data-look=garden] .club-swatch {background:#005f41 url(../looks/img/garden/avatar.webp) center/cover}
 [data-look=forest-rabbit] .club-swatch {background:#ffefba url(../looks/img/forest/item-1.webp) center/cover}
 [data-look=forest] .club-swatch {background:#fece67 url(forest-dog.svg?v=honey1) center/cover}
+[data-look=berry] .club-swatch {background:linear-gradient(135deg,#81214b 48%,#ffbe55 49% 73%,#ff9353 74%)}
+[data-look=orange] .club-swatch {background:linear-gradient(135deg,#b73919 48%,#ffda58 49% 73%,#9bdbb3 74%)}
+.osbar .club-options {max-height:calc(100vh - 112px); max-height:calc(100dvh - 112px); overflow-y:auto; overscroll-behavior:contain}
 [data-look=light] .club-swatch {background:linear-gradient(135deg,#ffd84a 49%,#fff2c6 50% 70%,#ff5694 71%)}
 [data-look=dark] .club-swatch {background:linear-gradient(135deg,#091332 49%,#26d4f0 50% 70%,#ff2d8e 71%)}
 @media(max-width:560px) {
@@ -1233,4 +1236,152 @@ button.club-back:not([hidden]):hover {background:var(--drawer-hover,var(--wash,#
 @media(max-height:625px) {
   .club-drawer .club-size {margin-top:4px}
   .club-size summary {min-height:44px}
+}
+
+/* The two concert palettes follow looks/#review. Their artwork stays in looks/img. */
+html[data-club=berry] {
+  --canvas:#301525; --paper:#431d32; --tint:#331128; --wash:#732341; --bar:#5d1135;
+  --edge:#984868; --rim:#d86c85; --glow:#8e234d; --shadow:#251622;
+  --ink:#fff1dc; --muted:#ffe0d5; --faint:#f0dccf; --brand:#ffb579; --spice:#ffca4f;
+  --hot:#ff9c9c; --butter:#ffca4f; --beat:#ff9353; --label:#ffc27e; --letters:#591636; --signature:#922247;
+  --radius:21px; --button-radius:15px; --label-radius:14px 14px 5px 5px;
+  --concert-bg:linear-gradient(160deg,#932451 0,#73153f 295px,#42132d 625px,var(--canvas) 970px);
+  --stage:radial-gradient(ellipse 51% 25% at 14% 119%,#ed4e31 98%,#ffd94e 99% 112%,transparent 113%),
+    linear-gradient(114deg,#ff9937 0%,#ffb32e 45%,#ff7340 80%);
+  --players:url(../looks/img/garden/symbol-15.svg) right 0 bottom 4% / auto 64% no-repeat,
+    url(../looks/img/garden/symbol-16.svg) right 53% bottom 6% / auto 96% no-repeat;
+  --backdrop:radial-gradient(circle farthest-side at 50% 71%,#ffd849 0 16%,#5a1c3d 16.5% 39%,#ac4463 39.5% 40%,
+      #5a1c3d 40.5% 57%,#b34761 57.5% 58%,#701545 58.5% 75%,#a54064 75.5% 76%,#891c47 76.5% 99%,transparent 100%);
+  --mascot:url(../looks/img/garden/avatar.webp);
+  --album-a:url(../looks/img/garden/item-0.webp); --album-b:url(../looks/img/garden/item-1.webp); --album-c:url(../looks/img/garden/item-2.webp);
+}
+html[data-club=orange] {
+  --canvas:#2d2229; --paper:#352733; --tint:#281826; --wash:#7f2e24; --bar:#612a1a;
+  --edge:#9b5b46; --rim:#e47443; --glow:#98381e; --shadow:#251622;
+  --ink:#fff4d8; --muted:#ffe9c8; --faint:#f0e4d3; --brand:#ffca68; --spice:#ffda58;
+  --hot:#9bdbb3; --butter:#ffda58; --beat:#ff8957; --label:#ffcf6e; --letters:#50200d; --signature:#882e14;
+  --radius:14px; --button-radius:10px; --label-radius:7px 12px 7px 4px;
+  --concert-bg:linear-gradient(160deg,#c3491b 0,#97321a 290px,#56212a 540px,var(--canvas) 875px);
+  --stage:linear-gradient(114deg,#ffdd61 8%,#ffbf44 59%,#ff7845 99%);
+  --players:url(../looks/img/forest/symbol-15.svg) 48% bottom / auto 96% no-repeat,
+    url(../looks/img/forest/symbol-16.svg) left bottom / auto 70% no-repeat,
+    url(../looks/img/forest/symbol-17.svg) right bottom / auto 71% no-repeat;
+  --backdrop:radial-gradient(ellipse 64% 37% at 75% 114%,#75b041 98%,transparent 100%),
+    radial-gradient(ellipse 49% 34% at 51% 117%,#badb58 98%,transparent 100%),
+    radial-gradient(circle farthest-side at 54% 57%,#ffe068 0 68%,transparent 69%);
+  --mascot:url(../looks/img/forest/avatar.webp);
+  --album-a:url(../looks/img/forest/item-0.webp); --album-b:url(../looks/img/forest/item-1.webp); --album-c:url(../looks/img/forest/item-2.webp);
+}
+.club-concert {color-scheme:dark; background:var(--canvas)}
+.club-concert body {
+  min-height:100vh; background:var(--concert-bg);
+  --gold:#ffce75; --green:#9bdbb3; --red:#ffb39f; --lime:#bcdf90;
+  --leave-safe:var(--green); --leave-limit:var(--gold); --leave-over:var(--red);
+  --leave-now-bg:#274c46; --leave-now-cell:#1e3c39; --leave-now-bd:#559681;
+  --leave-future-bg:var(--wash); --leave-future-cell:var(--bar); --leave-future-bd:var(--rim); --leave-medal-bg:#563622;
+}
+.club-concert .club-brand::before {box-shadow:0 0 0 2px #ffd587}
+.club-concert .club-wordmark small,.club-concert .club-drawer-head small {color:#ffddad}
+.club-concert .nav {border:1px solid #ffb15e94; border-radius:14px; margin-bottom:18px}
+.club-concert .nav a {color:#ffebc0; border-radius:9px}
+.club-concert .nav a.cur {color:var(--letters)}
+.club-concert .club-trigger,.club-concert .club-options {background:var(--bar); color:var(--ink)}
+.club-concert .club-option:is(:hover,:focus-visible) {background:var(--glow)}
+.club-concert .club-options .club-option[aria-pressed=true] {background:var(--butter); color:var(--letters)}
+.club-concert body.club-has-drawer {
+  --drawer-bg:var(--paper); --drawer-fg:var(--ink); --drawer-label:var(--butter);
+  --drawer-icon:var(--brand); --drawer-head:var(--bar); --drawer-line:var(--edge);
+  --drawer-active:var(--butter); --drawer-on:var(--letters); --drawer-hover:var(--wash);
+}
+.club-concert .club-drawer::after {background:var(--players); aspect-ratio:1.9; width:53%; align-self:center}
+.club-concert .club-drawer .club-option:not([aria-pressed=true]):is(:hover,:focus-visible) {background:var(--wash)}
+.club-concert:not([data-club-view=home]) #ttl,.club-concert .club-feature .club-cover {
+  display:grid; align-content:center; gap:4px; position:relative; overflow:hidden;
+  background:var(--stage); border-radius:var(--radius) var(--radius) 12px 12px; isolation:isolate;
+  box-shadow:inset 0 0 0 1px #ffcf64; color:var(--letters); border:0; text-decoration:none;
+  min-height:130px; padding:18px min(47%,272px) 18px 30px; text-wrap:balance; font-size:31px;
+}
+.club-concert #ttl .club-prefix,.club-concert #ttl::before {display:none}
+.club-concert #ttl[data-edition]::before {
+  content:attr(data-edition); display:block; height:auto; width:auto; background:none;
+  font:700 17px/1.35 Georgia,serif; letter-spacing:.055em; color:var(--letters);
+}
+.club-concert #ttl::after,.club-concert .club-cover::after {
+  content:""; position:absolute; right:0; bottom:0; width:min(48%,252px); height:100%; z-index:-1;
+  pointer-events:none; background:var(--players),var(--backdrop);
+}
+.club-concert .club-feature .club-cover {
+  grid-column:1/-1; aspect-ratio:3.12; padding:4% 49% 4% 5%; container-type:inline-size;
+}
+.club-concert .club-cover::after {width:55%}
+.club-concert .club-cover-label {display:grid; line-height:1.3; gap:1cqw; font-size:clamp(13px,7cqw,20px); font-weight:600}
+.club-concert .club-cover-label i {font-weight:700; color:var(--signature); font-size:clamp(14px,7.6cqw,21px)}
+.club-concert .club-cover-label strong {font-size:clamp(25px,16cqw,42px); letter-spacing:.08em}
+.club-concert .club-feature .club-cover:hover {box-shadow:inset 0 0 0 3px var(--ink)}
+.club-concert[data-club-view=home] .club-feature {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.club-concert .club-feature .club-jump {
+  display:flex; border:0; background:var(--beat); color:#391829;
+  text-align:center; padding:10px 5px; word-break:keep-all; min-width:0; line-height:1.4;
+}
+.club-concert .club-feature .club-judge {background:var(--butter)}
+.club-concert .club-feature .club-jump:last-child {background:var(--hot)}
+.club-concert .club-feature .club-jump::before {display:none}
+.club-concert .club-jump:hover {box-shadow:inset 0 0 0 2px var(--ink)}
+.club-concert .club-section h2,.club-concert .club-member-limit h2,.club-concert .club-stats .c {color:var(--label)}
+.club-concert .club-week.stat {background:var(--bar); text-wrap:balance}
+.club-concert .club-track::before {box-shadow:0 0 0 2px var(--edge)}
+.club-concert .club-play {background:var(--wash); color:var(--label)}
+.club-concert .club-try,.club-concert a.club-all,.club-concert a.club-all:visited {background:var(--butter); color:var(--letters)}
+.club-concert #sub,.club-concert .count,.club-concert .flabel {color:#ffefdb}
+.club-concert #q::placeholder {color:var(--faint)}
+.club-concert .chip.on,.club-concert .ctlrow .chip.on {color:var(--letters); background:var(--butter); border-color:var(--butter)}
+.club-concert .top {color:var(--letters)}
+.club-concert .wktab {background:var(--bar); border:1px solid var(--edge)}
+.club-concert :is(.wktab,.card,.note .more) {transition:none}
+.club-concert .wktab:is(.last,.live).on {background:var(--butter); color:var(--letters); border-color:var(--butter)}
+.club-concert .wktab:is(.last,.live).on :is(.wt1,.wt2) {color:inherit}
+.club-concert .wkhead .wkbig {color:var(--label)}
+.club-concert .wkhead .c {color:var(--ink)}
+.club-concert .player,.club-concert .player :is(.pt,.pa) {color:var(--ink)}
+.club-concert .player .pa {color:var(--brand)}
+.club-concert .player .pic {background-image:var(--mascot)}
+.club-concert .player .psh {color:var(--ink); border-color:var(--rim)}
+.club-concert .player .psh:hover {color:var(--letters); background:var(--butter)}
+.club-concert .card {--track-label:var(--label)}
+.club-concert .card:nth-child(3n+2) {--track-label:#ffad94}
+.club-concert .card:nth-child(3n) {--track-label:#ffdb80}
+.club-concert .card .song,.club-concert .card.rv .rvname {
+  background:var(--track-label); color:var(--letters); padding:10px 13px; border-radius:var(--label-radius);
+  line-height:1.45; margin:0; text-shadow:none;
+}
+.club-concert .card.rv .rvname:has(+.song) {padding-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}
+.club-concert .card.rv .rvname+.song {padding-top:4px; border-top-left-radius:0; border-top-right-radius:0}
+.club-concert .card.rv .rvname a.club-artist {color:var(--signature)}
+.club-concert .card.rv .rvname a::before {box-shadow:0 0 0 2px var(--bar)}
+.club-concert .card .st {
+  display:grid; place-content:center; min-width:22px; min-height:22px; line-height:1;
+  background:var(--bar); color:var(--ink); border-radius:50%; right:24px; top:24px;
+}
+.club-concert .card:not(.rv) .song {padding-right:44px}
+.club-concert .card .meta .thm0 {color:var(--label)}
+.club-concert .card .note,.club-concert .card .note.refl {color:var(--faint); background:var(--tint)}
+.club-concert .card .note .nlbl {color:var(--hot)}
+.club-concert .card.rv a.plink {width:100%; justify-content:center}
+.club-concert .card a.plink,.club-concert .player a.plink {background:var(--beat); color:var(--letters); border-radius:var(--button-radius)}
+.club-concert .card a.plink :is(.ptx,.ptx b),.club-concert .player a.plink .ptx {color:var(--letters)}
+.club-concert .card a.plink .pbtn,.club-concert .player a.plink .pbtn {background:var(--bar); color:var(--ink)}
+.club-concert .card a.plink:hover,.club-concert .club-all:hover {background:var(--butter)}
+.club-concert .exchange-info :is(.exchange-by,.exchange-reason,.exchange-label) {color:var(--ink)}
+.club-concert .exchange-info .exchange-video {color:var(--butter); background:var(--bar)}
+@media(max-width:719px) {
+  .club-concert:not([data-club-view=home]) #ttl {min-height:94px; font-size:23px; padding:14px 43% 14px 16px}
+  .club-concert #ttl::after {width:min(46%,180px)}
+  .club-concert .card .st {right:20px; top:21px}
+  .club-concert #ttl[data-edition]::before {font-size:15px}
+  .club-concert .club-feature .club-cover {min-height:106px}
+  .club-concert[data-club-view=home] .club-feature {gap:7px}
+}
+@media(max-width:374px) {
+  .club-concert:not([data-club-view=home]) #ttl {min-height:83px; font-size:21px; padding-inline:12px 43%}
+  .club-concert .club-member-limit h2 {text-wrap:balance}
 }

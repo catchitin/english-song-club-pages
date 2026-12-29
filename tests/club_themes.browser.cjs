@@ -8,8 +8,8 @@ const dir = path.resolve(process.argv[2] || 'out');
 const root = 'https://club.invalid/';
 const files = fs.readdirSync(dir).filter(name => name.endsWith('.html') &&
   fs.readFileSync(path.join(dir, name), 'utf8').includes('data-club-themes='));
-const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '原版亮色', '原版暗色'];
-const styles = ['garden', 'forest', 'forest-rabbit', 'light', 'dark'];
+const names = ['森林合唱團', '花園電台', '森林合唱團-兔兔', '花園電台-莓紅', '森林合唱團-橙紅', '原版亮色', '原版暗色'];
+const styles = ['garden', 'forest', 'forest-rabbit', 'berry', 'orange', 'light', 'dark'];
 const members = JSON.parse(fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/,MEMBERS=(\[[^\]]*\])/)[1]);
 
 async function check(browser) {
@@ -133,6 +133,17 @@ async function check(browser) {
   assert.equal(await font(note), initialSize);
   for (const style of styles) {
     await choose(style);
+    if (style === 'berry' || style === 'orange') {
+      assert.ok(await p.evaluate(id => {
+        const art = getComputedStyle(document.querySelector('#ttl'), '::after').backgroundImage;
+        const family = id === 'berry' ? 'garden' : 'forest';
+        const colors = id === 'berry' ? ['rgb(147, 36, 81)', 'rgb(255, 194, 126)'] : ['rgb(195, 73, 27)', 'rgb(255, 207, 110)'];
+        return art.includes('/'+family+'/symbol-15.svg') && art.includes('/'+family+'/symbol-16.svg') &&
+          getComputedStyle(document.body).backgroundImage.includes(colors[0]) &&
+          getComputedStyle(document.querySelector('.card.rv .song')).backgroundColor === colors[1];
+      }, style), 'Review artwork or label missing in '+style);
+      if (previousWeek) assert.equal(await p.locator('#ttl').getAttribute('data-edition'),previousWeek.replace('Q',' Q').replace('-',' · '));
+    }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
     const targets = links => links.map(a => [a.textContent, a.href, a.target, a.dataset.v]).sort();
@@ -185,15 +196,19 @@ async function check(browser) {
   await menu.click();
   await p.mouse.click(382, 210);
   await drawer.waitFor({state:'hidden'});
-  await choose('garden');
-  assert.ok(await q.inputValue() === term);
-  assert.equal(await p.locator('#list .card').count(), count);
+  for (const style of ['berry','orange','garden']) {
+    await choose(style);
+    assert.ok(await q.inputValue() === term);
+    assert.equal(await p.locator('#list .card').count(), count);
+  }
   await q.fill('');
   const more = p.locator('.note .more').first();
   if (await more.count()) {
     await more.click();
-    await choose('forest');
-    assert.ok(await p.locator('.note .exp:checked').count() >= 1);
+    for (const style of ['berry','orange','forest']) {
+      await choose(style);
+      assert.ok(await p.locator('.note .exp:checked').count() >= 1);
+    }
   }
   for (const section of ['home','songs','home']) {
     await navigate(section);
@@ -366,7 +381,7 @@ async function check(browser) {
     assert.equal(await picked(),'forest');
     assert.equal(await open.count(), 1);
     await p.evaluate(() => { window.originalList = document.getElementById('list'); });
-    for (const style of ['light','dark','garden','forest-rabbit','forest']) {
+    for (const style of [...styles.filter(id => id !== 'forest'), 'forest']) {
       await choose(style);
       for (const width of sizes) {
         await p.setViewportSize({width,height:850});

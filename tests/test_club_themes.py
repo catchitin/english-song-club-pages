@@ -40,7 +40,9 @@ class ClubThemesTest(unittest.TestCase):
             base.mkdir(parents=True)
             for asset in ('avatar', 'profile-1', 'item-0', 'item-1', 'item-2'):
                 (base / (asset + '.webp')).touch()
-        for i in (1, 4, 5, 6, 8, 9, 11, 12):
+        for i in (15, 16):
+            (self.out / 'looks/img/garden' / f'symbol-{i}.svg').touch()
+        for i in (1, 4, 5, 6, 8, 9, 11, 12, 15, 16, 17):
             (self.out / 'looks/img/forest' / f'symbol-{i}.svg').touch()
         for page in ('index', 'home', 'songs', 'leave', 'appreciate', 'me-Example%20Name', 'looks/index'):
             (self.out / (page + '.html')).write_bytes(HEAD + BODY)
@@ -80,6 +82,12 @@ class ClubThemesTest(unittest.TestCase):
     def test_missing_art_stops_the_release(self):
         (self.out / 'looks/img/forest/profile-1.webp').unlink()
         with self.assertRaisesRegex(ValueError, 'Missing club artwork'):
+            install(self.out)
+        self.assertEqual((self.out / 'index.html').read_bytes(), HEAD + BODY)
+
+    def test_garden_radio_cannot_be_replaced_by_same_named_forest_art(self):
+        (self.out / 'looks/img/garden/symbol-16.svg').unlink()
+        with self.assertRaisesRegex(ValueError, 'garden/symbol-16'):
             install(self.out)
         self.assertEqual((self.out / 'index.html').read_bytes(), HEAD + BODY)
 
