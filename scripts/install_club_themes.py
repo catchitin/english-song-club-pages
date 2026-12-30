@@ -1,8 +1,9 @@
 """Attach the site picker to the public mirror, without rewriting GAS rendering or data."""
+from base64 import urlsafe_b64encode
 import hashlib
 from html import escape
 import json
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 from pathlib import Path
 import re
 import shutil
@@ -31,6 +32,63 @@ def album_head(page, body):
             '<meta property="og:image" content="https://catchitin.github.io/english-song-club-pages/looks/img/garden/profile-1.webp">'
             '<meta property="og:description" content="聽聽我的翻唱，讀讀每首歌背後的故事。">'
             '<!--/club-album-->').encode()
+
+
+def track_code(row):
+    """v1 uses the same identity as saved songs, independent of position or URL."""
+    identity = (row["m"], row["song"].strip(), row["s"], row["w"])
+    raw = json.dumps(identity, ensure_ascii=False).encode()
+    return urlsafe_b64encode(hashlib.sha256(raw).digest()[:6]).decode("ascii")
+
+
+def playlist_rows(data):
+    tracks = {}
+    for row in data:
+        url = (row.get("link") or "").strip()
+        if not url or re.search(r'[\s\\\x00-\x1f\x7f]', url):
+            continue
+        try:
+            u = urlsplit(url)
+            if u.scheme != "https" or "." not in (u.hostname or "") or "@" in u.netloc or u.port:
+                continue
+        except ValueError:
+            continue
+        code = track_code(row)
+        if code in tracks:
+            raise ValueError("Ambiguous public song ID")
+        title, _, artist = row["song"].strip().partition(" - ")
+        credit = row["m"] + " 翻唱" + (" · " + artist if artist else "")
+        # Only public credits and validated original links. No reflections or scores.
+        tracks[code] = (
+            f'<li data-id="{code}"><a class="plink" target="_blank" '
+            f'rel="noopener noreferrer" href="{escape(url)}"><span class="credit">'
+            f'<strong>{escape(title)}</strong><small>{escape(credit)}</small>'
+            '</span></a></li>'
+        )
+    return "\n".join(tracks.values())
+
+
+def install_playlist(out, source):
+    """A single static page. The selection is resolved locally, without a backend."""
+    catalog = (out / "songs-data.js").read_text("utf-8").strip()
+    if not catalog.startswith("var D=") or not catalog.endswith(";"):
+        raise ValueError("Missing public song list")
+    rows = playlist_rows(json.loads(catalog[6:-1]))
+    # Reuse the exact player shipped with this batch of public song pages.
+    songs = (out / "songs.html").read_text("utf-8")
+    player = re.findall(r'<style>\s*\.club-audio\{[^<]*</style><script>.*?</script>', songs, re.S)
+    if len(player) != 1 or "club-work-player" not in player[0] or "a.plink" not in player[0]:
+        raise ValueError("Missing public inline player")
+    assets = {
+        "TRACKS": rows, "PLAYER": player[0],
+        "STYLE": (source / "playlist.css").read_text("utf-8"),
+        "SCRIPT": (source / "playlist.js").read_text("utf-8"),
+    }
+    template = (source / "playlist.html").read_text("utf-8")
+    page = re.sub(r'<!--(\w+)-->', lambda m: assets[m[1]], template)
+    dest = out / "mix"
+    dest.mkdir(exist_ok=True)
+    (dest / "index.html").write_bytes(page.encode())
 
 
 def install(out, source=SITE):
@@ -71,6 +129,8 @@ def install(out, source=SITE):
         body = re.sub(rb'(?<=/exec"),CAN_SPA=true(?=,HAS_REVIEW=(?:true|false);\(function\(\)\{)',
                       b',CAN_SPA=false', body, count=1)
         changes[page] = head + album_head(page, body) + tags + end + body
+    if (out / "songs-data.js").is_file():
+        install_playlist(out, source)
     dest = out / "club"
     dest.mkdir(exist_ok=True)
     for asset in assets:

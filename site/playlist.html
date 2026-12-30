@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a3336">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="想給你聽的歌｜英唱讀書會">
+  <meta property="og:description" content="一張來自朋友的翻唱歌單。點一首，聽聽看。">
+  <meta property="og:image" content="https://catchitin.github.io/english-song-club-pages/looks/img/garden/profile-1.webp">
+  <title>想給你聽的歌｜英唱讀書會</title>
+  <link rel="icon" href="../looks/img/garden/avatar.webp">
+  <style><!--STYLE--></style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="cover">
+        <span>ENGLISH SONG CLUB</span>
+        <h1>想給你聽的歌</h1>
+        <i lang="en">Mixtape</i>
+      </div>
+    </header>
+    <section aria-label="分享歌單">
+      <div class="bar">
+        <b id="count">分享歌單</b>
+        <button id="share" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>
+          分享歌單
+        </button>
+      </div>
+      <div class="tracks">
+        <div id="status" role="status"></div>
+        <input hidden readonly id="url" aria-label="歌單網址">
+        <p id="missing" hidden></p>
+        <noscript>請啟用 JavaScript 開啟這張歌單。</noscript>
+        <ol id="list"></ol>
+      </div>
+    </section>
+  </main>
+  <footer><a href="../songs.html">聽更多翻唱 <span aria-hidden="true">→</span></a></footer>
+  <template id="catalog"><!--TRACKS--></template>
+  <template id="art">
+    <svg viewBox="0 0 64 64"><use href="../club/garden.svg#record" transform="translate(35 33) rotate(-18) scale(.34)"/><use href="../club/garden.svg#poppy" color="#ff6e69" transform="translate(11 46) rotate(-15) scale(.123)"/><use href="../club/garden.svg#daisy" color="#fff3ba" transform="translate(55 44) rotate(14) scale(.115)"/></svg>
+    <svg viewBox="0 0 64 64"><use href="../club/garden.svg#blade" color="#37b88b" transform="translate(14 61) rotate(-6) scale(.39)"/><use href="../club/garden.svg#daisy" color="#ffedbd" transform="translate(33 30) rotate(25) scale(.22)"/></svg>
+    <svg viewBox="0 0 64 64"><use href="../club/garden.svg#fern" color="#a2df68" transform="translate(13 68) rotate(33) scale(.29)"/><use href="../club/garden.svg#poppy" color="#ff8873" transform="translate(30 33) rotate(-19) scale(.21)"/></svg>
+    <svg viewBox="0 0 64 64"><use href="../club/garden.svg#blade" color="#87dd78" transform="translate(27 65) rotate(-31) scale(.4)"/><use href="../club/garden.svg#bell" color="#fb4271" transform="translate(34 56) rotate(9) scale(.4)"/></svg>
+    <svg viewBox="0 0 64 64"><use href="../club/garden.svg#record" transform="translate(27 30) rotate(5) scale(.315)"/><use href="../club/garden.svg#daisy" color="#ffe7b3" transform="translate(47 42) rotate(-22) scale(.14)"/></svg>
+  </template>
+  <template id="icons">
+    <span class="action">
+      <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.5q0-2.2 2-1l12 7.4q1.8 1.1 0 2.2l-12 7.4q-2 1.2-2-1z"/></svg>
+      <svg class="collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
+      <svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      <span class="sr play">站內聽</span><span class="sr collapse">收起播放器</span><span class="sr open">開啟原作品</span>
+    </span>
+  </template>
+  <script><!--SCRIPT--></script>
+  <!--PLAYER-->
+</body>
+</html>
