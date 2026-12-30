@@ -79,7 +79,7 @@ async function test(browser) {
       });
     }),'History or published feedback mismatch');
     await p.locator('.album-find summary').click();
-    await p.locator('.album-linked input').check();
+    await p.locator('.album-playback').selectOption('linked');
     assert.equal(await p.locator('.album-track:visible').count(), await p.evaluate(()=>D.filter(r=>r.m===INITM&&r.link).length));
     await p.locator('.album-clear').click();
     assert.equal(await p.locator('.album-track:visible').count(), await p.evaluate(()=>D.filter(r=>r.m===INITM).length));
@@ -143,14 +143,39 @@ async function test(browser) {
     {m,s:'2026 Q3',song:'Road',t:'遠方',link:external},
     {m,s:'2026 Q3',song:'Garden - Jessie Lee',t:'回憶',link:drive,refl:'my thoughts',note:'written feedback'},
     {m,s:'2021 Q1',song:'Long ago',t:'回憶'},
+    {m,s:'2021 Q1',song:'I’m  Home',t:'夏天'},
     {m:'Somebody else',s:'2025 Q4',song:'Elsewhere',t:'回憶',link:external}
   ];
+  // The public list and both album routes use the same matching and eligibility rules.
+  await go('songs.html');
+  await p.locator('#ctl .clr').click();
+  const formats=p.getByRole('combobox',{name:'依播放方式篩選'});
+  await formats.selectOption('linked');
+  assert.equal(await p.locator('#list a.plink').count(),5);
+  await formats.selectOption('inline');
+  assert.equal(await p.locator('#list a.plink').count(),1);
+  assert.equal(await p.locator('#list a.plink').getAttribute('href'),drive);
+  await p.locator('#q').fill('  ＪＥＳＳＩＥ  回憶');
+  assert.equal(await p.locator('#list .card').count(),1);
+  await p.locator('#q').fill('Only an external song');
+  assert.match(await p.locator('.emptySongs').innerText(),/可站內聽/);
+  await p.locator('.emptySongs button').click();
+  assert.equal(await formats.inputValue(),'');
+  assert.equal(await p.locator('#list .card').count(),fixture.length);
+  assert.equal(await p.locator('.club-audio iframe').count(),0);
   await go(address(m)+'?from=test#local');
   await p.locator('.album-find summary').click();
   const query=p.locator('.album-query'), season=p.locator('.album-season');
   const titles=()=>p.locator('.album-track:visible h3').allTextContents();
-  assert.equal(await p.locator('.album-stats').innerText(),'5 首 · 3 個主題 · 4 首有連結');
+  assert.equal(await p.locator('.album-stats').innerText(),'6 首 · 3 個主題 · 4 首有連結');
   assert.deepEqual(await season.locator('option').allTextContents(),['全部季別','2026 Q4','2026 Q3','2021 Q1']);
+  const mode=p.locator('.album-playback');
+  await mode.selectOption('inline');
+  assert.deepEqual(await titles(),['Garden - Jessie Lee']);
+  assert.equal(await p.locator('iframe').count(),0);
+  await query.fill('  回憶　ＪＥＳＳＩＥ  ');
+  assert.deepEqual(await titles(),['Garden - Jessie Lee']);
+  await mode.selectOption('');
   await query.fill('  ＪＥＳＳＩＥ  ');
   assert.deepEqual(await titles(),['Garden - Jessie Lee']);
   await p.locator('.album-song-copy:visible').click();
@@ -165,15 +190,23 @@ async function test(browser) {
   assert.equal(await p.locator('#club-work-player iframe:visible').count(),1);
   await season.selectOption('2021 Q1');
   assert.deepEqual(await titles(),['Long ago']);
+  assert.equal(await p.locator('.album-collection:visible .album-track').count(),1);
+  await query.fill("I'm Home");
+  assert.deepEqual(await titles(),['I’m  Home']);
+  await query.fill('回憶');
   assert.equal(await p.locator('#club-work-player').count(),0);
   assert.equal(previews,1);
-  await p.locator('.album-linked input').check();
+  await p.locator('.album-playback').selectOption('linked');
   assert.match(await p.locator('.album-stats').innerText(),/找不到作品/);
   await p.locator('.album-clear').click();
   assert.deepEqual(await titles(),['River - River','Sea','Road']);
   assert.ok(await query.evaluate(e=>document.activeElement===e));
   assert.equal(await season.inputValue(),'');
-  assert.equal(await p.locator('.album-linked input').isChecked(),false);
+  assert.equal(await p.locator('.album-playback').inputValue(),'');
+  assert.match(await p.locator('.album-collection > summary').last().innerText(), /歷年紀錄\s+2 首/);
+  await p.locator('.album-collection > summary').last().click();
+  assert.deepEqual(await titles(),['River - River','Sea','Road','Long ago','I’m  Home']);
+  await p.locator('.album-collection > summary').last().click();
   assert.equal(await p.locator('.album-collection[open]').count(),0);
   fixture=[
     {m,song:'Short',link:'https://joyparty.app.link/e/example'},

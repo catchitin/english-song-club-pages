@@ -47,7 +47,7 @@ html[data-album] #top{bottom:max(16px,env(safe-area-inset-bottom))}
 .album-status,.album-stats{font-size:14px;flex-basis:100%;color:var(--a-muted)}
 .album-status:empty,.album [hidden],.album-filtered .album-collection>summary,
 .album-filtered>.album-empty,.album-content:not(.album-filtered) .album-track:has(.album-play) .album-theme{display:none!important}
-.album .album-address,.album .album-query,.album .album-season{width:100%;min-height:44px;
+.album .album-address,.album .album-query,.album .album-season,.album .album-playback{width:100%;min-height:44px;
   font:400 16px/1.4 var(--tc);padding:8px 10px;border:1px solid var(--a-line);border-radius:10px;color:var(--a-text);background:var(--a-base)}
 .album .album-address{flex-basis:100%;margin-bottom:10px}
 .album-find{margin-bottom:12px;border-radius:12px;background:var(--wash,var(--card2));padding:0 12px}
@@ -56,8 +56,8 @@ html[data-album] #top{bottom:max(16px,env(safe-area-inset-bottom))}
 .album .album-query{flex:2 1 11em}
 .album .album-query::placeholder{color:var(--a-muted);opacity:1}
 .album .album-season{flex:1 1 7.5em}
-.album-linked{display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;cursor:pointer}
-.album-linked input{width:18px;height:18px;margin:0;accent-color:var(--a-accent)}
+.album .album-playback{flex:1 1 7.5em;max-width:100%}
+.album-fields+.album-fields{margin-top:8px}
 .album .album-clear,.album .album-song-copy{margin-left:auto}
 .album .album-stats{padding-bottom:12px;color:var(--a-muted)}
 .album-filtered .album-collection{border-top:0}

@@ -145,29 +145,35 @@
     const query = el('input', 'album-query');
     query.type = 'search';
     query.placeholder = '歌名、歌手或主題';
-    query.setAttribute('aria-label', '搜尋歌名、歌手或主題');
+    query.setAttribute('aria-label', '搜尋歌名、歌手或主題，空格可組合關鍵字');
     const season = el('select', 'album-season');
     season.setAttribute('aria-label', '依歌單季別篩選');
     season.add(new Option('全部季別', ''));
     for (const s of new Set(entries.map(e => e.row.s).filter(Boolean))) season.add(new Option(s, s));
-    const label = el('label', 'album-linked');
-    const linked = el('input', '');
-    linked.type = 'checkbox';
-    label.append(linked, '只看有連結');
+    const tools = window.clubSongTools;
+    const playback = tools ? tools.playbackFilter('', entries.map(e => e.row)) : el('select','');
+    // A cached older mirror can still use the original link-only filter.
+    if (!tools) {
+      playback.setAttribute('aria-label', '依播放方式篩選');
+      playback.add(new Option('全部作品',''));
+      playback.add(new Option('有連結','linked'));
+    }
+    playback.className = 'album-playback';
     const clear = button('清除篩選', 'album-clear');
     const status = el('p', 'album-stats');
     status.setAttribute('role', 'status');
     const actions = el('div', 'album-fields');
     fields.append(query, season);
-    actions.append(label, clear);
+    actions.append(playback, clear);
     panel.append(summary, fields, actions, status);
     const normalize = v => String(v || '').normalize('NFKC').trim().toLowerCase();
     function update() {
       const q = normalize(query.value);
-      const active = Boolean(q || season.value || linked.checked);
+      const match = tools ? tools.query(q) : row => normalize(row.song).includes(q) || normalize(row.t).includes(q);
+      const active = Boolean(q || season.value || playback.value);
       const found = entries.filter(({row, url}) =>
-        (!season.value || row.s === season.value) && (!linked.checked || url) &&
-        (!q || normalize(row.song).includes(q) || normalize(row.t).includes(q)));
+        (!season.value || row.s === season.value) && (!playback.value || url) &&
+        (playback.value !== 'inline' || window.clubCanEmbedWork(row.link)) && (!q || match(row)));
       const themes = new Set(found.map(e => normalize(e.row.t)).filter(Boolean));
       summary.textContent = active ? '找作品 · ' + found.length + ' 首' : '找作品';
       status.textContent = found.length ? found.length + ' 首 · ' + themes.size + ' 個主題 · ' +
@@ -176,11 +182,11 @@
     }
     query.addEventListener('input', update);
     season.addEventListener('change', update);
-    linked.addEventListener('change', update);
+    playback.addEventListener('change', update);
     clear.addEventListener('click', () => {
       query.value = '';
       season.value = '';
-      linked.checked = false;
+      playback.value = '';
       update();
       query.focus();
     });
@@ -208,6 +214,7 @@
     head.append(heading, shareControls(name, url));
     content.append(head);
     const groups = [];
+    let visible = null;
     if (!listen.length) content.append(el('p','album-empty',archive.length ?
       '目前沒有公開的聆聽連結，還可以看看歷年歌單。' : '第一首作品還在準備中。'));
     highlights.slice(0,3).forEach((entry,i) => content.append(track(entry, !i)));
@@ -216,10 +223,16 @@
       const group = el('details','album-collection');
       const summary = el('summary','',title + '　' + source.length + ' 首');
       group.append(summary);
+      if (source === archive) group.append(el('p','album-empty','下列作品只有紀錄，沒有公開聆聽連結。'));
       function fill() {
-        if (!group.open || group.childElementCount > 1) return;
-        if (source === archive) group.append(el('p','album-empty','下列作品只有紀錄，沒有公開聆聽連結。'));
-        for (const entry of source) group.append(track(entry,false));
+        if (!group.open) return;
+        // Insert missing matches in order without moving a playing iframe.
+        let next = null;
+        for (let i = source.length - 1; i >= 0; i--) {
+          const entry = source[i];
+          if (!entry.card && (!visible || visible.has(entry))) group.insertBefore(track(entry,false), next);
+          if (entry.card) next = entry.card;
+        }
       }
       group.addEventListener('toggle', fill);
       groups.push({group, source, fill});
@@ -232,6 +245,7 @@
       if (!matches && !wasFiltered) return;
       content.classList.toggle('album-filtered', !!matches);
       heading.textContent = matches ? '篩選結果' : intro;
+      visible = matches;
       // Temporarily open matching collections. Clearing restores the reader's original choices.
       for (const part of groups) {
         if (!wasFiltered) part.wasOpen = part.group.open;
