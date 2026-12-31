@@ -388,47 +388,128 @@
     try { url = new URL(value); } catch (_) { return null; }
     if (url.origin !== clubRoot.origin || !url.pathname.startsWith(clubRoot.pathname)) return null;
     const path = url.pathname.slice(clubRoot.pathname.length);
-    return /^(?:(?:index|home|songs|board|leave|appreciate|top|themes|hall|rules|more|me-[^/]+)\.html|looks\/(?:index\.html)?)?$/.test(path) ? url : null;
+    return /^(?:(?:index|home|songs|board|leave|appreciate|top|themes|hall|rules|more|me-[^/]+)\.html|(?:looks|mix)\/(?:index\.html)?)?$/.test(path) ? url : null;
   }
 
-  function previousPage(nav, box) {
-    const back = button('club-back');
-    box.before(back);
-    const home = nav.querySelector('[data-v=home]')?.getAttribute('href') || 'home.html';
-    const source = clubPage(document.referrer);
-    function previous() {
-      const n = window.navigation;
-      if (n?.currentEntry) return clubPage(n.entries()[n.currentEntry.index - 1]?.url);
-      return history.length > 1 ? source : null;
+  // WebViews without the Navigation API cannot inspect an adjacent history entry.
+  // Keep a tab-local trail of anonymous entry IDs only, never URLs or form data.
+  function legacyTrail(source) {
+    const key = 'engsong_club_steps_v1';
+    let id = history.state?.clubStep;
+    function read() {
+      const value = JSON.parse(sessionStorage.getItem(key) || 'null');
+      return Array.isArray(value?.steps) ? value : {steps:[], at:-1};
     }
-    // Opening a personal album from the ranking replaces the hash in place.
-    // Its own return control also restores the selected sort.
-    const ranking = () => root.dataset.clubView === 'board' && document.querySelector('#ctl > button.clr');
+    try {
+      const state = read();
+      if (!id || !state.steps.includes(id)) {
+        id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        state.steps = source && history.length > 1 ? state.steps.slice(0, state.at + 1) : [];
+        state.steps.push(id);
+        state.steps = state.steps.slice(-50);
+        state.at = state.steps.length - 1;
+        sessionStorage.setItem(key, JSON.stringify(state));
+      }
+    } catch (_) { return () => false; }
+    return () => {
+      try {
+        if (history.state?.clubStep !== id) history.replaceState({...history.state, clubStep:id}, '');
+        const state = read();
+        const at = state.steps.indexOf(id);
+        if (at < 0) return false;
+        if (at !== state.at) sessionStorage.setItem(key, JSON.stringify({...state, at}));
+        return at + 1 < state.steps.length;
+      } catch (_) { return false; }
+    };
+  }
+
+  function bottomNavigation(nav) {
+    const dock = node('div', 'club-bottom');
+    dock.setAttribute('role', 'navigation');
+    dock.setAttribute('aria-label', '頁面導覽');
+    const back = button('club-back', '上一頁');
+    const home = shortcut(nav.querySelector('[data-v=home]')?.getAttribute('href') || 'home.html',
+      'club-home', '首頁');
+    const next = button('club-next', '下一頁');
+    const icon = (link, path) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const line = document.createElementNS(svg.namespaceURI, 'path');
+      line.setAttribute('d', path);
+      svg.append(line);
+      link.prepend(svg);
+    };
+    icon(back, 'M15 5l-7 7 7 7');
+    icon(home, 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z');
+    icon(next, 'M9 5l7 7-7 7');
+    dock.append(back, home, next);
+    document.body.append(dock);
+    document.body.classList.add('club-has-controls');
+    const source = clubPage(document.referrer);
+    const legacy = window.navigation?.currentEntry ? null : legacyTrail(source);
     const fromTab = () => history.length === 1 && source && source.pathname !== location.pathname;
-    // A replacement isn't a new step. Don't report the replaced page as a
-    // previous page to in-app browsers that rely on document.referrer.
-    function replace(url) {
-      const policy = document.createElement('meta');
-      policy.name = 'referrer';
-      policy.content = 'no-referrer';
-      document.head.append(policy);
-      location.replace(url);
+    const board = () => root.dataset.clubView === 'board';
+    const ranking = () => board() && document.querySelector('#ctl > button.clr');
+    let artist = '', hasNext = false;
+    function resumeAlbum() {
+      if (!artist || !board() || ranking()) return null;
+      return [...document.querySelectorAll('#list button.membtn')].find(b => b.textContent.trim() === artist);
+    }
+    function adjacent(delta) {
+      const n = window.navigation;
+      if (n?.currentEntry) return clubPage(n.entries()[n.currentEntry.index + delta]?.url);
+      return delta < 0 ? history.length > 1 && source : hasNext;
     }
     function update() {
-      const hasParent = !!(ranking() || previous() || fromTab());
-      back.hidden = !hasParent && root.dataset.clubView === 'home';
-      const label = hasParent ? '上一頁' : '回首頁';
-      if (back.textContent !== label) back.textContent = label;
+      hasNext = legacy?.() || false;
+      back.disabled = !(ranking() || fromTab() || adjacent(-1));
+      next.disabled = !(resumeAlbum() || adjacent(1));
+      if (root.dataset.clubView === 'home') home.setAttribute('aria-current', 'page');
+      else home.removeAttribute('aria-current');
     }
+    // The ranking renders albums in place. Its own controls preserve sort and scroll.
+    document.addEventListener('click', event => {
+      if (!board()) return;
+      if (event.target.closest('#ctl > button.clr')) {
+        artist = document.querySelector('.album-name')?.textContent.trim() || '';
+      } else if (event.target.closest('button.membtn')) artist = '';
+    }, true);
     back.addEventListener('click', () => {
       const parent = ranking();
-      if (fromTab()) replace(source.pathname + source.search);
-      else if (parent) parent.click();
-      else if (previous()) history.back();
-      else replace(home);
+      if (fromTab()) {
+        const policy = document.createElement('meta');
+        policy.name = 'referrer';
+        policy.content = 'no-referrer';
+        document.head.append(policy);
+        location.replace(source.pathname + source.search + source.hash);
+      } else if (parent) parent.click();
+      else if (adjacent(-1)) history.back();
+    });
+    next.addEventListener('click', () => {
+      const album = resumeAlbum();
+      if (album) album.click();
+      else if (adjacent(1)) history.forward();
+    });
+    home.addEventListener('click', e => {
+      if (root.dataset.clubView !== 'home' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      window.scrollTo({top:0,behavior:'instant'});
     });
     window.addEventListener('pageshow', update);
     window.addEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    // The mini player disappears on albums and changes height with the type size.
+    const player = document.querySelector('.player');
+    if (player) {
+      const measure = () => root.style.setProperty('--club-player-height', player.offsetHeight + 'px');
+      measure();
+      // Restore the player's space before the album's next-frame scroll restoration.
+      // Waiting for ResizeObserver alone clamps the final row one player-height too high.
+      new MutationObserver(measure).observe(root, {attributes:true, attributeFilter:['data-album']});
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(player, {box:'border-box'});
+      else window.addEventListener('resize', measure);
+    }
     return update;
   }
 
@@ -689,7 +770,7 @@
     bar.prepend(brand);
     mobileNavigation(bar, nav, looks);
     readingSize(looks);
-    const updateBack = previousPage(nav, looks.box);
+    const updateDock = bottomNavigation(nav);
     const feature = node('div', 'club-feature');
     const cover = shortcut('songs.html', 'club-cover');
     cover.setAttribute('aria-label', '作品集，聽聽大家的翻唱');
@@ -706,7 +787,7 @@
       const current = nav.querySelector('.cur');
       const view = current ? current.dataset.v : '';
       root.dataset.clubView = view;
-      updateBack();
+      updateDock();
       for (const a of nav.querySelectorAll('a')) {
         if (current === a) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');

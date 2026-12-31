@@ -65,10 +65,12 @@ async function check(browser) {
   await legacy.goto('https://chat.invalid/share');
   await legacy.locator('a').click();
   const oldBack = legacy.locator('.club-back');
-  assert.equal(await oldBack.innerText(), '回首頁');
-  await oldBack.click();
+  assert.ok(await oldBack.isDisabled());
+  assert.ok(await legacy.locator('.club-next').isDisabled());
+  await legacy.locator('.club-home').click();
   await legacy.waitForURL(root+'home.html');
-  assert.ok(await oldBack.isHidden());
+  assert.ok(await oldBack.isEnabled());
+  assert.ok(await legacy.locator('.club-next').isDisabled());
   await legacy.locator('.club-menu-button').click();
   await legacy.locator('.club-drawer [data-v="appreciate"]').click();
   await legacy.waitForURL(root+'appreciate.html');
@@ -76,12 +78,30 @@ async function check(browser) {
   assert.equal(await oldBack.innerText(), '上一頁');
   await oldBack.click();
   await legacy.waitForURL(root+'home.html');
+  await legacy.locator('.club-next').click();
+  await legacy.waitForURL(root+'appreciate.html');
+  assert.ok(await legacy.locator('.club-next').isDisabled());
+  await oldBack.click();
+  await legacy.waitForURL(root+'home.html');
+  await legacy.locator('.club-menu-button').click();
+  await legacy.locator('.club-drawer [data-v="rules"]').click();
+  await legacy.waitForURL(root+'rules.html');
+  assert.ok(await legacy.locator('.club-next').isDisabled());
   await legacy.close();
   await go('rules.html');
-  assert.equal(await back.innerText(), '回首頁');
-  await back.click();
+  const next = p.locator('.club-next');
+  const homeKey = p.locator('.club-home');
+  assert.deepEqual(await p.locator('.club-bottom > *').allTextContents(), ['上一頁','首頁','下一頁']);
+  assert.ok(await back.isDisabled() && await next.isDisabled());
+  await homeKey.click();
   await p.waitForURL(root+'home.html');
-  assert.ok(await back.isHidden());
+  assert.ok(await back.isEnabled() && await next.isDisabled());
+  await back.click();
+  await p.waitForURL(root+'rules.html');
+  assert.ok(await back.isDisabled() && await next.isEnabled());
+  await next.click();
+  await p.waitForURL(root+'home.html');
+  assert.ok(await next.isDisabled());
   for (const file of ['index.html', 'songs.html']) {
     await go(file);
     assert.equal(await picked(), 'garden');
@@ -169,6 +189,9 @@ async function check(browser) {
       if (previousWeek) assert.equal(await p.locator('#ttl').getAttribute('data-edition'),previousWeek.replace('Q',' Q').replace('-',' · '));
     }
     if (style === 'wagtail') {
+      // The old player link transitions from the previous theme's background.
+      await p.locator('.card.rv a.plink').first().evaluate(el =>
+        Promise.all(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
       assert.ok(await p.locator('#ttl').evaluate(e => getComputedStyle(e, '::before').backgroundImage.includes('wagtail.svg')));
       assert.ok(await p.evaluate(() => ['body', '.card.rv', '.note', '.wkhead', '.wktab.on'].every(selector => {
         const el = document.querySelector(selector);
@@ -361,6 +384,10 @@ async function check(browser) {
   await back.click();
   await member.waitFor();
   assert.equal(new URL(p.url()).hash, '');
+  await next.click();
+  assert.equal(await p.locator('.album-name').innerText(), artistName);
+  await back.click();
+  await member.waitFor();
   console.log('Reload, back/forward and member album URL passed');
   await go('home.html');
   await navigate('rules');
@@ -436,10 +463,12 @@ async function check(browser) {
         const hit = selector => {
           const el = document.querySelector(selector);
           const r = el.getBoundingClientRect();
-          return r.top >= 0 && r.bottom <= 145 && r.width > 0 &&
+          const pinned = el.closest('.club-bottom') ?
+            r.height >= 44 && Math.abs(r.bottom - innerHeight) <= 1 : r.top >= 0 && r.bottom <= 145;
+          return pinned && r.width > 0 &&
             el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
         };
-        return scrollY > 400 && hit('.club-back') && hit('.club-trigger') &&
+        return scrollY > 400 && hit('.club-back') && hit('.club-home') && hit('.club-next') && hit('.club-trigger') &&
           (innerWidth <= 920 ? hit('.club-menu-button') : hit('#nav a[data-v="home"]') && hit('.osbar .club-size summary'));
       });
       assert.ok(pinned, 'Pinned controls in '+style+' at '+width);
@@ -477,11 +506,13 @@ async function check(browser) {
           const trigger = document.querySelector('.club-menu-button').getBoundingClientRect();
           const mobile = innerWidth <= 920;
           const original = document.querySelector('#nav').getBoundingClientRect();
-          const back = document.querySelector('.club-back');
-          const r = back.getBoundingClientRect();
+          const dock = document.querySelector('.club-bottom').getBoundingClientRect();
+          const keys = [...document.querySelectorAll('.club-bottom > *')].map(b => b.getBoundingClientRect());
+          const player = document.querySelector('.player')?.getBoundingClientRect();
           return window.originalList === document.getElementById('list') && panel.hidden &&
-            (back.hidden ? root.dataset.clubView === 'home' : r.width >= 44 && r.height >= 44 &&
-              r.left >= trigger.right && r.right <= rect.left) &&
+            keys.length === 3 && keys.every((r,i) => r.width >= 44 && r.height >= 44 &&
+              (!i || keys[i-1].right <= r.left + 1) && r.top >= dock.top && r.bottom <= dock.bottom) &&
+            Math.abs(dock.bottom - innerHeight) <= 1 && (!player || player.bottom <= dock.top + 1) &&
             (mobile ? trigger.width >= 44 && trigger.height >= 44 && trigger.right <= rect.left &&
               original.width === 0 : trigger.width === 0 && original.width > 0) &&
             rect.right <= innerWidth + 1 && rect.left > 0 && rect.top < 75 &&
