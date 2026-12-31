@@ -346,6 +346,10 @@ async function check(browser) {
     assert.ok(await links.evaluateAll((els,faces)=>els.every(el=>el.dataset.face && (!faces[el.textContent] || faces[el.textContent]===el.dataset.face) &&
       (!el.href || (el.href.includes('board.html#') && decodeURIComponent(new URL(el.href).hash.slice(1))===el.textContent))),faces));
   }
+  assert.ok(await p.locator('.weekly-awards > summary').isVisible());
+  assert.ok(await p.locator('#mvpw').isHidden());
+  await p.locator('.weekly-awards > summary').click();
+  assert.ok(await p.locator('#mvpw').isVisible());
   const calls = await p.locator('#mvpw .club-week-link').evaluateAll(links=>links.map(a=>[a.textContent,a.hash,a.target]));
   for (const [label,hash,target] of calls) {
     assert.ok(label.includes(hash.split('-').slice(1).join('-')) && target==='_blank');
@@ -408,6 +412,9 @@ async function check(browser) {
   await view('rules');
   const limit = p.locator('#list > .club-member-limit:first-child');
   assert.equal(await limit.count(), 1);
+  assert.match(await limit.innerText(),/每週[\s\S]*週一[\s\S]*週日[\s\S]*想加入/);
+  assert.ok(await limit.locator('.club-limit p').isHidden());
+  await limit.locator('.club-limit summary').click();
   assert.match(await limit.innerText(), /最多收 14 人[\s\S]*每月有 200 則[\s\S]*用掉 14 則/);
   await menu.click();
   await summary.click();
@@ -472,6 +479,12 @@ async function check(browser) {
       await p.setViewportSize({width,height:810});
       await p.evaluate(() => window.scrollTo(0,850));
       await p.waitForFunction(() => document.documentElement.classList.contains('club-pinned'));
+      if (width===390) {
+        await p.waitForFunction(()=>document.documentElement.classList.contains('hide-mast'));
+        assert.ok(await p.locator('#top').isHidden());
+        await p.evaluate(()=>window.scrollTo(0,670));
+        await p.waitForFunction(()=>document.documentElement.classList.contains('show-up'));
+      }
       const pinned = await p.evaluate(async () => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const hit = selector => {
@@ -574,6 +587,17 @@ async function check(browser) {
     assert.ok(await button.evaluate(b => b === document.activeElement &&
       b.closest('th').getAttribute('aria-sort') === 'descending' &&
       document.querySelectorAll('th[aria-sort]').length === 1));
+  }
+  await go('appreciate.html');
+  const rail=p.locator('.week-switch');
+  if (await rail.isVisible()) {
+    await rail.locator('button').last().click();
+    await p.waitForFunction(()=>document.querySelector('.week-switch span').textContent.includes('2 /'));
+    const credit=await rail.locator('span').textContent();
+    await go('rules.html');
+    await p.goBack({waitUntil:'load'});
+    await p.waitForFunction(credit=>document.querySelector('.week-switch span')?.textContent===credit,credit);
+    assert.ok(await p.evaluate(()=>document.querySelector('#list').scrollLeft===document.querySelector('#list').clientWidth));
   }
   blockCatalog = true;
   catalogRequests = 0;

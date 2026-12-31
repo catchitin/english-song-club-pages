@@ -10,7 +10,7 @@
     if (label) n.textContent = label;
     return n;
   };
-  const names = {home:'首頁',songs:'全部作品',board:'社員排行',appreciate:'每週作品',rules:'社團規則',
+  const names = {home:'首頁',songs:'全部作品',board:'社員專輯',appreciate:'每週作品',rules:'社團規則',
     hall:'得獎精選',themes:'歷屆主題',top:'熱門翻唱',leave:'請假與點數',more:'更多'};
   const lookup = new Map();
   function recordingId(link) {
@@ -58,10 +58,22 @@
   let store = load(), pageButton, library, timer, notice;
   const catalog = new Map();
   const index = new Map();
-  function say(text) {
+  function say(text, action, callback) {
     clearTimeout(timer);
-    notice.textContent = text;
-    timer = setTimeout(() => {notice.textContent = '';},2300);
+    notice.replaceChildren(el('span','',text));
+    if (action) {
+      const control = el(callback ? 'button' : 'a','',action);
+      if (callback) {
+        control.type = 'button';
+        control.onclick = callback;
+      } else control.href = 'songs.html?favorites';
+      notice.append(control);
+    }
+    const dismiss = () => {
+      if (notice.contains(document.activeElement)) timer = setTimeout(dismiss,2000);
+      else notice.replaceChildren();
+    };
+    timer = setTimeout(dismiss,action ? 5200 : 2300);
   }
   function sync(b) {
     const {kind,ref} = b.dataset;
@@ -81,15 +93,31 @@
     for (const b of document.querySelectorAll('.club-heart')) sync(b);
     if (library) draw();
   }
+  function persist() {
+    try {
+      localStorage.setItem(key,JSON.stringify({pages:[...store.pages],tracks:[...store.tracks]}));
+      return true;
+    } catch (_) {
+      say('瀏覽器無法儲存，僅保留在本頁');
+      return false;
+    }
+  }
   function toggle(kind, ref) {
     if (kind === 'pages' ? !pageLabel(ref) : !ref) return;
     const add = !store[kind].has(ref);
+    const original = [...store[kind]].indexOf(ref);
     if (add) store[kind] = new Set([ref,...store[kind]]);
     else store[kind].delete(ref);
-    try {
-      localStorage.setItem(key,JSON.stringify({pages:[...store.pages],tracks:[...store.tracks]}));
-      say(add ? '已加入我的最愛' : '已取消收藏');
-    } catch (_) { say('瀏覽器無法儲存，僅保留在本頁'); }
+    if (persist()) {
+      if (add) say('已加入我的最愛',kind === 'tracks' ? '查看歌單' : '查看收藏');
+      else say('已取消收藏','復原',() => {
+        const remaining = [...store[kind]];
+        remaining.splice(original,0,ref);
+        store[kind] = new Set(remaining);
+        if (persist()) say('已復原');
+        refresh();
+      });
+    }
     refresh();
   }
   function heart(kind,ref) {
@@ -107,19 +135,19 @@
     return b;
   }
   const seen = new WeakSet();
-  const targets = '.album-track a.album-play,.card a.plink,.club-track a.club-record';
+  const targets = '.album-track a.album-play,.card a.plink,.club-track a.club-record,.home-hit a.plink,a.drawPlay';
   function addStars(node) {
     if (node.nodeType !== 1 || node.closest('[inert]')) return;
     const mount = async a => {
       if (seen.has(a)) return;
       seen.add(a);
       const id = await recordingId(index.get(a.href) || a.getAttribute('href'));
-      const track = a.closest('.album-track,.card,.club-track');
+      const track = a.closest('.album-track,.card,.club-track,.home-hit') || (a.matches('.drawPlay') && a.parentElement);
       if (!id || !track || track.querySelector('.club-heart')) return;
       const b = heart('tracks',id);
       const tools = track.querySelector('.album-notes');
       if (tools) tools.prepend(b);
-      else if (track.classList.contains('club-track')) track.append(b);
+      else if (track.matches('.club-track,.home-hit') || a.matches('.drawPlay')) track.append(b);
       else a.before(b);
     };
     if (node.matches(targets)) mount(node);
@@ -189,7 +217,9 @@
       const clear = el('button','favorite-browse','清除已下架的收藏');
       clear.type = 'button';
       clear.onclick = () => {
-        for (const id of store.tracks) if (!catalog.has(id)) toggle('tracks',id);
+        store.tracks = new Set(tracks);
+        if (persist()) say('已清除下架作品');
+        refresh();
       };
       library.append(clear);
     }
@@ -297,16 +327,16 @@
       pageButton = heart('pages','');
       bar.append(pageButton);
       updatePage();
-      addStars(list);
+      addStars(list.closest('.winbody') || list);
       new MutationObserver(changes => {
         for (const change of changes) for (const node of change.addedNodes) addStars(node);
         if (changes.some(c => c.target === list || c.target.classList.contains('album-stage'))) updatePage();
-      }).observe(list,{subtree:true,childList:true});
+      }).observe(list.closest('.winbody') || list,{subtree:true,childList:true});
       window.addEventListener('hashchange', updatePage);
       document.getElementById('ctl')?.addEventListener('change',updatePage);
     }
     window.addEventListener('storage',e => {
-      if (!e.key || e.key === key) { store = load(); refresh(); }
+      if (!e.key || e.key === key) { notice.replaceChildren(); store = load(); refresh(); }
     });
     window.addEventListener('pageshow',e => { if (e.persisted) {store = load(); refresh();} });
   }

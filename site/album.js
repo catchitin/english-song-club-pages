@@ -323,7 +323,8 @@
     if (names.length < 2) { nav.hidden = true; return stage; }
     stage.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button || settling || drag || e.clientX < 20 || e.clientX > innerWidth-20 ||
-          e.target.closest('input,select,textarea,button,iframe,.club-audio,.album-address')) return;
+          e.target.closest('input,select,textarea,iframe,.club-audio,.album-address') ||
+          (e.target.closest('button') && !(e.pointerType==='touch' && e.target.closest('.album-track')))) return;
       drag = {id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,start:performance.now(),active:get(current)};
     });
     const move = (panel,x) => {panel.style.transform = 'translate3d('+x+'px,0,0)';};
@@ -378,7 +379,7 @@
     }
     for (const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,end);
     stage.addEventListener('click',e=>{
-      if (e.detail && performance.now()<suppress) {e.stopImmediatePropagation();e.preventDefault();}
+      if (e.detail && performance.now()<suppress && !nav.contains(e.target)) {e.stopImmediatePropagation();e.preventDefault();}
     },true);
     return stage;
   }

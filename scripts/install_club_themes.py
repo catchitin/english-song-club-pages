@@ -140,8 +140,9 @@ def install(out, source=SITE):
     catalog = install_playlist(out, source) if (out / "songs-data.js").is_file() else {}
     keys = json.dumps(catalog, separators=(',', ':'), sort_keys=True).encode()
     extras = {
-        controller: (source / "library.js").read_bytes().replace(b"/*TRACK_INDEX*/{}", keys),
-        style: (source / "library.css").read_bytes(),
+        controller: b"\n".join(((source / "library.js").read_bytes().replace(b"/*TRACK_INDEX*/{}", keys),
+                                (source / "browse.js").read_bytes())),
+        style: b"\n".join(((source / "library.css").read_bytes(), (source / "browse.css").read_bytes())),
     }
     digest = hashlib.sha256(b"\x00".join([*(p.read_bytes() for p in assets), *extras.values()])).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'

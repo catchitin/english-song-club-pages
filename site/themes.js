@@ -699,11 +699,15 @@
 
   function memberLimit() {
     const card = node('section', 'stat club-member-limit');
-    const title = node('h2', '', '社團目前最多收 14 人');
-    const copy = node('p', 'c');
-    copy.append('英唱小幫手使用 LINE 官方帳號，每月有 ', node('strong', '', '200 則'),
-      '免費推播額度。群組公告按收件人數計算，發給 ', node('span', '', '14 人'), '就會用掉 ', node('span', '', '14 則'), '。');
-    card.append(title, copy, node('p', 'c', '以我們平常的用量來看，這個人數剛好能兼顧每週公告和個別提醒。'));
+    const about = node('h2', '', '一起唱英文歌');
+    const rules = node('p', 'c', '每週跟著主題選一首歌，錄好翻唱、分享給大家。心得可以晚點補。');
+    const time = node('p','c','週一 23:59 前選歌，週日 23:59 前交歌。當週評審免交歌，隔週聽歌、寫講評。');
+    const join = node('p','c');
+    join.append(node('strong','','想加入？'), ' 請透過介紹你來的社員或原本的社團聯絡管道，向主揪詢問名額。');
+    const cap = node('details','club-limit');
+    cap.append(node('summary','','為什麼最多收 14 人？'),
+      node('p','c','英唱小幫手使用 LINE 官方帳號，每月有 200 則免費推播額度。群組公告發給 14 人就會用掉 14 則，還要留一些給個別提醒。'));
+    card.append(about,rules,time,join,cap);
     return card;
   }
 
@@ -755,6 +759,8 @@
     const library = shortcut('songs.html?favorites', '', '我的最愛');
     library.dataset.v = 'favorites';
     const songsLink = nav.querySelector('[data-v=songs]');
+    const weekly = nav.querySelector('[data-v=appreciate]');
+    if (weekly) weekly.textContent = '每週作品';
     const artists = nav.querySelector('[data-v=board]');
     if (artists) artists.textContent = '社員專輯';
     if (songsLink) songsLink.after(library);
@@ -790,7 +796,7 @@
     const label = node('span', 'club-cover-label');
     label.append(node('i', '', 'Song Club'), node('strong', '', '作品集'), node('span', '', '聽聽大家的翻唱'));
     cover.append(label);
-    feature.append(cover, shortcut('appreciate.html', 'club-jump club-judge', '評審入口'),
+    feature.append(cover, shortcut('appreciate.html', 'club-jump club-judge', '每週作品'),
       shortcut('hall.html', 'club-jump', 'MVP 精選輯'),
       shortcut('rules.html', 'club-jump', '社團規則'));
     list.before(feature);
@@ -812,6 +818,12 @@
       if (view === 'more' && !list.querySelector('.club-ballot')) list.prepend(looksEntry());
       if (view === 'rules' && !list.querySelector('.club-member-limit')) list.prepend(memberLimit());
       if (view === 'appreciate') {
+        const title = heading?.querySelector('span');
+        if (title?.lastChild?.nodeType === Node.TEXT_NODE) title.lastChild.data = '每週作品';
+        const sub = document.getElementById('sub');
+        if (sub && sub.textContent.includes('評審入口')) sub.textContent = '公開欣賞 · 評選請從 LINE「我輪值」進入';
+        const last = document.querySelector('#ctl .wktab.last .wt2');
+        if (last?.textContent.includes('評審')) last.textContent = '已截稿';
         const label = document.querySelector('.wkhead .wkbig');
         const week = document.querySelector('#ctl select')?.value;
         const match = week?.match(/^(\d{4})Q([1-4])-W(\d+)$/);

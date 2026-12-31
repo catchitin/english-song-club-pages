@@ -81,6 +81,8 @@ async function test(browser) {
       assert.equal(await p.locator('.osbar .club-heart').getAttribute('data-ref'),address(expected));
     };
     await drag(true,alpha[1]);
+    await p.locator('.share-current').click();
+    assert.equal(await p.evaluate(()=>shared.url),root+address(alpha[1]));
     await drag(false,alpha[0]);
     assert.ok(Math.abs(await p.evaluate(()=>scrollY)-y)<3);
   }
@@ -93,8 +95,7 @@ async function test(browser) {
   const first = p.locator('.card .club-heart[aria-pressed=false]').first();
   await first.click();
   if (await p.locator('.card .club-heart[aria-pressed=true]').count()===1) await first.click();
-  await p.locator('.club-menu-button').click();
-  await p.locator('.club-drawer [data-v=favorites]').click();
+  await p.getByRole('link',{name:'查看歌單'}).click();
   await p.waitForURL(root+'songs.html?favorites');
   await p.waitForSelector('.favorite-share');
   assert.equal(await p.locator('.favorite-page').count(),1);
@@ -104,6 +105,9 @@ async function test(browser) {
   const shared = await p.evaluate(()=>window.shared);
   assert.deepEqual(Object.keys(shared),['url']);
   assert.ok(shared.url.startsWith(root+'mix/#v1-') && /^[\w-]{16}$/.test(shared.url.split('#v1-')[1]));
+  await p.locator('.favorite-row .club-heart').first().click();
+  await p.getByRole('button',{name:'復原',exact:true}).click();
+  assert.deepEqual(await p.locator('.favorite-row .plink').evaluateAll(all=>all.map(a=>a.href)),original);
   await p.locator('.favorite-row .club-heart').first().click();
   await p.reload();
   await p.waitForSelector('.favorite-share');
@@ -131,8 +135,9 @@ async function test(browser) {
             !!el.querySelector('.album-note')===!!r.note?.trim();
         });
     }), 'Unexpected album ordering or text');
-    await p.locator('.album-share').click();
+    await p.locator('.album-share:visible,.share-current:visible').click();
     assert.equal(await p.evaluate(()=>shared.url),root+file);
+    if (p.viewportSize().width<=920) await checkLayout(1024);
     await p.locator('.album-copy').click();
     assert.equal(await p.evaluate(()=>copied),root+file);
     for (const summary of await p.locator('.album-collection>summary').all()) await summary.click();
@@ -169,7 +174,7 @@ async function test(browser) {
   await p.locator('.album-query').fill('unmatched words for test');
   assert.ok(await p.locator('.album-stats').isVisible());
   assert.equal(await p.locator('.album-track:visible').count(),0);
-  await p.locator('.album-share').click();
+  await p.locator('.album-share:visible,.share-current:visible').click();
   assert.equal(await p.evaluate(()=>shared.url),root+address(artist));
   await p.locator('.club-back').click();
   await p.waitForFunction(y=>Math.abs(scrollY-y)<2,y);
@@ -227,15 +232,49 @@ async function test(browser) {
     {m,s:'2021 Q1',song:'I’m  Home',t:'夏天'},
     {m:'Somebody else',s:'2025 Q4',song:'Elsewhere',t:'回憶',link:external}
   ];
+  // A direct search must neither autoplay nor put the query in a link.
+  await go('home.html');
+  const search=p.locator('.find-text');
+  await search.fill('ＪＥＳＳＩＥ 回憶');
+  assert.equal(await p.locator('.home-hit').count(),1);
+  assert.ok(await p.locator('.player').isHidden());
+  assert.equal(await p.locator('iframe').count(),0);
+  const hit = p.locator('.home-hit');
+  assert.equal(await hit.locator('.club-artist').getAttribute('href'),address(m));
+  await hit.locator('.club-artist').click();
+  await p.waitForURL(root+address(m));
+  await p.goBack({waitUntil:'load'});
+  assert.equal(await search.inputValue(),'ＪＥＳＳＩＥ 回憶');
+  await hit.locator('.hit-title').click();
+  await p.waitForSelector('.club-audio iframe');
+  assert.ok(await p.locator('.player').isVisible());
+  assert.equal(await p.locator('#npgo').getAttribute('href'),drive);
+  await p.locator('.hide-player').click();
+  assert.ok(await p.locator('.player').isHidden());
+  assert.equal(await p.locator('iframe').count(),0);
+  assert.equal(previews,1);
+  previews=0;
+  await search.fill('nothing to find');
+  assert.match(await p.locator('.search-status').textContent(),/找不到/);
+  await p.locator('.find-clear').click();
+  assert.ok(await p.locator('.member-shelf').isVisible());
+  assert.equal(p.url(),root+'home.html');
   // The public list and both album routes use the same matching and eligibility rules.
   await go('songs.html');
-  await p.locator('#ctl .clr').click();
-  const formats=p.getByRole('combobox',{name:'依播放方式篩選'});
+  await p.locator('.archive-search .find-clear').click();
+  assert.ok(await p.locator('.player').isHidden());
+  assert.deepEqual(await p.locator('#list .card').evaluateAll(cards=>cards.map(c=>!!c.querySelector('.plink'))),
+    [true,true,true,true,true,false,false]);
+  await p.locator('.filter-toggle').click();
+  const formats=p.locator('.filter-sheet [aria-label=依播放方式篩選]');
   await formats.selectOption('linked');
   assert.equal(await p.locator('#list a.plink').count(),5);
   await formats.selectOption('inline');
   assert.equal(await p.locator('#list a.plink').count(),1);
   assert.equal(await p.locator('#list a.plink').getAttribute('href'),drive);
+  assert.match(await p.locator('.filter-done').textContent(),/1 首/);
+  await p.locator('.filter-done').click();
+  assert.ok(await p.locator('.filter-toggle.has-filter').isVisible());
   await p.locator('#q').fill('  ＪＥＳＳＩＥ  回憶');
   assert.equal(await p.locator('#list .card').count(),1);
   await p.locator('#q').fill('Only an external song');
@@ -243,6 +282,16 @@ async function test(browser) {
   await p.locator('.emptySongs button').click();
   assert.equal(await formats.inputValue(),'');
   assert.equal(await p.locator('#list .card').count(),fixture.length);
+  await p.locator('#q').fill('夏天');
+  await p.locator('.filter-toggle').click();
+  await formats.selectOption('linked');
+  await p.locator('.filter-reset').click();
+  assert.equal(await p.locator('#q').inputValue(),'夏天');
+  assert.equal(await p.locator('#list .card').count(),3);
+  assert.equal(await formats.inputValue(),'');
+  assert.ok(await p.locator('.filter-sheet').isHidden());
+  assert.ok(await p.evaluate(()=>!document.documentElement.classList.contains('filter-open')));
+  await p.locator('.archive-search .find-clear').click();
   assert.equal(await p.locator('.club-audio iframe').count(),0);
   await go(address(m)+'?from=test#local');
   await p.locator('.album-find summary').click();
@@ -262,7 +311,7 @@ async function test(browser) {
   await p.locator('.album-song-copy:visible').click();
   assert.equal(await p.evaluate(()=>copied),m+'｜Garden - Jessie Lee\n'+drive);
   assert.equal(await p.locator('iframe').count(),0);
-  await p.locator('.album-play:visible').click();
+  await p.locator('.album-track:visible h3').click();
   await p.waitForSelector('#club-work-player iframe');
   await query.fill('回憶');
   assert.deepEqual(await titles(),['Garden - Jessie Lee','Long ago']);
