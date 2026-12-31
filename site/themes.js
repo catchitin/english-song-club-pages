@@ -450,6 +450,12 @@
     rail.append(favorite);
     links.append(compactFavorite);
 
+    const charts = section('charts','榜單','top');
+    charts.append(entry('top'), entry('hotThemes','themes.html?sort=hot','熱門主題榜'),entry('board'),entry('hall'));
+    const club = section('club','社務','rules');
+    club.append(entry('leave'),entry('themes'),entry('rules'),entry('more'));
+    for (const a of remaining) club.append(entry(a.dataset.v));
+
     const compactOpen = button('compact-open','外觀');
     compactOpen.prepend(drawerIcon('appearance'));
     links.append(compactOpen);
@@ -460,11 +466,6 @@
     compactOpen.setAttribute('aria-controls',settings.id);
     compactOpen.onclick = () => {activate('appearance'); back.focus({preventScroll:true});};
     back.onclick = () => {activate(previous); compactOpen.focus();};
-    const charts = section('charts','榜單','top');
-    charts.append(entry('top'), entry('hotThemes','themes.html?sort=hot','熱門主題榜'),entry('board'),entry('hall'));
-    const club = section('club','社務','rules');
-    club.append(entry('leave'),entry('themes'),entry('rules'),entry('more'));
-    for (const a of remaining) club.append(entry(a.dataset.v));
 
     const gallery = helperGallery(panel);
     settings.insertBefore(gallery,looks.inset);

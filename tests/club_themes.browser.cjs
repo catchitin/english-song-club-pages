@@ -227,7 +227,7 @@ async function check(browser) {
     const targets = links => links.map(a => [a.dataset.v, a.href]).sort();
     assert.deepEqual(await drawer.locator('a[data-v]:not([data-v=shuffle],[data-v=hotThemes],[data-v=saved])').evaluateAll(targets),
       await p.locator('#nav a').evaluateAll(targets));
-    assert.deepEqual(await drawer.locator('.rail .category').allTextContents(),['聽歌','社員','收藏','外觀','榜單','社務']);
+    assert.deepEqual(await drawer.locator('.rail .category').allTextContents(),['聽歌','社員','收藏','榜單','社務','外觀']);
     assert.deepEqual(await drawer.locator('#club-part-listen a').allTextContents(),['隨機聽一首','首頁','全部作品','每週最新']);
     const checkRows = () => drawer.locator('a:visible,button:visible').evaluateAll(items=>items.every(a=>a.offsetHeight>=44 && a.scrollWidth<=a.clientWidth+1));
     assert.ok(await checkRows(),style+' listening');
