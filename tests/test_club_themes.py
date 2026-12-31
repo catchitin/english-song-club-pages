@@ -73,6 +73,41 @@ class ClubThemesTest(unittest.TestCase):
         install(self.out)
         self.assertIn(message + base + b',CAN_SPA=false,HAS_REVIEW=true;', page.read_bytes())
 
+    def test_separate_pages_keep_their_own_data_without_copying_other_views(self):
+        weekly = b'{"weeks":[{"note":"leave ] } ,V= in text"}]}'
+        awards = b'{"s":"2026 Q4","w":[{"m":"Example"}]}'
+        leave = b'[{"m":"Example","used":1}]'
+
+        def write(name, spa=True):
+            view = 'songs' if name.startswith('me-') else name
+            init = b'Example Name' if name.startswith('me-') else b''
+            data = (b'var D=[],V="' + view.encode() + b'",MVPW=' + awards +
+                    b',INITM="' + init + b'",SCHED=[],REV=' + weekly + b',LEAVE=' + leave +
+                    b',LEAVE_UNAVAILABLE=false,BASE="https://example.org/exec",CAN_SPA=' +
+                    (b'true' if spa else b'false') + b',HAS_REVIEW=true;(function(){})();')
+            (self.out / (name + '.html')).write_bytes(HEAD + BODY.replace(b'var D=[];', data))
+        for name in ('home', 'board', 'songs', 'me-Example%20Name', 'hall', 'appreciate', 'leave'):
+            write(name)
+        # An existing snapshot used for a theme-only refresh must keep its original data.
+        write('themes', spa=False)
+        install(self.out)
+        for name in ('home', 'board', 'songs', 'me-Example%20Name', 'hall', 'appreciate', 'leave', 'themes'):
+            page = (self.out / (name + '.html')).read_bytes()
+            self.assertEqual(weekly in page, name in ('appreciate', 'themes'), name)
+            self.assertEqual(awards in page, name in ('hall', 'themes'), name)
+            self.assertEqual(leave in page, name in ('leave', 'themes'), name)
+            self.assertIn(b'CAN_SPA=false', page)
+        self.assertIn(b'property="og:title"', (self.out / 'me-Example%20Name.html').read_bytes())
+
+    def test_unknown_or_ambiguous_data_blocks_are_left_alone(self):
+        page = self.out / 'songs.html'
+        data = (b'var D=[{"note":",REV={}" }],V="songs",MVPW=getData(),INITM="",SCHED=[],'
+                b'REV={"weeks":[]},LEAVE=custom(),LEAVE_UNAVAILABLE=false')
+        code = b',BASE="https://example.org/exec",CAN_SPA=true,HAS_REVIEW=true;(function(){})();'
+        page.write_bytes(HEAD + BODY.replace(b'var D=[];', data + code))
+        install(self.out)
+        self.assertIn(data, page.read_bytes())
+
     def test_album_metadata_is_verified_and_refreshable(self):
         page = self.out / 'me-Example%20Name.html'
         original = HEAD + BODY.replace(b'var D=[];', b'var D=[],INITM="Example Name",SCHED=[];')

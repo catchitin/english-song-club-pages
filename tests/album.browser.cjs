@@ -31,6 +31,13 @@ async function test(browser) {
     return r.fulfill({path:file});
   });
   await p.addInitScript(() => {
+    // Include short-lived cards removed before the album becomes visible.
+    window.legacyCards = 0;
+    new MutationObserver(changes => {
+      for (const change of changes) if (change.target.id === 'list') {
+        for (const node of change.addedNodes) if (node.classList?.contains('card')) window.legacyCards++;
+      }
+    }).observe(document, {childList:true, subtree:true});
     localStorage.setItem('engsong_filt',JSON.stringify({q:'empty search testing hidden filters'}));
     Object.defineProperty(navigator,'share',{value:data=>{window.shared=data;}});
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:s=>{window.copied=s;}}});
@@ -47,6 +54,7 @@ async function test(browser) {
     const file=address(m);
     await go(file+'?from=test#local');
     assert.equal(await p.locator('.album-name').innerText(), m);
+    assert.equal(await p.evaluate(()=>legacyCards),0);
     assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),await p.title());
     assert.ok(await p.locator('.player').isHidden());
     assert.ok(await p.evaluate(() => {
@@ -94,6 +102,7 @@ async function test(browser) {
   const artist=await last.innerText();
   await last.click();
   assert.equal(await p.locator('.album-name').innerText(),artist);
+  assert.equal(await p.evaluate(()=>legacyCards),0);
   await p.locator('.album-find summary').click();
   await p.locator('.album-query').fill('unmatched words for test');
   assert.ok(await p.locator('.album-stats').isVisible());
@@ -103,6 +112,16 @@ async function test(browser) {
   await p.locator('.club-back').click();
   await p.waitForFunction(y=>Math.abs(scrollY-y)<2,y);
   assert.ok(await last.isVisible());
+  const topArtist=await p.locator('button.membtn').first().innerText();
+  await go('board.html#'+encodeURIComponent(topArtist));
+  assert.equal(await p.locator('.album-name').innerText(),topArtist);
+  await go('board.html#'+encodeURIComponent(artist));
+  await p.waitForFunction(name=>document.querySelector('.album-name')?.textContent===name,artist);
+  await p.reload();
+  assert.equal(await p.locator('.album-name').innerText(),artist);
+  assert.equal(await p.evaluate(()=>legacyCards),0);
+  await go('board.html#%E0%A4');
+  await p.locator('button.membtn').first().waitFor();
   const m=members[0];
   const external='https://music.invalid/1';
   fixture=[

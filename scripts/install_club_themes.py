@@ -16,6 +16,28 @@ PAGES = re.compile(r"(?:index|home|songs|board|appreciate|top|themes|hall|rules|
 REQUIRED = (b'id="th"', b'id="th-light"', b'id="th-dark"', b'id="nav"', b'id="list"')
 
 
+def trim_other_views(page, body):
+    """Only new multi-page exports can omit the other tabs' inline snapshots."""
+    for owner, start, end, empty in (
+        ('appreciate', b',REV=', b',LEAVE=', b'null'),
+        ('hall', b',MVPW=', b',INITM=', b'{"s":"","w":[]}'),
+        ('leave', b',LEAVE=', b',LEAVE_UNAVAILABLE=', b'[]'),
+    ):
+        # A member's text can include a delimiter. On an unfamiliar layout keep the original.
+        if page.stem == owner or body.count(start) != 1 or body.count(end) != 1:
+            continue
+        before, _, tail = body.partition(start)
+        payload, sep, after = tail.partition(end)
+        if not sep or not payload.startswith((b'{', b'[')):
+            continue
+        try:
+            json.loads(payload)
+        except ValueError:
+            continue
+        body = before + start + empty + sep + after
+    return body
+
+
 def album_head(page, body):
     """Label only a verified static member page. Never use a URL parameter as the artist."""
     if not page.name.startswith("me-"):
@@ -126,8 +148,10 @@ def install(out, source=SITE):
             continue
         # Pages has a real HTML document per view. The GAS in-frame handler otherwise
         # cancels those links and swaps content without updating URL or history.
-        body = re.sub(rb'(?<=/exec"),CAN_SPA=true(?=,HAS_REVIEW=(?:true|false);\(function\(\)\{)',
-                      b',CAN_SPA=false', body, count=1)
+        body, switched = re.subn(rb'(?<=/exec"),CAN_SPA=true(?=,HAS_REVIEW=(?:true|false);\(function\(\)\{)',
+                                 b',CAN_SPA=false', body, count=1)
+        if switched:
+            body = trim_other_views(page, body)
         changes[page] = head + album_head(page, body) + tags + end + body
     if (out / "songs-data.js").is_file():
         install_playlist(out, source)

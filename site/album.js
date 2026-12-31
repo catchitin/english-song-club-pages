@@ -313,4 +313,6 @@
     refresh();
     if (board) new MutationObserver(refresh).observe(list, {childList:true});
   }, {once:true});
+  // The public renderer can skip building the old song list once this handler is installed.
+  window.clubRendersAlbums = true;
 })();
