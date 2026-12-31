@@ -17,6 +17,7 @@ async function check(browser) {
   const p = await context.newPage();
   p.setDefaultTimeout(4000);
   const failures = [];
+  let blockCatalog = false, catalogRequests = 0;
   p.on('pageerror', e => failures.push(e.name));
   await p.context().route('**/*', route => {
     const url = new URL(route.request().url());
@@ -28,6 +29,10 @@ async function check(browser) {
       return route.fulfill({contentType:'text/javascript',body:cb+'('+JSON.stringify({ok:true,members})+');'});
     }
     if (url.origin + '/' !== root) return route.abort();
+    if (url.pathname === '/songs-data.js') {
+      catalogRequests++;
+      if (blockCatalog) return route.abort();
+    }
     const target = path.resolve(dir, url.pathname === '/looks/' ? 'looks/index.html' : url.pathname.slice(1));
     if (!target.startsWith(dir + path.sep) || !fs.existsSync(target)) {
       if (url.pathname !== '/favicon.ico') failures.push('asset');
@@ -508,6 +513,8 @@ async function check(browser) {
     await go(file);
     assert.equal(await picked(),'forest');
     assert.equal(await open.count(), 1);
+    assert.equal(await p.locator('#ctl select:not([aria-label])').count(), 0, 'Unnamed filter on '+file);
+    assert.equal(await p.locator('a[data-work]:not([rel~=noreferrer]), .album-play[target=_blank]:not([rel~=noreferrer])').count(), 0);
     await p.evaluate(() => { window.originalList = document.getElementById('list'); });
     for (const style of [...styles.filter(id => id !== 'forest'), 'forest']) {
       await choose(style);
@@ -553,13 +560,34 @@ async function check(browser) {
       await choose(style);
       assert.equal(await range.inputValue(), '200');
       const fits = await p.evaluate(() => {
-        const targets = '.club-jump, .card a.plink, .club-track, .leave-ledger :is(th,td), #list>table :is(th,td)';
+        const targets = '.club-jump, .card a.plink, .club-track, .leave-ledger :is(th,td), #list>table :is(th,td), [data-club-view=board] #list';
         return document.documentElement.scrollWidth <= innerWidth + 1 &&
           [...document.querySelectorAll(targets)].every(el => !el.clientWidth || el.scrollWidth <= el.clientWidth + 2);
       });
       assert.ok(fits, 'Large type overflow on '+file+' '+style);
     }
   }
+  await go('board.html');
+  for (const [label,key] of [['依 MVP 次數排序','Enter'],['依交歌首數排序','Space']]) {
+    const button = p.getByRole('button',{name:label});
+    await button.press(key);
+    assert.ok(await button.evaluate(b => b === document.activeElement &&
+      b.closest('th').getAttribute('aria-sort') === 'descending' &&
+      document.querySelectorAll('th[aria-sort]').length === 1));
+  }
+  blockCatalog = true;
+  catalogRequests = 0;
+  await go('songs.html?theme=light#retry');
+  const retryAt = p.url();
+  assert.equal(catalogRequests, 1);
+  assert.ok(await p.locator('#list [role=alert]').isVisible());
+  assert.ok(await p.locator('.player').isHidden());
+  blockCatalog = false;
+  await Promise.all([p.waitForEvent('load'),p.getByRole('button',{name:'重新載入'}).press('Enter')]);
+  assert.equal(catalogRequests, 2);
+  assert.equal(p.url(), retryAt);
+  assert.equal(await p.locator('#list [role=alert]').count(), 0);
+  assert.ok(await p.locator('#list>*').count());
   await p.setViewportSize({width:1280,height:850});
   await p.addInitScript(() => Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked');}}));
   await go('index.html');

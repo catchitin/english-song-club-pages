@@ -326,19 +326,6 @@ html.club-art {color-scheme:light; background:var(--canvas)}
   .club-art .player a.plink .ptx {font-size:12px}
   .club-art .player a.plink .pbtn {width:27px; height:27px}
   .club-art :is(th,td) {padding:7px 4px; font-size:13px}
-  .club-art[data-club-view=board] #list {overflow-x:auto}
-  .club-art[data-club-view=board] #list>table {width:100%; display:grid}
-  .club-art[data-club-view=board] #list>table tr {display:grid; grid-template-columns:52px minmax(0,1fr) 55px 58px;
-    gap:0; padding:4px 6px; align-items:center; border-bottom:1px solid var(--edge)}
-  .club-art[data-club-view=board] #list>table tr:first-child {background:var(--wash); font-weight:bold}
-  .club-art[data-club-view=board] #list>table :is(td,th) {padding:7px 0; border:0; text-align:center; white-space:nowrap; font-size:13px}
-  .club-art[data-club-view=board] #list>table :is(th,td):nth-child(2) {text-align:left; padding-left:9px}
-  .club-art[data-club-view=board] #list>table th:is(:nth-child(3),:nth-child(4)) {display:none}
-  .club-art[data-club-view=board] #list>table td:is(:nth-child(3),:nth-child(4)) {grid-row:2; text-align:left; font-size:12px; padding:0 0 8px 9px; color:var(--muted)}
-  .club-art[data-club-view=board] #list>table td:nth-child(3) {grid-column:2}
-  .club-art[data-club-view=board] #list>table td:nth-child(3)::after {content:" 加入"}
-  .club-art[data-club-view=board] #list>table td:nth-child(4) {grid-column:3/5; padding-left:0; text-align:center}
-  .club-art[data-club-view=board] .chip.membtn {display:block; width:auto; max-width:100%; min-height:38px; padding:6px 10px; font-weight:700; white-space:normal; overflow-wrap:anywhere}
   .club-art .leave-ledger .leave-detail-line {font-size:11px; line-height:1.48}
   .club-art .leave-ledger .leave-result-line {flex-wrap:wrap; white-space:normal}
   .club-art .leave-ledger .leave-result-line .leave-cell-main,.club-art .leave-ledger .leave-status {font-size:10.5px}
@@ -1558,6 +1545,34 @@ html[data-club=wagtail] {
 }
 
 
+/* Use the space available at the reader's font size, including zoomed tablets. */
+html[data-club-view=board] #list {container:club-board / inline-size}
+@container club-board (width < 45em) {
+  html[data-club-view=board] #list>table {width:100%; display:grid}
+  html[data-club-view=board] #list>table tr {display:grid; grid-template-columns:max(52px,3.25em) minmax(0,1fr) max(55px,3.44em) max(58px,3.65em);
+    gap:0; padding:4px 6px; align-items:center; border-bottom:1px solid var(--edge,var(--bd))}
+  html[data-club-view=board] #list>table tr:first-child {background:var(--wash); font-weight:bold}
+  html[data-club-view=board] #list>table :is(td,th) {padding:7px 0; border:0; text-align:center; white-space:nowrap; font-size:13px}
+  html[data-club-view=board] #list>table :is(th,td):nth-child(2) {text-align:left; padding-left:9px}
+  html[data-club-view=board] #list>table th:is(:nth-child(3),:nth-child(4)) {display:none}
+  html[data-club-view=board] #list>table td:is(:nth-child(3),:nth-child(4)) {grid-row:2; text-align:left; font-size:12px; padding:0 0 8px 9px; color:var(--muted,inherit)}
+  html[data-club-view=board] #list>table td:nth-child(3) {grid-column:2}
+  html[data-club-view=board] #list>table td:nth-child(3)::after {content:" 加入"}
+  html[data-club-view=board] #list>table td:nth-child(4) {grid-column:3/5; padding-left:0; text-align:center}
+  html[data-club-view=board] .chip.membtn {display:block; width:auto; max-width:100%; min-height:38px; padding:6px 10px; font-weight:700; white-space:normal; overflow-wrap:anywhere}
+}
+@container club-board (width < 19em) {
+  html[data-club-view=board] #list>table tr {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-club-view=board] #list>table th:nth-child(-n+2) {display:none}
+  html[data-club-view=board] #list>table td {white-space:normal; overflow-wrap:anywhere}
+  html[data-club-view=board] #list>table td:first-child::before {content:"座號 "}
+  html[data-club-view=board] #list>table td:nth-child(5)::before {content:"交歌 "}
+  html[data-club-view=board] #list>table td:nth-child(6)::before {content:"MVP "}
+  html[data-club-view=board] #list>table td:is(:nth-child(3),:nth-child(4)) {
+    grid-column:auto; grid-row:3; text-align:center; padding:0 0 6px; text-wrap:balance
+  }
+}
+
 /* Large type: keep art labels in the sleeve, let reading text reflow at full size. */
 .winbody .club-cover-label {--reading:1}
 [data-large-text] .winbody :is(.club-jump,.club-section,.chip,.wktab,.clr,.club-date,.tag,.card .st) {
@@ -1574,19 +1589,14 @@ html[data-club=wagtail] {
 [data-large-text] .winbody .club-members>div>div:first-child {overflow-wrap:anywhere; white-space:normal}
 [data-large-text] .winbody :is(.wkbig,.flabel,.stat>div:first-child,.count) {text-wrap:balance}
 [data-large-text] .winbody .ctlrow select,[data-large-text] .winbody .ctlrow #sort {flex:1 1 8em; min-width:0}
-[data-large-text] .winbody .leave-ledger-frame,[data-large-text][data-club-view=board] #list {
+[data-large-text] .winbody .leave-ledger-frame {
   overflow-x:auto; max-width:100%; overscroll-behavior-x:contain;
 }
-[data-large-text][data-club-view=board] #list>table {min-width:calc(630px * var(--reading))}
 [data-large-text] .winbody .leave-ledger {min-width:calc(820px * var(--reading))}
 [data-large-text] .winbody .leave-ledger :is(.leave-detail-line,.leave-cell-main) {white-space:normal}
 [data-large-text][data-club|=forest] .club-feature a.club-jump {padding-inline:6px; justify-content:center; gap:7px}
 @media(max-width:719px) {
   [data-large-text] .winbody .leave-ledger {min-width:calc(324px * var(--reading))}
-  .club-art[data-club-view=board] #list>table {min-width:calc(304px * var(--reading))}
-  .club-art[data-club-view=board] #list>table tr {
-    grid-template-columns:max(52px,3.25em) minmax(0,1fr) max(55px,3.44em) max(58px,3.65em);
-  }
 }
 @media(max-width:560px) {
   html.club-art[data-large-text][data-club-view=home] .club-feature {
