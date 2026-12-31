@@ -62,14 +62,7 @@
     // Move the one live list between the header and the modal. Focus must stay
     // inside the dialog while it is open.
     const inset = node('div', 'club-picker club-drawer-picker');
-    const quick = button('club-change-look', '換造型');
-    const current = node('span', 'club-look-name');
-    quick.prepend(node('span', 'club-swatch'));
-    quick.append(current);
-    quick.setAttribute('aria-controls', 'club-options');
-    quick.setAttribute('aria-expanded', 'false');
-    inset.append(quick);
-    let owner = trigger;
+    let inline = false;
     const choices = node('div', 'club-options');
     choices.id = 'club-options';
     choices.hidden = true;
@@ -83,7 +76,7 @@
       option.addEventListener('click', () => {
         select(id);
         try { localStorage.setItem(key, id); } catch (_) { /* Still works in this document. */ }
-        close(true);
+        if (!inline) close(true);
       });
       choices.append(option);
       return option;
@@ -96,25 +89,21 @@
       paint(id);
       document.body.classList.toggle('light', id === 'light');
       const title = themes.find(([value]) => value === id)[1];
-      trigger.dataset.look = quick.dataset.look = id;
-      caption.textContent = current.textContent = title;
+      trigger.dataset.look = id;
+      caption.textContent = title;
       trigger.setAttribute('aria-label', '換造型，目前為' + title);
-      quick.setAttribute('aria-label', '換造型，目前為' + title);
       buttons.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.look === id)));
     }
     function close(restoreFocus) {
+      if (inline) return;
       choices.hidden = true;
-      owner.setAttribute('aria-expanded', 'false');
-      if (owner === quick) box.append(choices);
-      if (restoreFocus) owner.focus({preventScroll: true});
-      owner = trigger;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) trigger.focus({preventScroll:true});
     }
-    function open(btn) {
-      owner = btn;
-      if (owner === quick) inset.append(choices);
+    function open() {
       choices.hidden = false;
-      owner.setAttribute('aria-expanded', 'true');
-      choices.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+      trigger.setAttribute('aria-expanded','true');
+      choices.querySelector('[aria-pressed=true]').focus({preventScroll:true});
     }
     function keys(e) {
       if (e.target.closest('.club-size')) return;
@@ -124,20 +113,16 @@
         close(true);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (choices.hidden) return open(e.currentTarget === inset ? quick : trigger);
+        if (choices.hidden) return open();
         const current = buttons.indexOf(document.activeElement);
         const step = e.key === 'ArrowDown' ? 1 : -1;
         buttons[(current + step + buttons.length) % buttons.length].focus();
       }
     }
-    for (const btn of [trigger, quick]) {
-      btn.addEventListener('click', () => choices.hidden ? open(btn) : close(true));
-      btn.parentElement.addEventListener('keydown', keys);
-    }
+    trigger.addEventListener('click',()=>choices.hidden ? open() : close(true));
+    box.addEventListener('keydown',keys);
     const dismiss = e => {
-      // Collapsing an inline list on pointerdown would move the link under the finger.
-      if (owner === quick) return;
-      if (!choices.hidden && !owner.parentElement.contains(e.target)) close(false);
+      if (!inline && !choices.hidden && !box.contains(e.target)) close(false);
     };
     document.addEventListener('pointerdown', dismiss);
     document.addEventListener('focusin', dismiss);
@@ -148,7 +133,12 @@
     window.addEventListener('pageshow', e => {
       if (e.persisted) { close(false); select(stored()); }
     });
-    return {box, inset, choices, hide:() => close(false)};
+    return {box, inset, choices, hide:() => close(false), inline(on) {
+      inline = on;
+      trigger.setAttribute('aria-expanded','false');
+      (on ? inset : box).append(choices);
+      choices.hidden = !on;
+    }};
   }
 
   // Both the mirrored and themed sheets use pixel type, including in media
@@ -230,11 +220,21 @@
 
     const small = matchMedia('(max-width: 920px)');
     const drawer = looks.inset.closest('dialog');
+    const direct = node('div','club-size direct-size');
+    const label = node('h2','setting-title','字體大小');
+    direct.append(label);
+    drawer?.querySelector('.helper-launch').before(direct);
     function place() {
       menu.open = false;
-      if (!small.matches) looks.box.prepend(menu);
-      else if (drawer) looks.inset.after(menu);
-      else looks.choices.append(menu);
+      if (drawer && small.matches) {
+        label.append(value);
+        direct.append(panel);
+      } else {
+        summary.append(value);
+        menu.append(panel);
+        if (small.matches) looks.choices.append(menu);
+        else looks.box.prepend(menu);
+      }
     }
     place();
     small.addEventListener('change', place);
@@ -258,6 +258,9 @@
 
   // Keys are the existing destinations, independent of link order or language.
   const drawerIcons = {
+    shuffle:'M3 6h2c5 0 9 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4M14 9q2-3 4-3h3m-3-3 3 3-3 3',
+    members:'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-9 16-9 16 0M16 4a4 4 0 0 1 0 8M18 15q4 1 4 6',
+    appearance:'M12 3C6 3 2 7 2 12s4.5 9 9.5 9c3 0 3-2.3 2.2-3.7-1.1-2 .5-3.2 2.6-3.2H18c6 0 5-11.1-6-11.1ZM7 11h.15M10 7.6h.15M15 7.6h.15M18 10.6h.15',
     favorites:'M20.8 5.7a5.6 5.6 0 0 0-8 0l-.8.9-.9-.9a5.6 5.6 0 0 0-8 8l8.9 8.1 8.8-8.1a5.6 5.6 0 0 0 0-8Z',
     home:'M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z',
     songs:'M9 17V6l11-2v11M9 10l11-2M9 17a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0M20 15a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0',
@@ -277,10 +280,88 @@
     icon.setAttribute('viewBox', '0 0 24 24');
     icon.setAttribute('aria-hidden', 'true');
     icon.setAttribute('focusable', 'false');
-    path.setAttribute('d', drawerIcons[key] || drawerIcons.more);
+    path.setAttribute('d', drawerIcons[key==='hotThemes' ? 'themes' : key] || drawerIcons.more);
     icon.append(path);
     return icon;
   }
+
+  function helperGallery(panel) {
+    const open = button('helper-launch','小幫手造型');
+    open.append(node('span','','預覽'));
+    open.setAttribute('aria-haspopup','dialog');
+    const gallery = node('dialog','helper-gallery');
+    gallery.setAttribute('aria-label','小幫手造型預覽');
+    const top = node('div','helper-top'), close = button('settings-back','回外觀');
+    close.onclick = () => gallery.close();
+    const pages = node('div','helper-pages'), list = node('div','helper-list');
+    const cards = [['garden','花園電台'],['forest','森林合唱團'],['rock','岩灰']].map(([id,name])=>{
+      const figure = node('figure',''), img = node('img','');
+      img.width=2500;
+      img.height=1686;
+      figure.append(node('figcaption','',name),img);
+      list.append(figure);
+      return {id,name,img};
+    });
+    function show(tab,src) {
+      for (const btn of pages.children) btn.setAttribute('aria-pressed',String(btn===tab));
+      for (const {id,name,img} of cards) {
+        img.alt = name+'・'+tab.textContent+'圖文選單';
+        img.src = 'looks/img/'+id+'/menu-'+src+'.jpg';
+      }
+      list.scrollTop=0;
+    }
+    for (const [id,name] of [['daily','常用'],['club','社團'],['surprise','驚喜活動']]) {
+      const tab=button('',name);
+      tab.onclick=()=>show(tab,id);
+      pages.append(tab);
+    }
+    top.append(close,node('b','','小幫手造型預覽'));
+    gallery.append(top,pages,list,node('p','','到 LINE 小幫手的「我的資料」點「換造型」。'));
+    panel.append(gallery);
+    open.onclick=()=>{pages.firstChild.click();gallery.showModal();};
+    return open;
+  }
+
+  // Only draw on demand. Data-light pages use the home catalog, never a second copy.
+  function randomListening(panel) {
+    const modal = node('dialog','random-listen');
+    modal.setAttribute('aria-label','隨機聽一首');
+    const record = node('div','record');
+    const info = node('div','track-info');
+    info.setAttribute('aria-live','polite');
+    const play = shortcut('','play-link','聽這首 ↗');
+    play.target='_blank';
+    play.rel='noopener noreferrer';
+    const next = button('another','再抽一首');
+    next.prepend(drawerIcon('shuffle'));
+    const back = button('to-menu','回聽歌');
+    back.onclick=()=>modal.close();
+    modal.append(record,info,play,next,back);
+    panel.append(modal);
+    let last='';
+    function draw(){
+      const pool=(window.D||[]).filter(row=>{
+        if (!row.link) return false;
+        try {
+          const u=new URL(row.link);
+          return u.protocol==='https:' && !u.username && !u.password && u.hostname.includes('.');
+        } catch (_) {return false;}
+      });
+      const rest=pool.filter(row=>row.link!==last);
+      const row=rest[Math.floor(Math.random()*rest.length)] || pool[0];
+      if (row) {
+        last=play.href=row.link;
+        info.replaceChildren(node('h2','',row.song||'未命名作品'),
+          node('p','',row.m+' 翻唱 · '+row.s));
+      } else info.textContent='目前沒有可開啟的作品。';
+      play.hidden=!row;
+      next.hidden=!pool.some(r=>r.link!==last);
+      if (!modal.open) modal.showModal();
+    }
+    next.onclick=draw;
+    return draw;
+  }
+
 
   function mobileNavigation(bar, nav, looks) {
     const panel = node('dialog', 'club-drawer');
@@ -301,42 +382,165 @@
     head.append(wordmark, close);
     const links = node('nav', 'club-drawer-links');
     links.setAttribute('aria-label', '社團網站');
-    const prefs = node('div', 'club-preferences');
-    prefs.append(looks.inset);
-    panel.append(head, links, prefs);
-    const groups = [
-      ['聽歌', ['home', 'songs', 'favorites', 'board', 'appreciate']],
-      ['社團', ['leave', 'themes', 'rules']],
-      ['探索', ['top', 'hall', 'more']]
-    ];
-    function populate() {
-      const remaining = new Set(nav.querySelectorAll('a[href]'));
-      const menu = document.createDocumentFragment();
-      function entry(a) {
-        remaining.delete(a);
-        const link = shortcut(a.getAttribute('href'), '', a.textContent.trim());
-        link.dataset.v = a.dataset.v || '';
-        link.prepend(drawerIcon(link.dataset.v));
-        if (a.target) link.target = a.target;
-        if (a.rel) link.rel = a.rel;
-        if (a.getAttribute('aria-current') === 'page') link.setAttribute('aria-current', 'page');
-        return link;
-      }
-      for (const [title, keys] of groups) {
-        const items = keys.map(key => [...remaining].find(a => a.dataset.v === key)).filter(Boolean);
-        if (!items.length) continue;
-        const section = node('div', 'club-drawer-section');
-        section.append(node('span', '', title), ...items.map(entry));
-        menu.append(section);
-      }
-      // Keep new pages reachable even before they have a group.
-      menu.append(...Array.from(remaining, entry));
-      links.replaceChildren(menu);
+    const rail = node('div', 'rail');
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', '選單分類');
+    const art = node('div', 'art');
+    art.setAttribute('aria-hidden', 'true');
+    panel.classList.add('integrated');
+    panel.append(head, links, art);
+    links.append(rail);
+
+    const albums = /*PUBLISHED_ALBUMS*/[];
+    const narrow = matchMedia('(max-width:349px)');
+    const compact = () => narrow.matches || root.hasAttribute('data-large-text');
+    const sections = new Map(), tabs = new Map();
+    const labels = {songs:'全部作品', board:'主唱排行', top:'熱門歌曲榜', hall:'MVP 精選輯',
+      themes:'主題庫', rules:'社團規則', more:'連結與書籤'};
+    const remaining = new Set(nav.querySelectorAll('a[href]'));
+    const activeArtist = () => document.querySelector('.album-name')?.textContent || window.INITM;
+    let selected = 'listen', previous = 'listen';
+    function entry(key, url, label) {
+      const source = [...remaining].find(a => a.dataset.v === key);
+      remaining.delete(source);
+      const a = shortcut(url || source.getAttribute('href'), '', label || labels[key] || source.textContent.trim());
+      a.dataset.v = key;
+      a.prepend(drawerIcon(key));
+      return a;
     }
+    function section(id, title, icon) {
+      const tab = button('category', title);
+      tab.prepend(drawerIcon(icon));
+      tab.dataset.group = id;
+      const part = node('div','club-drawer-section');
+      part.id = 'club-part-' + id;
+      part.append(node('span','',title));
+      tab.setAttribute('aria-controls',part.id);
+      tab.addEventListener('click',()=>activate(id));
+      sections.set(id,part);
+      tabs.set(id,tab);
+      rail.append(tab);
+      links.append(part);
+      return part;
+    }
+    const listen = section('listen','聽歌','appreciate');
+    const shuffle = entry('shuffle','home.html?shuffle','隨機聽一首');
+    listen.append(shuffle,entry('home'),entry('songs'),entry('appreciate'));
+    const roster = section('members','社員','members');
+    roster.classList.add('roster');
+    for (const [i,[name,total]] of albums.entries()) {
+      const a = newTab(shortcut('me-'+encodeURIComponent(name)+'.html','',name));
+      a.dataset.artist = name;
+      a.setAttribute('aria-label',name+' 的翻唱專輯，'+total+' 首有連結的作品，另開分頁');
+      const disc = node('span','mini-disc');
+      disc.setAttribute('aria-hidden','true');
+      a.style.setProperty('--disc-tone',['#ffab91','#9ce4d5','#ffdb88','#d4beff'][i%4]);
+      a.prepend(disc);
+      a.append(node('small','',total+' 首'));
+      roster.append(a);
+    }
+    if (!albums.length) roster.append(node('p','','目前沒有公開專輯。'));
+
+    // Favorites is a direct destination, including in the single-column layout.
+    const favorite = entry('favorites',null,'收藏');
+    favorite.className = 'category';
+    favorite.dataset.group = 'favorites';
+    const compactFavorite = entry('saved',favorite.getAttribute('href'),'收藏');
+    compactFavorite.replaceChildren(drawerIcon('favorites'),'收藏');
+    rail.append(favorite);
+    links.append(compactFavorite);
+
+    const compactOpen = button('compact-open','外觀');
+    compactOpen.prepend(drawerIcon('appearance'));
+    links.append(compactOpen);
+    const settings = section('appearance','外觀','appearance');
+    settings.className = 'appearance';
+    const back = button('settings-back','返回選單');
+    settings.replaceChildren(back, looks.inset);
+    compactOpen.setAttribute('aria-controls',settings.id);
+    compactOpen.onclick = () => {activate('appearance'); back.focus({preventScroll:true});};
+    back.onclick = () => {activate(previous); compactOpen.focus();};
+    const charts = section('charts','榜單','top');
+    charts.append(entry('top'), entry('hotThemes','themes.html?sort=hot','熱門主題榜'),entry('board'),entry('hall'));
+    const club = section('club','社務','rules');
+    club.append(entry('leave'),entry('themes'),entry('rules'),entry('more'));
+    for (const a of remaining) club.append(entry(a.dataset.v));
+
+    const gallery = helperGallery(panel);
+    settings.insertBefore(gallery,looks.inset);
+    gallery.after(node('h2','setting-title','網站造型'));
+    const draw = randomListening(panel);
+    shuffle.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.D?.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      draw();
+    });
+
+    function activate(id,initial=false) {
+      const split = !compact(), editing = id==='appearance';
+      if (!editing) previous = id;
+      selected = id;
+      panel.classList.toggle('split',split);
+      panel.classList.toggle('adjusting',editing);
+      panel.classList.toggle('listing',id==='members');
+      rail.hidden = !split;
+      compactFavorite.hidden = compactOpen.hidden = split || editing;
+      back.hidden = split;
+      for (const [key,part] of sections) {
+        const active = key===id;
+        tabs.get(key).setAttribute('aria-pressed',String(active));
+        part.hidden = split || editing ? !active : key==='appearance';
+      }
+      const part = sections.get(id);
+      if (!initial && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        part.animate([{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:150});
+      }
+      if (!initial || !editing) {
+        part.scrollTop = 0;
+        links.scrollTop = 0;
+      }
+      const selectedLink = (split ? part : links).querySelector('[aria-current=page]');
+      if (selectedLink && !editing) {
+        const scroller = split ? part : links;
+        const overflow = selectedLink.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom;
+        if (overflow > 0) scroller.scrollTop += overflow + 8;
+      }
+    }
+    function populate() {
+      const view = root.dataset.clubView;
+      const artist = activeArtist();
+      const hot = view==='themes' && document.querySelector('#ctl .chip.on')?.textContent==='最熱門';
+      let group = 'listen';
+      for (const [key,part] of sections) {
+        for (const a of part.querySelectorAll('a')) {
+          const current = artist ? a.dataset.artist===artist : a.dataset.v===(hot?'hotThemes':view);
+          if (current) { a.setAttribute('aria-current','page'); group = key; }
+          else a.removeAttribute('aria-current');
+        }
+      }
+      for (const a of [favorite,compactFavorite]) {
+        if (view==='favorites') a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      }
+      looks.inline(true);
+      settings.scrollTop = rail.scrollTop = 0;
+      activate(group,true);
+    }
+    function reflow() {
+      if (panel.open && !panel.querySelector('.club-range:active')) activate(selected,true);
+    }
+    narrow.addEventListener('change',reflow);
+    new MutationObserver(reflow).observe(root,{attributes:true,attributeFilter:['data-large-text']});
+    panel.addEventListener('change',e=>{if(e.target.matches('.club-range')) reflow();});
+    panel.addEventListener('cancel',e=>{
+      if (compact() && selected==='appearance') { e.preventDefault(); back.click(); }
+    });
     function reset() {
-      looks.hide();
+      for (const sub of panel.querySelectorAll('dialog[open]')) sub.close();
+      looks.inline(false);
       root.classList.remove('club-drawer-open');
-      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-expanded','false');
     }
     function dismiss() {
       if (panel.open) panel.close();
@@ -344,29 +548,20 @@
     }
     trigger.addEventListener('click', () => {
       if (!small.matches || panel.open) return;
-      populate();
       panel.showModal();
-      links.scrollTop = 0;
-      // On shorter screens keep the active link in view without scrolling the page.
-      const current = links.querySelector('[aria-current=page]');
-      if (current) {
-        const edge = current.getBoundingClientRect().bottom - links.getBoundingClientRect().top;
-        if (edge > links.clientHeight) links.scrollTop = edge - links.clientHeight + 14;
-      }
+      populate();
       root.classList.add('club-drawer-open');
-      trigger.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('aria-expanded','true');
     });
-    close.addEventListener('click', dismiss);
-    panel.addEventListener('close', () => { if (!panel.open) reset(); });
+    close.addEventListener('click',dismiss);
+    panel.addEventListener('close',()=>{ if (!panel.open) reset(); });
     panel.addEventListener('click', e => {
-      if (e.target === panel && e.clientX >= panel.getBoundingClientRect().right) dismiss();
+      if (e.target===panel && e.clientX>=panel.getBoundingClientRect().right) dismiss();
     });
-    links.addEventListener('click', e => {
-      if (e.target.closest('a')) dismiss();
-    });
+    links.addEventListener('click', e=>{ if (e.target.closest('a')) dismiss(); });
     let start;
     panel.addEventListener('touchstart', e => {
-      start = e.touches.length === 1 && !e.target.closest('.club-size') ? e.touches[0] : null;
+      start = e.touches.length === 1 && e.target.closest('dialog')===panel && !e.target.closest('.club-size') ? e.touches[0] : null;
     }, {passive:true});
     panel.addEventListener('touchend', e => {
       if (!start) return;
@@ -380,6 +575,13 @@
     document.body.append(panel);
     bar.prepend(trigger);
     document.body.classList.add('club-has-drawer');
+    const params = new URLSearchParams(location.search);
+    if (params.has('shuffle') && nav.querySelector('[data-v=home].cur')) {
+      params.delete('shuffle');
+      history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+      if (small.matches) { trigger.click(); draw(); }
+      else document.querySelector('#count .drawSong')?.click();
+    }
   }
 
   // Only return to a club page, never another site or another project on this host.
@@ -760,7 +962,7 @@
     library.dataset.v = 'favorites';
     const songsLink = nav.querySelector('[data-v=songs]');
     const weekly = nav.querySelector('[data-v=appreciate]');
-    if (weekly) weekly.textContent = '每週作品';
+    if (weekly) weekly.textContent = '每週最新';
     const artists = nav.querySelector('[data-v=board]');
     if (artists) artists.textContent = '社員專輯';
     if (songsLink) songsLink.after(library);
@@ -796,7 +998,7 @@
     const label = node('span', 'club-cover-label');
     label.append(node('i', '', 'Song Club'), node('strong', '', '作品集'), node('span', '', '聽聽大家的翻唱'));
     cover.append(label);
-    feature.append(cover, shortcut('appreciate.html', 'club-jump club-judge', '每週作品'),
+    feature.append(cover, shortcut('appreciate.html', 'club-jump club-judge', '每週最新'),
       shortcut('hall.html', 'club-jump', 'MVP 精選輯'),
       shortcut('rules.html', 'club-jump', '社團規則'));
     list.before(feature);
@@ -819,7 +1021,7 @@
       if (view === 'rules' && !list.querySelector('.club-member-limit')) list.prepend(memberLimit());
       if (view === 'appreciate') {
         const title = heading?.querySelector('span');
-        if (title?.lastChild?.nodeType === Node.TEXT_NODE) title.lastChild.data = '每週作品';
+        if (title?.lastChild?.nodeType === Node.TEXT_NODE) title.lastChild.data = '每週最新';
         const sub = document.getElementById('sub');
         if (sub && sub.textContent.includes('評審入口')) sub.textContent = '公開欣賞 · 評選請從 LINE「我輪值」進入';
         const last = document.querySelector('#ctl .wktab.last .wt2');
@@ -872,6 +1074,10 @@
     const player = document.getElementById('npa');
     const artistInPlayer = () => credit(player, /^(★ MVP · )?(.+?)( · .+)$/);
     decorate();
+    if (root.dataset.clubView==='themes' && new URLSearchParams(location.search).get('sort')==='hot') {
+      const hot = [...document.querySelectorAll('#ctl .chip')].find(b=>b.textContent==='最熱門');
+      hot?.click();
+    }
     stickyNavigation(bar, nav);
     enhance(body);
     artistInPlayer();

@@ -10,7 +10,7 @@
     if (label) n.textContent = label;
     return n;
   };
-  const names = {home:'首頁',songs:'全部作品',board:'社員專輯',appreciate:'每週作品',rules:'社團規則',
+  const names = {home:'首頁',songs:'全部作品',board:'社員專輯',appreciate:'每週最新',rules:'社團規則',
     hall:'得獎精選',themes:'歷屆主題',top:'熱門翻唱',leave:'請假與點數',more:'更多'};
   const lookup = new Map();
   function recordingId(link) {
@@ -35,7 +35,7 @@
         if (/^[\p{L}\p{M}\p{N} _.-]+$/u.test(who)) return who + ' 的專輯';
       } catch (_) {}
     }
-    if (/^appreciate\.html#\d{4}Q[1-4]-W\d+$/.test(path)) return '每週作品 · ' + path.split('#')[1];
+    if (/^appreciate\.html#\d{4}Q[1-4]-W\d+$/.test(path)) return '每週最新 · ' + path.split('#')[1];
     return '';
   }
   function pagePath() {

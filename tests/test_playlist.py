@@ -32,6 +32,11 @@ class PlaylistTests(unittest.TestCase):
         self.assertIn('&lt;/template&gt;', html)
         self.assertIn('href="https://example.org/song?a=1&amp;b=2"', html)
 
+    def test_album_totals_only_count_valid_public_links(self):
+        counts = {}
+        playlist_rows([ROW, dict(ROW, link=''), dict(ROW, link='javascript:0')], counts=counts)
+        self.assertEqual(counts, {ROW['m']: 1})
+
     def test_static_page_keeps_only_shared_player_and_public_credits(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)

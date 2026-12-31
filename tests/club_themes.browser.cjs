@@ -48,10 +48,12 @@ async function check(browser) {
   const menu = p.locator('.club-menu-button');
   const drawer = p.locator('dialog.club-drawer');
   const back = p.locator('.club-back');
-  const quick = drawer.locator('.club-change-look');
+  const quick = drawer.locator('[data-group=appearance]:visible, .compact-open:visible');
+  const tab = id => drawer.locator('[data-group="'+id+'"]');
   async function navigate(section) {
     await menu.click();
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    if (await tab('listen').isVisible()) await tab(['rules','more'].includes(section)?'club':'listen').click();
     await drawer.locator('a[data-v="'+section+'"]').click();
   }
   async function choose(style) {
@@ -93,6 +95,7 @@ async function check(browser) {
   await oldBack.click();
   await legacy.waitForURL(root+'home.html');
   await legacy.locator('.club-menu-button').click();
+  await legacy.locator('[data-group=club]').click();
   await legacy.locator('.club-drawer [data-v="rules"]').click();
   await legacy.waitForURL(root+'rules.html');
   assert.ok(await legacy.locator('.club-next').isDisabled());
@@ -148,7 +151,7 @@ async function check(browser) {
   await go('appreciate.html?theme=light' + hash);
   assert.equal(await picked(), 'forest');
   assert.equal(await p.locator('.club-current').textContent(), '蜂狂地瓜');
-  assert.equal(await p.locator('.club-look-name').textContent(), '蜂狂地瓜');
+  assert.equal(await open.getAttribute('aria-label'),'換造型，目前為蜂狂地瓜');
   const review = () => p.evaluate(() => [location.hash, document.querySelector('#ctl select')?.value,
     ...Array.from(document.querySelectorAll('#list .card'), el => [el.textContent, el.querySelector('a.plink')?.href])]);
   const before = await review();
@@ -160,7 +163,7 @@ async function check(browser) {
   const initialSize = await font(note);
   const headingSize = await font('.club-back');
   await menu.click();
-  await summary.click();
+  await quick.click();
   await range.press('End');
   assert.equal(await range.inputValue(), '200');
   assert.equal(await font(note), 2 * initialSize);
@@ -221,28 +224,43 @@ async function check(browser) {
     }
     await menu.click();
     assert.equal(await drawer.locator('a[aria-current=page]').getAttribute('data-v'), 'appreciate');
-    const targets = links => links.map(a => [a.textContent, a.href, a.target, a.dataset.v]).sort();
-    assert.deepEqual(await drawer.locator('a').evaluateAll(targets), await p.locator('#nav a').evaluateAll(targets));
-    assert.ok(await drawer.locator('a').evaluateAll(links => links.every(a => a.offsetHeight >= 44)));
-    assert.equal(await drawer.locator('a svg[aria-hidden=true]').count(), await drawer.locator('a').count());
+    const targets = links => links.map(a => [a.dataset.v, a.href]).sort();
+    assert.deepEqual(await drawer.locator('a[data-v]:not([data-v=shuffle],[data-v=hotThemes],[data-v=saved])').evaluateAll(targets),
+      await p.locator('#nav a').evaluateAll(targets));
+    assert.deepEqual(await drawer.locator('.rail .category').allTextContents(),['聽歌','社員','收藏','外觀','榜單','社務']);
+    assert.deepEqual(await drawer.locator('#club-part-listen a').allTextContents(),['隨機聽一首','首頁','全部作品','每週最新']);
+    const checkRows = () => drawer.locator('a:visible,button:visible').evaluateAll(items=>items.every(a=>a.offsetHeight>=44 && a.scrollWidth<=a.clientWidth+1));
+    assert.ok(await checkRows(),style+' listening');
+    assert.ok(await drawer.locator('.rail svg[aria-hidden=true]').count()===6);
+    const albums=drawer.locator('.roster a');
+    const namesSorted=[...members].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+    assert.deepEqual(await albums.evaluateAll(all=>all.map(a=>[a.dataset.artist,a.href,a.target])),
+      namesSorted.map(n=>[n,root+'me-'+encodeURIComponent(n)+'.html','_blank']));
     assert.ok(await drawer.evaluate(d => {
       const active = getComputedStyle(d.querySelector('[aria-current]'));
       const label = d.querySelector('.club-drawer-head b');
       return active.backgroundColor !== getComputedStyle(d).backgroundColor &&
         label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1 && d.scrollWidth <= d.clientWidth;
     }), 'Drawer selection, title or width failed for '+style);
+    await tab('members').click();
+    assert.ok(await checkRows(),style+' albums');
+    await tab('charts').click();
+    assert.ok(await checkRows(),style+' charts');
+    await tab('club').click();
+    assert.ok(await checkRows(),style+' club');
     await quick.click();
+    assert.ok(await checkRows(),style+' settings');
     assert.deepEqual(await drawer.locator('.club-option').allTextContents(), names);
-    assert.equal(await drawer.locator('[aria-pressed=true]').getAttribute('data-look'), style);
+    assert.equal(await drawer.locator('.club-option[aria-pressed=true]').getAttribute('data-look'), style);
+    await drawer.locator('.helper-launch').click();
+    assert.equal(await drawer.locator('.helper-gallery figure').count(),3);
     await p.keyboard.press('Escape');
     assert.ok(await drawer.isVisible());
-    assert.equal(await quick.getAttribute('aria-expanded'), 'false');
-    await quick.click();
+    assert.ok(await drawer.locator('.helper-gallery').isHidden());
     const other = style === 'garden' ? 'forest' : 'garden';
     await drawer.locator('[data-look="'+other+'"].club-option').click();
     assert.equal(await picked(), other);
     assert.equal(await open.getAttribute('data-look'), other);
-    await quick.click();
     await drawer.locator('.club-option[data-look="'+style+'"]').click();
     assert.equal(await p.evaluate(() => localStorage.getItem('engsong_club_look_v1')), style);
     assert.equal(await p.locator('#club-options').count(), 1);
@@ -269,7 +287,7 @@ async function check(browser) {
   await q.fill(term);
   const count = await p.locator('#list .card').count();
   await menu.click();
-  await p.mouse.click(382, 210);
+  await p.keyboard.press('Escape');
   await drawer.waitFor({state:'hidden'});
   for (const style of ['berry','orange','wagtail','garden']) {
     await choose(style);
@@ -381,6 +399,22 @@ async function check(browser) {
     assert.equal(new URL(p.url()).pathname, '/' + key + '.html');
     assert.equal(await p.evaluate(() => document.documentElement.dataset.clubView), key);
   };
+  await go('home.html');
+  await menu.click();
+  await drawer.locator('[data-v=shuffle]').click();
+  const random = drawer.locator('.random-listen .play-link');
+  const first = await random.getAttribute('href');
+  assert.ok(first.startsWith('https://'));
+  await drawer.locator('.another').click();
+  assert.notEqual(await random.getAttribute('href'),first);
+  await drawer.locator('.to-menu').click();
+  await tab('favorites').click();
+  await p.locator('.favorite-hero').waitFor();
+  await menu.click();
+  await tab('charts').click();
+  await drawer.locator('[data-v=hotThemes]').click();
+  await p.waitForURL(root+'themes.html?sort=hot');
+  assert.equal(await p.locator('#ctl .chip.on').first().textContent(),'最熱門');
   await go('top.html');
   for (const section of ['songs', 'home', 'appreciate']) {
     await navigate(section);
@@ -417,7 +451,7 @@ async function check(browser) {
   await limit.locator('.club-limit summary').click();
   assert.match(await limit.innerText(), /最多收 14 人[\s\S]*每月有 200 則[\s\S]*用掉 14 則/);
   await menu.click();
-  await summary.click();
+  await quick.click();
   await range.press('End');
   await drawer.locator('.club-drawer-close').click();
   await p.reload({waitUntil:'load'});
@@ -427,7 +461,7 @@ async function check(browser) {
     assert.equal(await range.inputValue(), '200');
   }
   await menu.click();
-  await summary.click();
+  await quick.click();
   await drawer.locator('.club-size-reset').click();
   assert.equal(await font('.club-member-limit p'), 16);
   await drawer.locator('.club-drawer-close').click();

@@ -63,7 +63,7 @@ def track_code(row):
     return urlsafe_b64encode(hashlib.sha256(raw).digest()[:6]).decode("ascii")
 
 
-def playlist_rows(data, index=None):
+def playlist_rows(data, index=None, counts=None):
     tracks = {}
     for row in data:
         url = (row.get("link") or "").strip()
@@ -75,6 +75,8 @@ def playlist_rows(data, index=None):
                 continue
         except ValueError:
             continue
+        if counts is not None:
+            counts[row['m']] = counts.get(row['m'], 0) + 1
         code = track_code(row)
         if code in tracks:
             raise ValueError("Ambiguous public song ID")
@@ -95,13 +97,13 @@ def playlist_rows(data, index=None):
     return "\n".join(tracks.values())
 
 
-def install_playlist(out, source):
+def install_playlist(out, source, counts=None):
     """A single static page. The selection is resolved locally, without a backend."""
     catalog = (out / "songs-data.js").read_text("utf-8").strip()
     if not catalog.startswith("var D=") or not catalog.endswith(";"):
         raise ValueError("Missing public song list")
     index = {}
-    rows = playlist_rows(json.loads(catalog[6:-1]), index)
+    rows = playlist_rows(json.loads(catalog[6:-1]), index, counts)
     # Reuse the exact player shipped with this batch of public song pages.
     songs = (out / "songs.html").read_text("utf-8")
     player = re.findall(r'<style>\s*\.club-audio\{[^<]*</style><script>.*?</script>', songs, re.S)
@@ -137,14 +139,18 @@ def install(out, source=SITE):
            "forest-rabbit-band.svg", "forest-rabbit-listen.svg", "forest-rabbit-festoon.svg",
            "wagtail.svg")
     assets = (style, controller, source / "album.js", source / "album.css", *(source / name for name in art))
-    catalog = install_playlist(out, source) if (out / "songs-data.js").is_file() else {}
+    # Only ship names with a published album. Lightweight pages need no song list.
+    counts = {}
+    catalog = install_playlist(out, source, counts) if (out / "songs-data.js").is_file() else {}
+    names = sorted((unquote(p.stem[3:]) for p in out.glob('me-*.html')), key=str.casefold)
+    albums = json.dumps([[name, counts.get(name, 0)] for name in names]).encode()
     keys = json.dumps(catalog, separators=(',', ':'), sort_keys=True).encode()
     extras = {
         controller: b"\n".join(((source / "library.js").read_bytes().replace(b"/*TRACK_INDEX*/{}", keys),
                                 (source / "browse.js").read_bytes())),
         style: b"\n".join(((source / "library.css").read_bytes(), (source / "browse.css").read_bytes())),
     }
-    digest = hashlib.sha256(b"\x00".join([*(p.read_bytes() for p in assets), *extras.values()])).hexdigest()[:20]
+    digest = hashlib.sha256(b"\x00".join([*(p.read_bytes() for p in assets), *extras.values(), albums])).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'
             f'<script src="club/themes.js?v={digest}"></script>').encode()
     changes = {}
@@ -173,7 +179,10 @@ def install(out, source=SITE):
         if asset in (style, controller):
             # Keep the same two requests and cache key across old and new pages.
             extra = source / ("album" + asset.suffix)
-            (dest / asset.name).write_bytes(b"\n".join((asset.read_bytes(), extra.read_bytes(), extras[asset])))
+            content = asset.read_bytes()
+            if asset == controller:
+                content = content.replace(b'/*PUBLISHED_ALBUMS*/[]', albums)
+            (dest / asset.name).write_bytes(b"\n".join((content, extra.read_bytes(), extras[asset])))
         elif asset.suffix == ".svg":
             shutil.copyfile(asset, dest / asset.name)
     for page, data in changes.items():
