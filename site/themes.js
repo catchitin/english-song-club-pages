@@ -258,6 +258,7 @@
 
   // Keys are the existing destinations, independent of link order or language.
   const drawerIcons = {
+    favorites:'M20.8 5.7a5.6 5.6 0 0 0-8 0l-.8.9-.9-.9a5.6 5.6 0 0 0-8 8l8.9 8.1 8.8-8.1a5.6 5.6 0 0 0 0-8Z',
     home:'M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z',
     songs:'M9 17V6l11-2v11M9 10l11-2M9 17a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0M20 15a3.2 2.7 0 1 1-6.4 0 3.2 2.7 0 1 1 6.4 0',
     board:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 20c0-4.5 3.5-6 8-6s8 1.5 8 6',
@@ -294,16 +295,17 @@
     trigger.setAttribute('aria-controls', panel.id);
     trigger.setAttribute('aria-expanded', 'false');
     const head = node('div', 'club-drawer-head');
-    const wordmark = node('b', '', '英唱小幫手');
-    wordmark.append(node('small', '', 'English Song Club'));
+    const wordmark = node('b', '', '選單');
     const close = button('club-drawer-close');
     close.setAttribute('aria-label', '關閉網站選單');
     head.append(wordmark, close);
     const links = node('nav', 'club-drawer-links');
     links.setAttribute('aria-label', '社團網站');
-    panel.append(head, looks.inset, links);
+    const prefs = node('div', 'club-preferences');
+    prefs.append(looks.inset);
+    panel.append(head, links, prefs);
     const groups = [
-      ['聽歌', ['home', 'songs', 'board', 'appreciate']],
+      ['聽歌', ['home', 'songs', 'favorites', 'board', 'appreciate']],
       ['社團', ['leave', 'themes', 'rules']],
       ['探索', ['top', 'hall', 'more']]
     ];
@@ -317,7 +319,7 @@
         link.prepend(drawerIcon(link.dataset.v));
         if (a.target) link.target = a.target;
         if (a.rel) link.rel = a.rel;
-        if (a.classList.contains('cur')) link.setAttribute('aria-current', 'page');
+        if (a.getAttribute('aria-current') === 'page') link.setAttribute('aria-current', 'page');
         return link;
       }
       for (const [title, keys] of groups) {
@@ -344,12 +346,12 @@
       if (!small.matches || panel.open) return;
       populate();
       panel.showModal();
-      panel.scrollTop = 0;
+      links.scrollTop = 0;
       // On shorter screens keep the active link in view without scrolling the page.
       const current = links.querySelector('[aria-current=page]');
       if (current) {
-        const edge = current.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
-        if (edge > panel.clientHeight) panel.scrollTop = edge - panel.clientHeight + 14;
+        const edge = current.getBoundingClientRect().bottom - links.getBoundingClientRect().top;
+        if (edge > links.clientHeight) links.scrollTop = edge - links.clientHeight + 14;
       }
       root.classList.add('club-drawer-open');
       trigger.setAttribute('aria-expanded', 'true');
@@ -463,8 +465,11 @@
     }
     function update() {
       hasNext = legacy?.() || false;
-      back.disabled = !(ranking() || fromTab() || adjacent(-1));
-      next.disabled = !(resumeAlbum() || adjacent(1));
+      back.hidden = back.disabled = !(ranking() || fromTab() || adjacent(-1));
+      next.hidden = next.disabled = !(resumeAlbum() || adjacent(1));
+      const empty = back.hidden && next.hidden;
+      root.toggleAttribute('data-empty-dock', empty);
+      dock.hidden = empty;
       if (root.dataset.clubView === 'home') home.setAttribute('aria-current', 'page');
       else home.removeAttribute('aria-current');
     }
@@ -747,6 +752,13 @@
     const nav = document.getElementById('nav');
     const list = document.getElementById('list');
     if (!host || !nav || !list) { root.classList.remove('club-art'); delete root.dataset.club; return; }
+    const library = shortcut('songs.html?favorites', '', '我的最愛');
+    library.dataset.v = 'favorites';
+    const songsLink = nav.querySelector('[data-v=songs]');
+    const artists = nav.querySelector('[data-v=board]');
+    if (artists) artists.textContent = '社員專輯';
+    if (songsLink) songsLink.after(library);
+    else nav.append(library);
     const looks = picker(host);
     const heading = document.getElementById('ttl');
     const prefix = heading?.textContent.match(/^[♪♬★※🪁]\s+/u)?.[0];
@@ -784,7 +796,12 @@
     list.before(feature);
 
     function decorate() {
-      const current = nav.querySelector('.cur');
+      const current = location.pathname.endsWith('/songs.html') && new URLSearchParams(location.search).has('favorites')
+        ? library : nav.querySelector('.cur');
+      if (current === library && !library.classList.contains('cur')) {
+        songsLink?.classList.remove('cur');
+        library.classList.add('cur');
+      }
       const view = current ? current.dataset.v : '';
       root.dataset.clubView = view;
       updateDock();

@@ -50,8 +50,11 @@ async function check(browser) {
     await drawer.locator('a[data-v="'+section+'"]').click();
   }
   async function choose(style) {
-    await open.click();
+    const small = await menu.isVisible();
+    if (small) { await menu.click(); await quick.click(); }
+    else await open.click();
     await p.locator('.club-option[data-look="'+style+'"]').click();
+    if (small) await drawer.locator('.club-drawer-close').click();
     assert.equal(await picked(), style);
     assert.equal(await p.locator('.club-option[aria-pressed=true]').count(), 1);
     assert.equal(await p.locator('body').evaluate(b => b.classList.contains('light')),style==='light');
@@ -67,7 +70,8 @@ async function check(browser) {
   const oldBack = legacy.locator('.club-back');
   assert.ok(await oldBack.isDisabled());
   assert.ok(await legacy.locator('.club-next').isDisabled());
-  await legacy.locator('.club-home').click();
+  assert.ok(await legacy.locator('.club-bottom').isHidden());
+  await legacy.locator('.club-brand').click();
   await legacy.waitForURL(root+'home.html');
   assert.ok(await oldBack.isEnabled());
   assert.ok(await legacy.locator('.club-next').isDisabled());
@@ -93,12 +97,15 @@ async function check(browser) {
   const homeKey = p.locator('.club-home');
   assert.deepEqual(await p.locator('.club-bottom > *').allTextContents(), ['上一頁','首頁','下一頁']);
   assert.ok(await back.isDisabled() && await next.isDisabled());
-  await homeKey.click();
+  assert.ok(await p.locator('.club-bottom').isHidden());
+  await p.locator('.club-brand').click();
   await p.waitForURL(root+'home.html');
   assert.ok(await back.isEnabled() && await next.isDisabled());
+  assert.ok(await back.isVisible() && await homeKey.isVisible() && await next.isHidden());
   await back.click();
   await p.waitForURL(root+'rules.html');
   assert.ok(await back.isDisabled() && await next.isEnabled());
+  assert.ok(await back.isHidden() && await homeKey.isVisible() && await next.isVisible());
   await next.click();
   await p.waitForURL(root+'home.html');
   assert.ok(await next.isDisabled());
@@ -124,10 +131,12 @@ async function check(browser) {
   await go('appreciate.html?theme=light');
   assert.equal(await picked(), 'garden');
   assert.deepEqual(await p.locator('.club-option').allTextContents(), names);
+  await p.setViewportSize({width:1120,height:820});
   await open.focus();
   await p.keyboard.press('ArrowDown');
   await p.keyboard.press('Escape');
   assert.equal(await open.getAttribute('aria-expanded'), 'false');
+  await p.setViewportSize({width:390,height:844});
   await choose('forest');
   const previousWeek = await p.locator('#ctl select option').evaluateAll(options => options.find(o => o.value)?.value);
   const hash = previousWeek ? '#' + encodeURIComponent(previousWeek) : '';
@@ -213,7 +222,7 @@ async function check(browser) {
     assert.equal(await drawer.locator('a svg[aria-hidden=true]').count(), await drawer.locator('a').count());
     assert.ok(await drawer.evaluate(d => {
       const active = getComputedStyle(d.querySelector('[aria-current]'));
-      const label = d.querySelector('.club-drawer-head small');
+      const label = d.querySelector('.club-drawer-head b');
       return active.backgroundColor !== getComputedStyle(d).backgroundColor &&
         label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1 && d.scrollWidth <= d.clientWidth;
     }), 'Drawer selection, title or width failed for '+style);
@@ -468,8 +477,13 @@ async function check(browser) {
           return pinned && r.width > 0 &&
             el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
         };
-        return scrollY > 400 && hit('.club-back') && hit('.club-home') && hit('.club-next') && hit('.club-trigger') &&
-          (innerWidth <= 920 ? hit('.club-menu-button') : hit('#nav a[data-v="home"]') && hit('.osbar .club-size summary'));
+        const mobile = innerWidth <= 920;
+        const dock = document.querySelector('.club-bottom');
+        return scrollY > 400 && hit('.osbar .club-heart') && (mobile ?
+          hit('.club-menu-button') && !document.querySelector('.club-trigger').offsetWidth &&
+          hit('.club-home') && ['.club-back','.club-next'].every(s => document.querySelector(s).disabled ?
+            !document.querySelector(s).offsetWidth : hit(s)) :
+          !dock.offsetHeight && hit('.club-trigger') && hit('#nav a[data-v="home"]') && hit('.osbar .club-size summary'));
       });
       assert.ok(pinned, 'Pinned controls in '+style+' at '+width);
       if (width === 390) {
@@ -500,7 +514,7 @@ async function check(browser) {
       for (const width of sizes) {
         await p.setViewportSize({width,height:850});
         const ok = await p.evaluate(() => {
-          const rect = document.querySelector('.club-trigger').getBoundingClientRect();
+          const rect = document.querySelector(innerWidth <= 920 ? '.osbar .club-heart' : '.club-trigger').getBoundingClientRect();
           const root = document.documentElement;
           const panel = document.querySelector('.club-options');
           const trigger = document.querySelector('.club-menu-button').getBoundingClientRect();
@@ -510,9 +524,13 @@ async function check(browser) {
           const keys = [...document.querySelectorAll('.club-bottom > *')].map(b => b.getBoundingClientRect());
           const player = document.querySelector('.player')?.getBoundingClientRect();
           return window.originalList === document.getElementById('list') && panel.hidden &&
-            keys.length === 3 && keys.every((r,i) => r.width >= 44 && r.height >= 44 &&
-              (!i || keys[i-1].right <= r.left + 1) && r.top >= dock.top && r.bottom <= dock.bottom) &&
-            Math.abs(dock.bottom - innerHeight) <= 1 && (!player || player.bottom <= dock.top + 1) &&
+            keys.length === 3 && (mobile && dock.height ?
+              keys.every((r,i) => (i!==1 && document.querySelectorAll('.club-bottom > *')[i].disabled) ?
+                !r.width : r.width >= 44 && r.height >= 44 && (!i || keys[i-1].right <= r.left+1) &&
+                r.top >= dock.top && r.bottom <= dock.bottom) &&
+              Math.abs(dock.bottom-innerHeight)<=1 && Math.abs(keys[1].x + keys[1].width/2-innerWidth/2)<=1 :
+              !dock.height && keys.every(r=>!r.height)) &&
+            (!player || player.bottom <= (dock.height?dock.top:innerHeight)+1) &&
             (mobile ? trigger.width >= 44 && trigger.height >= 44 && trigger.right <= rect.left &&
               original.width === 0 : trigger.width === 0 && original.width > 0) &&
             rect.right <= innerWidth + 1 && rect.left > 0 && rect.top < 75 &&

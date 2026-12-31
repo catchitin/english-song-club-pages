@@ -217,7 +217,7 @@
     let visible = null;
     if (!listen.length) content.append(el('p','album-empty',archive.length ?
       '目前沒有公開的聆聽連結，還可以看看歷年歌單。' : '第一首作品還在準備中。'));
-    highlights.slice(0,3).forEach((entry,i) => content.append(track(entry, !i)));
+    highlights.forEach((entry,i) => content.append(track(entry, !i)));
     function expand(title, source) {
       if (!source.length) return;
       const group = el('details','album-collection');
@@ -238,7 +238,6 @@
       groups.push({group, source, fill});
       content.append(group);
     }
-    expand('更多翻唱', highlights.slice(3));
     expand('歷年紀錄', archive);
     if (entries.length) head.after(finder(entries, matches => {
       const wasFiltered = content.classList.contains('album-filtered');
@@ -265,6 +264,125 @@
     return box;
   }
 
+  // Move the actual sleeve and track list. A vertical pan stays with the document.
+  function albumDeck(start, members, board) {
+    const stage = el('div','album-stage');
+    const nav = el('div','album-switch');
+    const select = el('select','album-artist');
+    select.setAttribute('aria-label','社員專輯');
+    const names = [...new Set([...members,start])].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+    for (const name of names) select.add(new Option(name,name));
+    let current = names.indexOf(start), drag, settling, suppress = 0;
+    const cache = new Map(), offsets = new Map();
+    function path(i) {
+      const n = encodeURIComponent(names[i]);
+      return members.has(names[i]) ? 'me-' + n + '.html' : 'board.html#' + n;
+    }
+    function get(i) {
+      if (!cache.has(i)) {
+        const rows = window.D.filter(r => r.m === names[i]);
+        cache.set(i,render(names[i],rows,new URL(path(i),location.href).href));
+      }
+      return cache.get(i);
+    }
+    function arrow(label, symbol, step) {
+      const b = button(symbol,'album-arrow');
+      b.setAttribute('aria-label',label);
+      b.addEventListener('click',()=>show(current + step));
+      return b;
+    }
+    const prev = arrow('上一張專輯','‹',-1), next = arrow('下一張專輯','›',1);
+    function sync() {
+      select.selectedIndex = current;
+      prev.hidden = !current;
+      next.hidden = current === names.length - 1;
+      document.title = names[current] + ' 的翻唱作品集｜英唱小幫手';
+    }
+    function topEdge() {
+      const style = getComputedStyle(root);
+      return (parseFloat(style.getPropertyValue('--club-bar-height')) || 0) +
+        (parseFloat(style.getPropertyValue('--club-nav-height')) || 0);
+    }
+    function show(i) {
+      if (i === current || !names[i] || !stage.isConnected) return;
+      stage.dispatchEvent(new Event('club-jump',{bubbles:true}));
+      offsets.set(current,scrollY);
+      current = i;
+      const destination = board ? 'board.html#' + encodeURIComponent(names[i]) : path(i);
+      history.replaceState(history.state,'',destination);
+      if (!board) window.INITM = names[i];
+      sync();
+      const top = Math.max(0,stage.getBoundingClientRect().top + scrollY - topEdge());
+      stage.replaceChildren(nav,get(i));
+      window.scrollTo({top:offsets.get(i) ?? top,behavior:'instant'});
+    }
+    nav.append(prev,select,next);
+    select.addEventListener('change',()=>show(select.selectedIndex));
+    sync();
+    stage.append(nav,get(current));
+    if (names.length < 2) { nav.hidden = true; return stage; }
+    stage.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button || settling || drag || e.clientX < 20 || e.clientX > innerWidth-20 ||
+          e.target.closest('input,select,textarea,button,iframe,.club-audio,.album-address')) return;
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,start:performance.now(),active:get(current)};
+    });
+    const move = (panel,x) => {panel.style.transform = 'translate3d('+x+'px,0,0)';};
+    stage.addEventListener('pointermove',e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+      if (!drag.width) {
+        if (Math.max(Math.abs(dx),Math.abs(dy)) < 9) return;
+        if (Math.abs(dy) >= Math.abs(dx)*.8) {drag = null;return;}
+        stage.setPointerCapture(e.pointerId);
+        drag.width = stage.clientWidth;
+        drag.step = dx < 0 ? 1 : -1;
+        if (names[current+drag.step]) {
+          const preview = drag.preview = get(current+drag.step);
+          preview.inert = true;
+          preview.classList.add('album-preview');
+          preview.style.top = Math.max(nav.offsetHeight,topEdge()+nav.offsetHeight-stage.getBoundingClientRect().top)+'px';
+          stage.append(preview);
+        }
+      }
+      if (e.cancelable) e.preventDefault();
+      drag.dx = -drag.step*Math.min(drag.width,Math.max(0,-drag.step*dx))*(drag.preview ? 1 : .18);
+      move(drag.active,drag.dx);
+      if (drag.preview) move(drag.preview,drag.dx + drag.step*drag.width);
+    });
+    function end(e) {
+      if (!drag || drag.id !== e.pointerId || (e.type === 'lostpointercapture' && e.target !== stage)) return;
+      const d = drag;
+      drag = null;
+      if (!d.width) return;
+      suppress = performance.now()+320;
+      const advance = d.preview && e.type === 'pointerup' &&
+        (Math.abs(d.dx) > Math.min(95,d.width*.22) || (Math.abs(d.dx)>38 && performance.now()-d.start<230));
+      const x = advance ? -d.step*d.width : 0;
+      const delay = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 155;
+      settling = true;
+      for (const panel of [d.active,d.preview]) if (panel) panel.style.transition = 'transform '+delay+'ms ease-out';
+      move(d.active,x);
+      if (d.preview) move(d.preview,x+d.step*d.width);
+      setTimeout(()=>{
+        if (d.preview) {
+          d.preview.remove();
+          d.preview.classList.remove('album-preview');
+          d.preview.inert = false;
+          d.preview.style.top = '';
+          d.preview.style.transform = d.preview.style.transition = '';
+        }
+        d.active.style.transform = d.active.style.transition = '';
+        if (advance) show(current+d.step);
+        settling = false;
+      },delay);
+    }
+    for (const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,end);
+    stage.addEventListener('click',e=>{
+      if (e.detail && performance.now()<suppress) {e.stopImmediatePropagation();e.preventDefault();}
+    },true);
+    return stage;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('list');
     const controls = document.getElementById('ctl');
@@ -279,7 +397,7 @@
       if (caller) origin = {name:caller.textContent.trim(), y:scrollY};
     }, true);
     function refresh() {
-      if (list.firstElementChild?.classList.contains('album')) return;
+      if (list.firstElementChild?.classList.contains('album-stage')) return;
       const selected = board && controls.querySelector('button.clr');
       if (!standalone && !selected) {
         root.removeAttribute('data-album');
@@ -302,13 +420,8 @@
       if (!name) return;
       const rows = window.D.filter(r => r.m === name);
       if (!rows.length && !publishedMembers.has(name) && !standalone) return;
-      const target = standalone || publishedMembers.has(name)
-        ? 'me-' + encodeURIComponent(name) + '.html' : 'board.html#' + encodeURIComponent(name);
-      const shareUrl = new URL(target, location.href).href;
-      const album = render(name, rows, shareUrl);
       root.dataset.album = board ? 'board' : 'individual';
-      document.title = name + ' 的翻唱作品集｜英唱小幫手';
-      list.replaceChildren(album);
+      list.replaceChildren(albumDeck(name,publishedMembers,board));
     }
     refresh();
     if (board) new MutationObserver(refresh).observe(list, {childList:true});

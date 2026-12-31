@@ -63,7 +63,7 @@ def track_code(row):
     return urlsafe_b64encode(hashlib.sha256(raw).digest()[:6]).decode("ascii")
 
 
-def playlist_rows(data):
+def playlist_rows(data, index=None):
     tracks = {}
     for row in data:
         url = (row.get("link") or "").strip()
@@ -78,6 +78,11 @@ def playlist_rows(data):
         code = track_code(row)
         if code in tracks:
             raise ValueError("Ambiguous public song ID")
+        if index is not None:
+            # The weekly page has only recording links, not the full archive.
+            # Never guess between two songs that point to the same recording.
+            key = hashlib.sha256(url.encode()).hexdigest()[:16]
+            index[key] = code if key not in index else None
         title, _, artist = row["song"].strip().partition(" - ")
         credit = row["m"] + " 翻唱" + (" · " + artist if artist else "")
         # Only public credits and validated original links. No reflections or scores.
@@ -95,7 +100,8 @@ def install_playlist(out, source):
     catalog = (out / "songs-data.js").read_text("utf-8").strip()
     if not catalog.startswith("var D=") or not catalog.endswith(";"):
         raise ValueError("Missing public song list")
-    rows = playlist_rows(json.loads(catalog[6:-1]))
+    index = {}
+    rows = playlist_rows(json.loads(catalog[6:-1]), index)
     # Reuse the exact player shipped with this batch of public song pages.
     songs = (out / "songs.html").read_text("utf-8")
     player = re.findall(r'<style>\s*\.club-audio\{[^<]*</style><script>.*?</script>', songs, re.S)
@@ -111,6 +117,7 @@ def install_playlist(out, source):
     dest = out / "mix"
     dest.mkdir(exist_ok=True)
     (dest / "index.html").write_bytes(page.encode())
+    return index
 
 
 def install(out, source=SITE):
@@ -130,7 +137,13 @@ def install(out, source=SITE):
            "forest-rabbit-band.svg", "forest-rabbit-listen.svg", "forest-rabbit-festoon.svg",
            "wagtail.svg")
     assets = (style, controller, source / "album.js", source / "album.css", *(source / name for name in art))
-    digest = hashlib.sha256(b"\x00".join(p.read_bytes() for p in assets)).hexdigest()[:20]
+    catalog = install_playlist(out, source) if (out / "songs-data.js").is_file() else {}
+    keys = json.dumps(catalog, separators=(',', ':'), sort_keys=True).encode()
+    extras = {
+        controller: (source / "library.js").read_bytes().replace(b"/*TRACK_INDEX*/{}", keys),
+        style: (source / "library.css").read_bytes(),
+    }
+    digest = hashlib.sha256(b"\x00".join([*(p.read_bytes() for p in assets), *extras.values()])).hexdigest()[:20]
     tags = (f'<link data-club-themes="{digest}" rel="stylesheet" href="club/themes.css?v={digest}">'
             f'<script src="club/themes.js?v={digest}"></script>').encode()
     changes = {}
@@ -153,15 +166,13 @@ def install(out, source=SITE):
         if switched:
             body = trim_other_views(page, body)
         changes[page] = head + album_head(page, body) + tags + end + body
-    if (out / "songs-data.js").is_file():
-        install_playlist(out, source)
     dest = out / "club"
     dest.mkdir(exist_ok=True)
     for asset in assets:
         if asset in (style, controller):
             # Keep the same two requests and cache key across old and new pages.
             extra = source / ("album" + asset.suffix)
-            (dest / asset.name).write_bytes(asset.read_bytes() + b"\n" + extra.read_bytes())
+            (dest / asset.name).write_bytes(b"\n".join((asset.read_bytes(), extra.read_bytes(), extras[asset])))
         elif asset.suffix == ".svg":
             shutil.copyfile(asset, dest / asset.name)
     for page, data in changes.items():

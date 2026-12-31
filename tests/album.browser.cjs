@@ -26,7 +26,7 @@ async function test(browser) {
     if (!url.href.startsWith(root)) return r.abort();
     if (fixture && url.pathname === '/songs-data.js')
       return r.fulfill({contentType:'text/javascript',body:'var D='+JSON.stringify(fixture)+';'});
-    const file = path.resolve(dir,url.pathname.slice(1));
+    const file = path.resolve(dir,url.pathname === '/mix/' ? 'mix/index.html' : url.pathname.slice(1));
     if (!file.startsWith(dir+path.sep) || !fs.existsSync(file)) return r.abort();
     return r.fulfill({path:file});
   });
@@ -50,6 +50,68 @@ async function test(browser) {
       [...document.querySelectorAll('.album,.album-track,.album-name,.album-notes,.album-intro,.album-credit,.album-play,.album-text,.album-find,.album-fields,.album-stats,.album-song-copy')].every(e=>
         !e.clientWidth || (e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=innerWidth+1))), 'Album overflows at '+w);
   };
+  // Use an isolated tab and the actual mirror (no playback or sharing leaves the test).
+  const alpha = [...members].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+  await go('home.html');
+  assert.deepEqual(await p.locator('.member-shelf a').allTextContents(),alpha);
+  await p.locator('.member-shelf a').first().click();
+  const current = p.locator('.album-artist');
+  await current.waitFor();
+  assert.deepEqual(await current.locator('option').allTextContents(),alpha);
+  if (alpha.length>1) {
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+    await p.evaluate(() => window.scrollTo(0,400));
+    const y = await p.evaluate(()=>scrollY);
+    const drag = async (left, expected) => {
+      const pt = await p.evaluate(() => {
+        for(let y=185;y<600;y+=10) {
+          const node = document.elementFromPoint(295,y);
+          if (node.closest('.album') && !node.closest('button,select,input')) return y;
+        }
+        return 210;
+      });
+      for(let i=0;i<=9;i++) {
+        const x=left ? 295-23*i : 80+23*i;
+        await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x,y:pt}]});
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await p.waitForURL(root+address(expected));
+      assert.equal(await current.inputValue(),expected);
+      assert.equal(await p.locator('.osbar .club-heart').getAttribute('data-ref'),address(expected));
+    };
+    await drag(true,alpha[1]);
+    await drag(false,alpha[0]);
+    assert.ok(Math.abs(await p.evaluate(()=>scrollY)-y)<3);
+  }
+  await p.locator('.osbar .club-heart').click();
+  await go('songs.html?source=test');
+  await p.locator('#q').fill('');
+  await p.waitForFunction(()=>document.querySelectorAll('#list .club-heart').length>=2);
+  const ready = p.locator('.card:has(.plink[aria-expanded]) .club-heart').first();
+  if (await ready.count()) await ready.click();
+  const first = p.locator('.card .club-heart[aria-pressed=false]').first();
+  await first.click();
+  if (await p.locator('.card .club-heart[aria-pressed=true]').count()===1) await first.click();
+  await p.locator('.club-menu-button').click();
+  await p.locator('.club-drawer [data-v=favorites]').click();
+  await p.waitForURL(root+'songs.html?favorites');
+  await p.waitForSelector('.favorite-share');
+  assert.equal(await p.locator('.favorite-page').count(),1);
+  assert.equal(await p.locator('.favorite-row .plink').count(),2);
+  const original = await p.locator('.favorite-row .plink').evaluateAll(all=>all.map(a=>a.href));
+  await p.locator('.favorite-share').click();
+  const shared = await p.evaluate(()=>window.shared);
+  assert.deepEqual(Object.keys(shared),['url']);
+  assert.ok(shared.url.startsWith(root+'mix/#v1-') && /^[\w-]{16}$/.test(shared.url.split('#v1-')[1]));
+  await p.locator('.favorite-row .club-heart').first().click();
+  await p.reload();
+  await p.waitForSelector('.favorite-share');
+  assert.equal(await p.locator('.favorite-row .plink').count(),1);
+  await p.goto(shared.url);
+  assert.deepEqual(await p.locator('#list .plink').evaluateAll(all=>all.map(a=>a.href)),original);
+  assert.equal(await p.locator('.favorite-page,.album-text,.club-heart,form').count(),0);
+  console.log('Album gestures, local favorites and single public playlist link passed');
   for (const m of members) {
     const file=address(m);
     await go(file+'?from=test#local');
@@ -60,8 +122,8 @@ async function test(browser) {
     assert.ok(await p.evaluate(() => {
       const rows = D.filter(d=>d.m===INITM && d.link);
       const ordered = rows.filter(d=>d.mvp).concat(rows.filter(d=>!d.mvp));
-      return [...document.querySelectorAll('.album-track')].length===Math.min(3,ordered.length) &&
-        ordered.slice(0,3).every((r,i)=>{
+      return [...document.querySelectorAll('.album-track')].length===ordered.length &&
+        ordered.every((r,i)=>{
           const el = document.querySelectorAll('.album-track')[i];
           return el.querySelector('.album-play').getAttribute('href')===new URL(r.link).href &&
             !!el.querySelector('.album-award')===!!r.mvp &&
@@ -218,13 +280,13 @@ async function test(browser) {
   await p.locator('.album-playback').selectOption('linked');
   assert.match(await p.locator('.album-stats').innerText(),/找不到作品/);
   await p.locator('.album-clear').click();
-  assert.deepEqual(await titles(),['River - River','Sea','Road']);
+  assert.deepEqual(await titles(),['River - River','Sea','Road','Garden - Jessie Lee']);
   assert.ok(await query.evaluate(e=>document.activeElement===e));
   assert.equal(await season.inputValue(),'');
   assert.equal(await p.locator('.album-playback').inputValue(),'');
   assert.match(await p.locator('.album-collection > summary').last().innerText(), /歷年紀錄\s+2 首/);
   await p.locator('.album-collection > summary').last().click();
-  assert.deepEqual(await titles(),['River - River','Sea','Road','Long ago','I’m  Home']);
+  assert.deepEqual(await titles(),['River - River','Sea','Road','Garden - Jessie Lee','Long ago','I’m  Home']);
   await p.locator('.album-collection > summary').last().click();
   assert.equal(await p.locator('.album-collection[open]').count(),0);
   fixture=[
